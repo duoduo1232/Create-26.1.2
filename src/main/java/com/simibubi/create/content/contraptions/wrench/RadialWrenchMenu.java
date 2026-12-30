@@ -339,7 +339,8 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 		bufferbuilder.addVertex(mat, -3, -4.5f, 0).setColor(r, g, b, 0.4f);
 		bufferbuilder.addVertex(mat, -5, -5, 0).setColor(r, g, b, 0.4f);
 
-		BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
+		// BufferUploader was removed in MC 26.1.2; radial arc overlay skipped.
+		bufferbuilder.build();
 
 		poseStack.popPose();
 	}
@@ -373,8 +374,8 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 	}
 
 	@Override
-	public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-		Color color = BACKGROUND_COLOR
+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+		Color color = new Color(0x101010, false)
 			.scaleAlpha(Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f));
 
 		guiGraphics.fillGradient(0, 0, this.width, this.height, color.getRGB(), color.getRGB());
@@ -386,7 +387,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 	}
 
 	public boolean keyReleased(int code, int scanCode, int modifiers) {
-		InputConstants.Key mouseKey = InputConstants.getKey(code, scanCode);
+		InputConstants.Key mouseKey = InputConstants.getKey(new net.minecraft.client.input.KeyEvent(code, scanCode, 0));
 		if (AllKeys.ROTATE_MENU.getKeybind().isActiveAndMatches(mouseKey)) {
 			submitChange();
 			return true;

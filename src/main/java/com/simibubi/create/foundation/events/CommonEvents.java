@@ -2,7 +2,7 @@ package com.simibubi.create.foundation.events;
 
 import com.simibubi.create.AllMapDecorationTypes;
 import com.simibubi.create.Create;
-import com.simibubi.create.compat.trainmap.TrainMapSync;
+// optional trainmap compat disabled in 26.1.2 port
 import com.simibubi.create.content.contraptions.ContraptionHandler;
 import com.simibubi.create.content.contraptions.actors.psi.PortableFluidInterfaceBlockEntity;
 import com.simibubi.create.content.contraptions.actors.psi.PortableItemInterfaceBlockEntity;
@@ -83,7 +83,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.gui.map.RegisterMapDecorationRenderersEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -178,10 +178,10 @@ public class CommonEvents {
 	}
 
 	@SubscribeEvent
-	public static void addReloadListeners(AddReloadListenerEvent event) {
-		event.addListener(RecipeFinder.LISTENER);
-		event.addListener(RecipeTrieFinder.LISTENER);
-		event.addListener(BeltHelper.LISTENER);
+	public static void addReloadListeners(AddServerReloadListenersEvent event) {
+		event.addListener(Create.asResource("recipe_finder"), RecipeFinder.LISTENER);
+		event.addListener(Create.asResource("recipe_trie_finder"), RecipeTrieFinder.LISTENER);
+		event.addListener(Create.asResource("belt_helper"), BeltHelper.LISTENER);
 	}
 
 	@SubscribeEvent

@@ -70,11 +70,12 @@ public class ToolboxHandlerClient {
 			BlockState state = level.getBlockState(pos);
 			if (state.isAir())
 				return false;
-			result = state.getCloneItemStack(hitResult, level, pos, player);
+			result = state.getCloneItemStack(level, pos, true);
 
 		} else if (hitResult.getType() == HitResult.Type.ENTITY) {
 			Entity entity = ((EntityHitResult) hitResult).getEntity();
-			result = entity.getPickedResult(hitResult);
+			result = entity.getPickResult();
+			if (result == null) result = ItemStack.EMPTY;
 		}
 
 		if (result.isEmpty())
@@ -183,7 +184,7 @@ public class ToolboxHandlerClient {
 				continue;
 			BlockPos pos = NBTHelper.readBlockPos(compound.getCompoundOrEmpty(key), "Pos");
 			double max = ToolboxHandler.getMaxRange(player);
-			boolean selected = player.getInventory().selected == slot;
+			boolean selected = player.getInventory().getSelectedSlot() == slot;
 			int offset = selected ? 1 : 0;
 			AllGuiTextures texture = ToolboxHandler.distance(player.position(), pos) < max * max
 				? selected ? TOOLBELT_SELECTED_ON : TOOLBELT_HOTBAR_ON

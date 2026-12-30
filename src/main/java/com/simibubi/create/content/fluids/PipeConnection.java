@@ -231,7 +231,7 @@ public class PipeConnection {
 			flowData.put("Fluid", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(flow.fluid, registries));
 			flowData.putBoolean("In", flow.inbound);
 			if (!flow.complete)
-				flowData.put("Progress", flow.progress.writeNBT());
+				flowData.put("Progress", com.simibubi.create.foundation.utility.CreateValueIo.writeLerped(flow.progress, registries));
 			connectionData.put("Flow", flowData);
 		}
 
@@ -271,7 +271,7 @@ public class PipeConnection {
 			flow.complete = !flowData.contains("Progress");
 
 			if (!flow.complete)
-				flow.progress.readNBT(flowData.getCompoundOrEmpty("Progress"), clientPacket);
+				com.simibubi.create.foundation.utility.CreateValueIo.readLerped(flow.progress, flowData.getCompoundOrEmpty("Progress"), registries, clientPacket);
 			else {
 				if (flow.progress.getValue() == 0)
 					flow.progress.startWithValue(1);

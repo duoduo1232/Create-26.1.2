@@ -79,8 +79,8 @@ public class DynamicComponent {
 		if (!(level instanceof ServerLevel serverLevel))
 			return null;
 		try {
-			return ComponentUtils.updateForEntity(getCommandSource(serverLevel, pos),
-				com.simibubi.create.foundation.utility.CreateComponentSerializer.fromJson(customText, level.registryAccess()), null, 0);
+			return ComponentUtils.resolve(net.minecraft.network.chat.ResolutionContext.create(getCommandSource(serverLevel, pos)),
+				com.simibubi.create.foundation.utility.CreateComponentSerializer.fromJson(customText, level.registryAccess()), 0);
 		} catch (JsonParseException | CommandSyntaxException e) {
 			return null;
 		}
@@ -91,14 +91,15 @@ public class DynamicComponent {
 		if (!(level instanceof ServerLevel serverLevel))
 			return null;
 		try {
-			return ComponentUtils.updateForEntity(getCommandSource(serverLevel, pos), customText, null, 0);
+			return ComponentUtils.resolve(net.minecraft.network.chat.ResolutionContext.create(getCommandSource(serverLevel, pos)), customText, 0);
 		} catch (JsonParseException | CommandSyntaxException e) {
 			return null;
 		}
 	}
 
 	public static CommandSourceStack getCommandSource(ServerLevel level, BlockPos pos) {
-		return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, level, 2, Create.ID,
+		return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, level,
+			net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER, Create.ID,
 			Component.literal(Create.ID), level.getServer(), null);
 	}
 

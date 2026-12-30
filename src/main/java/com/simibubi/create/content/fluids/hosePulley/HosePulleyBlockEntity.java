@@ -158,7 +158,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		if (clientPacket)
 			offset.forceNextSync();
-		compound.put("Offset", offset.writeNBT());
+		compound.put("Offset", com.simibubi.create.foundation.utility.CreateValueIo.writeLerped(offset, registries));
 		compound.put("Tank", internalTank.writeToNBT(registries, new CompoundTag()));
 		super.write(compound, registries, clientPacket);
 		if (clientPacket)
@@ -167,7 +167,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		offset.readNBT(compound.getCompoundOrEmpty("Offset"), clientPacket);
+		com.simibubi.create.foundation.utility.CreateValueIo.readLerped(offset, compound.getCompoundOrEmpty("Offset"), registries, clientPacket);
 
 		internalTank.readFromNBT(registries, compound.getCompoundOrEmpty("Tank"));
 		super.read(compound, registries, clientPacket);

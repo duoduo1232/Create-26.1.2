@@ -57,13 +57,15 @@ public enum AllKeys {
 				consumer.accept(key.description, key.translation);
 	}
 
+	private static final KeyMapping.Category CREATE_KEY_CATEGORY = KeyMapping.Category.register(Create.asResource("keybinds"));
+
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event) {
 		for (AllKeys key : values()) {
 			if (key.conflictSafe) {
-				key.keybind = new ConflictSafeKeyMapping(key.description, key.key, Create.NAME);
+				key.keybind = new ConflictSafeKeyMapping(key.description, key.key, CREATE_KEY_CATEGORY);
 			} else {
-				key.keybind = new KeyMapping(key.description, key.key, Create.NAME);
+				key.keybind = new KeyMapping(key.description, key.key, CREATE_KEY_CATEGORY);
 			}
 			if (!key.modifiable)
 				continue;
@@ -107,7 +109,7 @@ public enum AllKeys {
 			return false;
 
 		return InputConstants.isKeyDown(Minecraft.getInstance()
-			.getWindow().handle(), key);
+			.getWindow(), key);
 	}
 
 	public static boolean isMouseButtonDown(int button) {

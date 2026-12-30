@@ -372,16 +372,16 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
 		if (menu.slotsActive)
 			super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 		else {
-			renderBackground(graphics, mouseX, mouseY, partialTicks);
+			extractBackground(graphics, mouseX, mouseY, partialTicks);
 			renderBg(graphics, partialTicks, mouseX, mouseY);
 			for (Renderable widget : this.renderables)
-				widget.render(graphics, mouseX, mouseY, partialTicks);
+				widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 			renderForeground(graphics, mouseX, mouseY, partialTicks);
 		}
 	}
@@ -868,7 +868,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
 		if (destinationSuggestions != null
-			&& destinationSuggestions.mouseClicked((int) pMouseX, (int) pMouseY, pButton))
+			&& destinationSuggestions.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0))))
 			return true;
 		if (editorConfirm != null && editorConfirm.isMouseOver(pMouseX, pMouseY) && onEditorClose != null) {
 			onEditorClose.accept(true);
@@ -892,11 +892,11 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 	}
 
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (destinationSuggestions != null && destinationSuggestions.keyPressed(pKeyCode, pScanCode, pModifiers))
+		if (destinationSuggestions != null && destinationSuggestions.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers)))
 			return true;
 		if (editingCondition == null && editingDestination == null)
 			return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
-		InputConstants.Key mouseKey = InputConstants.getKey(pKeyCode, pScanCode);
+		InputConstants.Key mouseKey = InputConstants.getKey(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, 0));
 		boolean hitEnter = getFocused() instanceof EditBox && (pKeyCode == 257 || pKeyCode == 335);
 		boolean hitE = getFocused() == null || minecraft.options.keyInventory.isActiveAndMatches(mouseKey);
 		if (hitEnter) {
@@ -981,7 +981,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		if (destinationSuggestions != null) {
 			matrixStack.pushPose();
 			matrixStack.translate(0, 0, 500);
-			destinationSuggestions.render(graphics, mouseX, mouseY);
+			destinationSuggestions.extractRenderState(graphics, mouseX, mouseY);
 			matrixStack.popPose();
 		}
 
@@ -991,7 +991,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 				.GuiRenderBuilder>at(leftPos + AllGuiTextures.SCHEDULE.getWidth(),
 				topPos + AllGuiTextures.SCHEDULE.getHeight() - 56, -200)
 			.scale(3)
-			.render(graphics);
+			.submit(graphics);
 		action(graphics, mouseX, mouseY, -1);
 
 		if (editingCondition == null && editingDestination == null)
@@ -1026,7 +1026,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		FormattedCharSequence formattedcharsequence = title.getVisualOrderText();
 		int center = leftPos + (AllGuiTextures.SCHEDULE.getWidth() - 8) / 2;
 		graphics.text(font, formattedcharsequence, (int) (center - font.width(formattedcharsequence) / 2),
-			(float) topPos + 4, 0x505050, false);
+			topPos + 4, 0x505050, false);
 		renderSchedule(graphics, pMouseX, pMouseY, pPartialTick);
 
 		if (editingCondition == null && editingDestination == null)
@@ -1046,7 +1046,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 			: CreateLang.translateDirect("schedule.condition.editor")
 			.getVisualOrderText();
 		graphics.text(font, formattedcharsequence, (int) (center - font.width(formattedcharsequence) / 2),
-			(float) topPos + 44, 0x505050, false);
+			topPos + 44, 0x505050, false);
 
 		IScheduleInput rendered = editingCondition == null ? editingDestination : editingCondition;
 

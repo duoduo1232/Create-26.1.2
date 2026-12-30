@@ -36,7 +36,7 @@ public class AnimatedItemDrain extends AnimatedKinetics {
 		matrixStack.scale(scale, scale, scale);
 		float from = 2 / 16f;
 		float to = 1f - from;
-		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluid, from, from, from, to, 3 / 4f, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
+		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluid, from, from, from, to, 3 / 4f, to, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
 		graphics.flush();
 
 		matrixStack.popPose();

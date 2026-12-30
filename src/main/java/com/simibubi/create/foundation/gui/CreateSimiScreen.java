@@ -54,4 +54,26 @@ public abstract class CreateSimiScreen extends AbstractSimiScreen {
 
 	protected void renderWindowBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 	}
+
+	protected void addRenderableWidgets(net.minecraft.client.gui.components.Renderable... widgets) {
+		for (var w : widgets) {
+			if (w instanceof net.minecraft.client.gui.components.events.GuiEventListener l && w instanceof net.minecraft.client.gui.narration.NarratableEntry n) {
+				addRenderableWidget((net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.narration.NarratableEntry) w);
+			}
+		}
+	}
+
+	protected void addRenderableWidgets(java.util.Collection<? extends net.minecraft.client.gui.components.events.GuiEventListener> widgets) {
+		for (var w : widgets) {
+			if (w instanceof net.minecraft.client.gui.components.Renderable && w instanceof net.minecraft.client.gui.narration.NarratableEntry) {
+				addRenderableWidget((net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.narration.NarratableEntry) w);
+			}
+		}
+	}
+
+	protected void removeWidgets(java.util.Collection<? extends net.minecraft.client.gui.components.events.GuiEventListener> widgets) {
+		for (var w : widgets) {
+			removeWidget(w);
+		}
+	}
 }

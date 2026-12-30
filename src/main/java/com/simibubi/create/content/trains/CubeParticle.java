@@ -23,7 +23,14 @@ public class CubeParticle extends Particle {
 
 	protected float scale;
 	protected boolean hot;
+	protected float r = 1.0f, g = 1.0f, b = 1.0f;
 	private boolean billowing = false;
+
+	public void setColor(float r, float g, float b) {
+		this.r = r;
+		this.g = g;
+		this.b = b;
+	}
 
 	public CubeParticle(ClientLevel world, double x, double y, double z, double motionX, double motionY, double motionZ) {
 		super(world, x, y, z);

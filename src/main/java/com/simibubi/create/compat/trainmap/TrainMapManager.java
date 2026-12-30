@@ -81,7 +81,7 @@ public class TrainMapManager {
 		hoveredElement = drawTrains(graphics, mouseX, mouseY, hoveredElement, bounds);
 		hoveredElement = drawPoints(graphics, mouseX, mouseY, hoveredElement, bounds);
 
-		graphics.bufferSource()
+		net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource()
 			.endBatch();
 
 		if (hoveredElement instanceof GlobalStation station) {

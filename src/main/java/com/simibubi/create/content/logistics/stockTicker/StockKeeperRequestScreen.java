@@ -461,7 +461,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(guiGraphics);
 		ms.pushPose();
 		ms.translate(0, 0, -300);
@@ -1130,7 +1130,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			scrollHandleActive = true;
 			if (minecraft.isWindowActive())
 				GLFW.glfwSetInputMode(minecraft.getWindow()
-					.getWindow(), 208897, GLFW.GLFW_CURSOR_HIDDEN);
+					.handle(), 208897, GLFW.GLFW_CURSOR_HIDDEN);
 			return true;
 		}
 
@@ -1244,14 +1244,14 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
-		if (pButton == GLFW.GLFW_MOUSE_BUTTON_LEFT && scrollHandleActive) {
+	public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent _ev) {
+		if (_ev.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && scrollHandleActive) {
 			scrollHandleActive = false;
 			if (minecraft.isWindowActive())
 				GLFW.glfwSetInputMode(minecraft.getWindow()
-					.getWindow(), 208897, GLFW.GLFW_CURSOR_NORMAL);
+					.handle(), 208897, GLFW.GLFW_CURSOR_NORMAL);
 		}
-		return super.mouseReleased(pMouseX, pMouseY, pButton);
+		return super.mouseReleased(_ev);
 	}
 
 	@Override
@@ -1341,9 +1341,12 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
+	public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent _ev, double pDragX, double pDragY) {
+		double pMouseX = _ev.x();
+		double pMouseY = _ev.y();
+		int pButton = _ev.button();
 		if (pButton != GLFW.GLFW_MOUSE_BUTTON_LEFT || !scrollHandleActive)
-			return super.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY);
+			return super.mouseDragged(_ev, pDragX, pDragY);
 
 		Window window = minecraft.getWindow();
 		double scaleX = window.getGuiScaledWidth() / (double) window.getScreenWidth();
@@ -1401,7 +1404,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		ignoreTextInput = false;
-		if (!addressBox.isFocused() && !searchBox.isFocused() && minecraft.options.keyChat.matches(pKeyCode, pScanCode)) {
+		if (!addressBox.isFocused() && !searchBox.isFocused() && minecraft.options.keyChat.matches(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, 0))) {
 			ignoreTextInput = true;
 			searchBox.setFocused(true);
 			return true;
@@ -1421,7 +1424,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			return true;
 
 		String s = searchBox.getValue();
-		if (!searchBox.keyPressed(pKeyCode, pScanCode, pModifiers)) {
+		if (!searchBox.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers))) {
 			return searchBox.isFocused() && searchBox.isVisible() && pKeyCode != 256
 				|| super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 		}

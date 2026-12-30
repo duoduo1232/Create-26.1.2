@@ -101,17 +101,14 @@ public enum Mods {
 		return Identifier.fromNamespaceAndPath(id, path);
 	}
 
-	@Override
 	public boolean reversedMetalPrefix() {
 		return reversedMetalPrefix;
 	}
 
-	@Override
 	public boolean strippedIsSuffix() {
 		return strippedIsSuffix;
 	}
 
-	@Override
 	public boolean omitWoodSuffix() {
 		return omitWoodSuffix;
 	}

@@ -324,12 +324,10 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 
 	// RENDERING CONSTANTS
 
-	@Override
 	public int getMaxLocalRawBrightness(BlockPos pos) {
 		return 15;
 	}
 
-	@Override
 	public float getShade(Direction direction, boolean shade) {
 		return 1f;
 	}
@@ -339,6 +337,16 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 	@Override
 	public Scoreboard getScoreboard() {
 		return level.getScoreboard();
+	}
+
+	@Override
+	public java.util.Collection<net.minecraft.world.entity.boss.enderdragon.EnderDragonPart> dragonParts() {
+		return java.util.Collections.emptyList();
+	}
+
+	@Override
+	public net.minecraft.world.clock.ClockManager clockManager() {
+		return level.clockManager();
 	}
 
 	@Override
@@ -407,12 +415,10 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 
 	// UNIMPORTANT IMPLEMENTATIONS
 
-	@Override
 	public void playSeededSound(Player player, double x, double y, double z, Holder<SoundEvent> soundEvent,
 								SoundSource soundSource, float volume, float pitch, long seed) {
 	}
 
-	@Override
 	public void playSeededSound(Player player, Entity entity, Holder<SoundEvent> soundEvent, SoundSource soundSource,
 								float volume, float pitch, long seed) {
 	}
@@ -439,12 +445,10 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 		return null;
 	}
 
-	@Override
 	public void setMapData(MapId mapId, MapItemSavedData mapItemSavedData) {
 	}
 
 	@NotNull
-	@Override
 	public MapId getFreeMapId() {
 		return new MapId(0);
 	}
@@ -454,6 +458,10 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 	}
 
 	@Override
+	public net.minecraft.world.level.storage.LevelData.RespawnData getRespawnData() {
+		return net.minecraft.world.level.storage.LevelData.RespawnData.DEFAULT;
+	}
+
 	public void levelEvent(@Nullable Player player, int type, BlockPos pos, int data) {
 	}
 
@@ -482,7 +490,6 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 		return this.getMinY() + this.getHeight();
 	}
 
-	@Override
 	public int getSectionsCount() {
 		return this.getMaxSection() - this.getMinSection();
 	}
@@ -495,12 +502,10 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 		return (SectionPos.blockToSectionCoord(this.getMaxY() + 1) - 1) + 1;
 	}
 
-	@Override
 	public boolean isOutsideBuildHeight(BlockPos pos) {
 		return this.isOutsideBuildHeight(pos.getY());
 	}
 
-	@Override
 	public boolean isOutsideBuildHeight(int y) {
 		return y < this.getMinY() || y >= (this.getMaxY() + 1);
 	}

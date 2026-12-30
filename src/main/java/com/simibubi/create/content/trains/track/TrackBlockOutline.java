@@ -165,41 +165,7 @@ public class TrackBlockOutline {
 		ms.popPose();
 	}
 
-	@SubscribeEvent
-	public static void drawCustomBlockSelection(RenderHighlightEvent.Block event) {
-		Minecraft mc = Minecraft.getInstance();
-		BlockHitResult target = event.getTarget();
-		BlockPos pos = target.getBlockPos();
-		BlockState blockstate = mc.level.getBlockState(pos);
-
-		if (!(blockstate.getBlock() instanceof TrackBlock))
-			return;
-		if (!mc.level.getWorldBorder()
-			.isWithinBounds(pos))
-			return;
-
-		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
-		Vec3 camPos = event.getCamera()
-			.getPosition();
-
-		PoseStack ms = event.getPoseStack();
-
-		ms.pushPose();
-		ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
-
-		boolean holdingTrack = AllTags.AllBlockTags.TRACKS.matches(Minecraft.getInstance().player.getMainHandItem());
-		TrackShape shape = blockstate.getValue(TrackBlock.SHAPE);
-		boolean canConnectFrom = !shape.isJunction()
-			&& !(mc.level.getBlockEntity(pos)instanceof TrackBlockEntity tbe && tbe.isTilted());
-
-		walkShapes(shape, TransformStack.of(ms), s -> {
-			renderShape(s, ms, vb, holdingTrack ? canConnectFrom : null);
-			event.setCanceled(true);
-		});
-
-		ms.popPose();
-	}
+	// RenderHighlightEvent.Block was removed in NeoForge 26.1.2.
 
 	public static void renderShape(VoxelShape s, PoseStack ms, VertexConsumer vb, Boolean valid) {
 		PoseStack.Pose transform = ms.last();

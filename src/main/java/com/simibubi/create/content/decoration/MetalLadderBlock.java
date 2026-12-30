@@ -35,7 +35,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 public class MetalLadderBlock extends LadderBlock implements IWrenchable {
 
-	private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
+	private static final IPlacementHelper placementHelper = PlacementHelpers.register(new PlacementHelper());
 
 	public MetalLadderBlock(Properties p_54345_) {
 		super(p_54345_);
@@ -58,20 +58,21 @@ public class MetalLadderBlock extends LadderBlock implements IWrenchable {
 	}
 
 	@Override
-	public VoxelShape getOcclusionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos) {
+	public VoxelShape getOcclusionShape(BlockState pState) {
 		return AllShapes.SIX_VOXEL_POLE.get(Axis.Y);
 	}
 
 	@Override
 	protected BlockState updateShape(BlockState _s, net.minecraft.world.level.LevelReader _lr, net.minecraft.world.level.ScheduledTickAccess _sta, BlockPos _p, net.minecraft.core.Direction _d, BlockPos _np, BlockState _ns, net.minecraft.util.RandomSource _r) {
-		if (_lr instanceof LevelAccessor _la) return this.updateShape(_s, _d, _ns, _la, _p, _np);
-		return _s;
+		if (!_s.canSurvive(_lr, _p))
+			return Blocks.AIR.defaultBlockState();
+		return super.updateShape(_s, _lr, _sta, _p, _d, _np, _ns, _r);
 	}
 
 	public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
 		if (!pState.canSurvive(pLevel, pCurrentPos))
 			return Blocks.AIR.defaultBlockState();
-		return super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
+		return pState;
 	}
 
 	@Override
@@ -85,7 +86,7 @@ public class MetalLadderBlock extends LadderBlock implements IWrenchable {
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (player.isShiftKeyDown() || !player.mayBuild())
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
-		IPlacementHelper helper = PlacementHelpers.get().get(placementHelperId);
+		IPlacementHelper helper = placementHelper;
 		if (helper.matchesItem(stack))
 			return helper.getOffset(player, level, state, pos, hitResult)
 				.placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);

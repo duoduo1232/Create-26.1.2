@@ -38,12 +38,13 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 		this.setSpriteFromAge(sprite);
 	}
 
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+	@Override
+	protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
+		return net.minecraft.client.particle.SingleQuadParticle.Layer.OPAQUE_TERRAIN;
 	}
 
 	public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
-		Vec3 vec3 = pRenderInfo.getPosition();
+		Vec3 vec3 = pRenderInfo.position();
 		float f = (float) (x - vec3.x);
 		float f1 = (float) (y - vec3.y);
 		float f2 = (float) (z - vec3.z);
@@ -94,9 +95,13 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 	}
 
 	@Override
-	public int getLightColor(float partialTick) {
+	public int getLightCoords(float partialTick) {
 		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
 		return this.level.isLoaded(blockpos) ? LevelRenderer.getLightCoords(level, blockpos) : 0;
+	}
+
+	public int getLightColor(float partialTick) {
+		return getLightCoords(partialTick);
 	}
 
 	public static class Factory implements ParticleProvider<SteamJetParticleData> {
@@ -106,8 +111,9 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 			this.spriteSet = animatedSprite;
 		}
 
+		@Override
 		public Particle createParticle(SteamJetParticleData data, ClientLevel worldIn, double x, double y, double z,
-			double xSpeed, double ySpeed, double zSpeed) {
+			double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
 			return new SteamJetParticle(worldIn, data, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
 		}
 	}

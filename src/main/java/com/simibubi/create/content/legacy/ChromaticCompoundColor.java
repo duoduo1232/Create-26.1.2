@@ -3,13 +3,11 @@ package com.simibubi.create.content.legacy;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
-public class ChromaticCompoundColor implements ItemColor {
+public class ChromaticCompoundColor {
 
-	@Override
 	public int getColor(ItemStack stack, int layer) {
 		Minecraft mc = Minecraft.getInstance();
 		float pt = AnimationTickHolder.getPartialTicks();

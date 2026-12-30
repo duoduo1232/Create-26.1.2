@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+
+import com.simibubi.create.foundation.utility.CreateValueIo;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -299,7 +301,7 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public ItemStack getPickedResult(HitResult target) {
+	public ItemStack getPickResult() {
 		return AllItems.CRAFTING_BLUEPRINT.asStack();
 	}
 
@@ -313,12 +315,10 @@ public class BlueprintEntity extends HangingEntity
 		this.playSound(SoundEvents.PAINTING_PLACE, 1.0F, 1.0F);
 	}
 
-	@Override
 	public void moveTo(double p_70012_1_, double p_70012_3_, double p_70012_5_, float p_70012_7_, float p_70012_8_) {
 		this.setPos(p_70012_1_, p_70012_3_, p_70012_5_);
 	}
 
-	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void lerpTo(double pX, double pY, double pZ, float pYRot, float pXRot, int pSteps) {
 		BlockPos blockpos =
@@ -328,20 +328,24 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	public void writeSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-		CompoundTag compound = new CompoundTag();
-		addAdditionalSaveData(compound);
-		registryFriendlyByteBuf.writeNbt(compound);
+		var out = CreateValueIo.createOutput(registryFriendlyByteBuf.registryAccess());
+		addAdditionalSaveData(out);
+		registryFriendlyByteBuf.writeNbt(out.buildResult());
 		registryFriendlyByteBuf.writeNbt(getPersistentData());
 	}
 
 	@Override
 	public void readSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-		readAdditionalSaveData(registryFriendlyByteBuf.readNbt());
-		getPersistentData().merge(registryFriendlyByteBuf.readNbt());
+		CompoundTag nbt = registryFriendlyByteBuf.readNbt();
+		if (nbt != null)
+			readAdditionalSaveData(CreateValueIo.createInput(registryFriendlyByteBuf.registryAccess(), nbt));
+		CompoundTag pdata = registryFriendlyByteBuf.readNbt();
+		if (pdata != null)
+			getPersistentData().merge(pdata);
 	}
 
 	@Override
-	public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
+	public InteractionResult interact(Player player, InteractionHand hand, Vec3 vec) {
 		if (player instanceof FakePlayer)
 			return InteractionResult.PASS;
 
@@ -404,7 +408,7 @@ public class BlueprintEntity extends HangingEntity
 						success = false;
 					} else {
 						amountCrafted += result.getCount();
-						result.onCraftedBy(player.level(), player, 1);
+						result.onCraftedBy(player, 1);
 						EventHooks.firePlayerCraftingEvent(player, result, craftingInventory);
 						NonNullList<ItemStack> nonnulllist = com.simibubi.create.foundation.recipe.CreateRecipeCompat
 							.getRemainingItemsFor(level(), RecipeType.CRAFTING, craftingInventory.asCraftInput());
@@ -520,13 +524,13 @@ public class BlueprintEntity extends HangingEntity
 			CompoundTag invNBT = list.getCompoundOrEmpty(index + "");
 			inferredIcon = list.getBooleanOr("InferredIcon", false);
 			if (!invNBT.isEmpty())
-				newInv.deserializeNBT(registryAccess(), invNBT);
+				CreateValueIo.deserialize(newInv, registryAccess(), invNBT);
 			return newInv;
 		}
 
 		public void save(ItemStackHandler inventory) {
 			CompoundTag list = getOrCreateRecipeCompound();
-			list.put(index + "", inventory.serializeNBT(registryAccess()));
+			list.put(index + "", CreateValueIo.serialize(inventory, registryAccess()));
 			list.putBoolean("InferredIcon", inferredIcon);
 			cachedDisplayItems = null;
 			if (!level().isClientSide())
@@ -548,8 +552,7 @@ public class BlueprintEntity extends HangingEntity
 
 		@Override
 		public Component getDisplayName() {
-			return AllItems.CRAFTING_BLUEPRINT.get()
-				.getDescription();
+			return Component.translatable(AllItems.CRAFTING_BLUEPRINT.get().getDescriptionId());
 		}
 
 		@Override
@@ -566,7 +569,7 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	public boolean canPlayerUse(Player player) {
-		return player.canInteractWithEntity(this, 8);
+		return player.isWithinEntityInteractionRange(this, 8);
 	}
 
 }

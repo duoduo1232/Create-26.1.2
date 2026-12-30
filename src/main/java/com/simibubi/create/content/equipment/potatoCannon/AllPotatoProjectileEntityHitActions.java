@@ -31,7 +31,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -124,9 +123,16 @@ public class AllPotatoProjectileEntityHitActions {
 				return true;
 
 			if (entity instanceof LivingEntity livingEntity) {
-				for (PossibleEffect effect : foodProperty.effects()) {
-					if (livingEntity.getRandom().nextFloat() < effect.probability())
-						applyEffect(livingEntity, effect.effect());
+				// MC 26.1.2 moved edible status effects from FoodProperties to DataComponents.CONSUMABLE.
+				net.minecraft.world.item.component.Consumable consumable = projectile.get(DataComponents.CONSUMABLE);
+				if (consumable != null) {
+					for (net.minecraft.world.item.consume_effects.ConsumeEffect ce : consumable.onConsumeEffects()) {
+						if (ce instanceof net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect apply
+							&& livingEntity.getRandom().nextFloat() < apply.probability()) {
+							for (MobEffectInstance effect : apply.effects())
+								applyEffect(livingEntity, effect);
+						}
+					}
 				}
 			}
 			return !recoverable;
@@ -164,8 +170,8 @@ public class AllPotatoProjectileEntityHitActions {
 				double teleportZ = entityZ + (livingEntity.getRandom()
 					.nextDouble() - 0.5D) * teleportDiameter;
 
-				EntityTeleportEvent.ChorusFruit event =
-					EventHooks.onChorusFruitTeleport(livingEntity, teleportX, teleportY, teleportZ);
+				EntityTeleportEvent.ItemConsumption event =
+					EventHooks.onItemConsumptionTeleport(livingEntity, projectile, teleportX, teleportY, teleportZ);
 				if (event.isCanceled())
 					return false;
 				if (livingEntity.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
@@ -247,8 +253,10 @@ public class AllPotatoProjectileEntityHitActions {
 
 	private static void applyEffect(LivingEntity entity, MobEffectInstance effect) {
 		if (effect.getEffect().value().isInstantenous()) {
-			effect.getEffect().value()
-				.applyInstantenousEffect(null, null, entity, effect.getDuration(), 1.0);
+			if (entity.level() instanceof ServerLevel sl) {
+				effect.getEffect().value()
+					.applyInstantenousEffect(sl, null, null, entity, effect.getDuration(), 1.0);
+			}
 		} else {
 			entity.addEffect(effect);
 		}

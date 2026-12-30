@@ -68,13 +68,13 @@ public class FluidValveBlockEntity extends KineticBlockEntity {
 	@Override
 	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(compound, registries, clientPacket);
-		compound.put("Pointer", pointer.writeNBT());
+		compound.put("Pointer", com.simibubi.create.foundation.utility.CreateValueIo.writeLerped(pointer, registries));
 	}
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(compound, registries, clientPacket);
-		pointer.readNBT(compound.getCompoundOrEmpty("Pointer"), clientPacket);
+		com.simibubi.create.foundation.utility.CreateValueIo.readLerped(pointer, compound.getCompoundOrEmpty("Pointer"), registries, clientPacket);
 	}
 
 	@Override

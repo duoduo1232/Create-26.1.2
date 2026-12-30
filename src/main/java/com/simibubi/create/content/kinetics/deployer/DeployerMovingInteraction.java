@@ -45,7 +45,7 @@ public class DeployerMovingInteraction extends MovingInteractionBehaviour {
 			DeployerFakePlayer fake = null;
 
 			if (!(ctx.temporaryData instanceof DeployerFakePlayer) && ctx.world instanceof ServerLevel) {
-				UUID owner = ctx.blockEntityData.contains("Owner") ? ctx.com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(blockEntityData, "Owner") : null;
+				UUID owner = ctx.blockEntityData.contains("Owner") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(ctx.blockEntityData, "Owner") : null;
 				DeployerFakePlayer deployerFakePlayer = new DeployerFakePlayer((ServerLevel) ctx.world, owner);
 				deployerFakePlayer.onMinecartContraption = ctx.contraption instanceof MountedContraption;
 				deployerFakePlayer.getInventory()

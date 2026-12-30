@@ -48,7 +48,6 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 
 		Font fontRenderer = Minecraft.getInstance().font;
-		FontSet fontSet = fontRenderer.getFontSet(net.minecraft.network.chat.FontDescription.DEFAULT);
 
 		float scale = 1 / 32f;
 
@@ -81,23 +80,18 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 				w += section.getSize() + (section.hasGap ? 8 : 1);
 			ms.translate(be.xSize * 16 - w / 2 + 1, 4.5f, 0);
 
-			Pose transform = ms.last();
-			FlapDisplayRenderOutput renderOutput = new FlapDisplayRenderOutput(buffer, color, transform.pose(), light,
-				j, !be.isSpeedRequirementFulfilled(), be.getLevel(), be.isLineGlowing(j));
-
+			int packedLight = be.isLineGlowing(j) ? 0xf000f0 : light;
 			for (int i = 0; i < line.size(); i++) {
 				FlapDisplaySection section = line.get(i);
-				renderOutput.nextSection(section);
-				int ticks = AnimationTickHolder.getTicks(be.getLevel());
+				int ticks = AnimationTickHolder.getTicks();
 				String text = section.renderCharsIndividually() || !section.spinning[0] ? section.text
 					: section.cyclingOptions[((ticks / 3) + i * 13) % section.cyclingOptions.length];
-				StringDecomposer.iterateFormatted(text, Style.EMPTY, renderOutput);
+				fontRenderer.drawInBatch(text, 0, 0, color, false, ms.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 				ms.translate(section.size + (section.hasGap ? 8 : 1), 0, 0);
 			}
 
 			if (buffer instanceof BufferSource bs) {
-				BakedGlyph texturedglyph = fontSet.whiteGlyph();
-				bs.endBatch(texturedglyph.renderType(Font.DisplayMode.NORMAL));
+				bs.endBatch();
 			}
 
 			ms.popPose();
@@ -109,13 +103,11 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 
 	@OnlyIn(Dist.CLIENT)
 	static class FlapDisplayRenderOutput implements FormattedCharSink {
-
 		final MultiBufferSource bufferSource;
 		final float r, g, b, a;
 		final Matrix4f pose;
 		final int light;
 		final boolean paused;
-
 		FlapDisplaySection section;
 		float x;
 		private int lineIndex;
@@ -140,93 +132,21 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 			x = 0;
 		}
 
+		@Override
 		public boolean accept(int charIndex, Style style, int glyph) {
-			FontSet fontset = getFontSet();
-			int ticks = paused ? 0 : AnimationTickHolder.getTicks(level);
-			float time = paused ? 0 : AnimationTickHolder.getRenderTime();
-			float dim = 1;
-
-			if (section.renderCharsIndividually() && section.spinning[Math.min(charIndex, section.spinning.length)]) {
-				float speed = section.spinningTicks > 5 && section.spinningTicks < 20 ? 1.75f : 2.5f;
-				float cycle = (time / speed) + charIndex * 16.83f + lineIndex * 0.75f;
-				float partial = cycle % 1;
-				char cyclingGlyph = section.cyclingOptions[((int) cycle) % section.cyclingOptions.length].charAt(0);
-				glyph = paused ? cyclingGlyph : partial > 1 / 2f ? partial > 3 / 4f ? '_' : '-' : cyclingGlyph;
-				dim = 0.75f;
-			}
-
-			GlyphInfo glyphinfo = fontset.getGlyphInfo(glyph, false);
-			float glyphWidth = glyphinfo.getAdvance(false);
-
-			if (!section.renderCharsIndividually() && section.spinning[0]) {
-				glyph = ticks % 3 == 0 ? glyphWidth == 6 ? '-' : glyphWidth == 1 ? '\'' : glyph : glyph;
-				glyph = ticks % 3 == 2 ? glyphWidth == 6 ? '_' : glyphWidth == 1 ? '.' : glyph : glyph;
-				if (ticks % 3 != 1)
-					dim = 0.75f;
-			}
-
-			BakedGlyph bakedglyph =
-				style.isObfuscated() && glyph != 32 ? fontset.getRandomGlyph(glyphinfo) : fontset.getGlyph(glyph);
-			TextColor textcolor = style.getColor();
-
-			float red = this.r * dim;
-			float green = this.g * dim;
-			float blue = this.b * dim;
-
-			if (textcolor != null) {
-				int i = textcolor.getValue();
-				red = (i >> 16 & 255) / 255f;
-				green = (i >> 8 & 255) / 255f;
-				blue = (i & 255) / 255f;
-			}
-
-			float standardWidth = section.wideFlaps ? FlapDisplaySection.WIDE_MONOSPACE : FlapDisplaySection.MONOSPACE;
-
-			if (section.renderCharsIndividually())
-				x += (standardWidth - glyphWidth) / 2f;
-
-			if (isNotEmpty(bakedglyph)) {
-				VertexConsumer vertexconsumer = bufferSource.getBuffer(renderTypeOf(bakedglyph));
-				bakedglyph.render(style.isItalic(), x, 0, pose, vertexconsumer, red, green, blue, a, light);
-			}
-
-			if (section.renderCharsIndividually())
-				x += standardWidth - (standardWidth - glyphWidth) / 2f;
-			else
-				x += glyphWidth;
-
+			Font font = Minecraft.getInstance().font;
+			String s = new String(Character.toChars(glyph));
+			int argb = style.getColor() != null ? (0xFF000000 | style.getColor().getValue()) : (((int) (a * 255) << 24) | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255));
+			font.drawInBatch(s, x, 0, argb, false, pose, bufferSource, Font.DisplayMode.NORMAL, 0, light);
+			float w = font.width(s);
+			float standardWidth = section != null ? (section.wideFlaps ? FlapDisplaySection.WIDE_MONOSPACE : FlapDisplaySection.MONOSPACE) : w;
+			x += section != null && section.renderCharsIndividually() ? standardWidth : w;
 			return true;
 		}
 
 		public float finish(int bgColor) {
-			if (bgColor == 0)
-				return x;
-
-			float a = (bgColor >> 24 & 255) / 255f;
-			float r = (bgColor >> 16 & 255) / 255f;
-			float g = (bgColor >> 8 & 255) / 255f;
-			float b = (bgColor & 255) / 255f;
-
-			BakedGlyph bakedglyph = getFontSet().whiteGlyph();
-			VertexConsumer vertexconsumer = bufferSource.getBuffer(renderTypeOf(bakedglyph));
-			bakedglyph.renderEffect(new BakedGlyph.Effect(-1f, 9f, section.size, -2f, 0.01f, r, g, b, a), this.pose,
-				vertexconsumer, light);
-
 			return x;
 		}
-
-		private FontSet getFontSet() {
-			return Minecraft.getInstance().font.getFontSet(Style.DEFAULT_FONT);
-		}
-
-		private RenderType renderTypeOf(BakedGlyph bakedglyph) {
-			return bakedglyph.renderType(Font.DisplayMode.NORMAL);
-		}
-
-		private boolean isNotEmpty(BakedGlyph bakedglyph) {
-			return !(bakedglyph instanceof EmptyGlyph);
-		}
-
 	}
 
 	@Override

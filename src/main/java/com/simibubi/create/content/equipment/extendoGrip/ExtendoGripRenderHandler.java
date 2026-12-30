@@ -64,7 +64,9 @@ public class ExtendoGripRenderHandler {
 		PoseStack ms = event.getPoseStack();
 		var msr = TransformStack.of(ms);
 		AbstractClientPlayer abstractclientplayerentity = mc.player;
-		RenderSystem.setShaderTexture(0, abstractclientplayerentity.getSkin().texture());
+		var skin = abstractclientplayerentity.getSkin();
+		net.minecraft.resources.Identifier skinTex = skin.body().texturePath();
+		boolean slim = skin.model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
 
 		float flip = rightHand ? 1.0F : -1.0F;
 		float swingProgress = event.getSwingProgress();
@@ -93,14 +95,14 @@ public class ExtendoGripRenderHandler {
 			msr.rotateYDegrees(flip * 40.0F);
 			ms.translate(flip * 0.05f, -0.3f, -0.3f);
 
-			AvatarRenderer playerrenderer = (AvatarRenderer) mc.getEntityRenderDispatcher()
+			AvatarRenderer<?> playerrenderer = (AvatarRenderer<?>) mc.getEntityRenderDispatcher()
 				.getRenderer(player);
 			if (rightHand)
-				playerrenderer.renderRightHand(event.getPoseStack(), event.getMultiBufferSource(),
-					event.getPackedLight(), player);
+				playerrenderer.renderRightHand(event.getPoseStack(), event.getSubmitNodeCollector(),
+					event.getPackedLight(), skinTex, slim, player);
 			else
-				playerrenderer.renderLeftHand(event.getPoseStack(), event.getMultiBufferSource(),
-					event.getPackedLight(), player);
+				playerrenderer.renderLeftHand(event.getPoseStack(), event.getSubmitNodeCollector(),
+					event.getPackedLight(), skinTex, slim, player);
 			ms.popPose();
 
 			// Render gun
@@ -109,8 +111,8 @@ public class ExtendoGripRenderHandler {
 			ItemInHandRenderer firstPersonRenderer = mc.getEntityRenderDispatcher().getItemInHandRenderer();
 			ItemDisplayContext transform =
 				rightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
-			firstPersonRenderer.item(mc.player, notInOffhand ? heldItem : offhandItem, transform, !rightHand,
-				event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+			firstPersonRenderer.renderItem(mc.player, notInOffhand ? heldItem : offhandItem, transform,
+				event.getPoseStack(), event.getSubmitNodeCollector(), event.getPackedLight());
 
 			if (!notInOffhand) {
 				ms.translate(flip * -.05f, .15f, -1.2f);
@@ -121,8 +123,8 @@ public class ExtendoGripRenderHandler {
 					ms.scale(1.25f, 1.25f, 1.25f);
 				}
 
-				firstPersonRenderer.item(mc.player, heldItem, transform, !rightHand, event.getPoseStack(),
-					event.getMultiBufferSource(), event.getPackedLight());
+				firstPersonRenderer.renderItem(mc.player, heldItem, transform, event.getPoseStack(),
+					event.getSubmitNodeCollector(), event.getPackedLight());
 			}
 
 			ms.popPose();

@@ -392,7 +392,7 @@ public class ClientEvents {
 		ModContainer createContainer = ModList.get()
 			.getModContainerById(Create.ID)
 			.orElseThrow(() -> new IllegalStateException("Create mod container missing on LoadComplete"));
-		Supplier<IConfigScreenFactory> configScreen = () -> (mc, previousScreen) -> RootConfigScreen.forMod(Create.ID, previousScreen).orElse(previousScreen);
+		Supplier<IConfigScreenFactory> configScreen = () -> (mc, previousScreen) -> RootConfigScreen.forMod(Create.ID, previousScreen).map(net.minecraft.client.gui.screens.Screen.class::cast).orElse(previousScreen);
 		createContainer.registerExtensionPoint(IConfigScreenFactory.class, configScreen);
 	}
 }

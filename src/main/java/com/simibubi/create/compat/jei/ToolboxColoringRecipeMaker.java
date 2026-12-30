@@ -30,20 +30,20 @@ public final class ToolboxColoringRecipeMaker {
 		return Arrays.stream(DyeColor.values())
 			.filter(dc -> dc != DyeColor.BROWN)
 			.map(color -> {
-				DyeItem dye = DyeItem.byColor(color);
-				ItemStack dyeStack = new ItemStack(dye);
-				TagKey<Item> colorTag = color.getTag();
-				Ingredient.Value dyeList = new Ingredient.ItemValue(dyeStack);
-				Ingredient.Value colorList = new Ingredient.TagValue(colorTag);
-				Stream<Ingredient.Value> colorIngredientStream = Stream.of(dyeList, colorList);
-				Ingredient colorIngredient = Ingredient.fromValues(colorIngredientStream);
-				NonNullList<Ingredient> inputs =
-					NonNullList.of(Ingredient.EMPTY, baseShulkerIngredient, colorIngredient);
+				Item dye = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+					net.minecraft.resources.Identifier.withDefaultNamespace(color.getName() + "_dye"));
+				Ingredient colorIngredient = Ingredient.of(dye);
+				java.util.List<Ingredient> inputs = java.util.List.of(baseShulkerIngredient, colorIngredient);
 				Block coloredShulkerBox = AllBlocks.TOOLBOXES.get(color)
 					.get();
-				ItemStack output = new ItemStack(coloredShulkerBox);
-				ShapelessRecipe recipe = new ShapelessRecipe(group, CraftingBookCategory.MISC, output, inputs);
-				return new RecipeHolder<>(Create.asResource(group + "/" + color), recipe);
+				net.minecraft.world.item.ItemStackTemplate output = new net.minecraft.world.item.ItemStackTemplate(coloredShulkerBox.asItem());
+				ShapelessRecipe recipe = new ShapelessRecipe(
+					new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+					new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, group),
+					output, inputs);
+				return new RecipeHolder<>(
+					net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, Create.asResource(group + "/" + color.getName())),
+					recipe);
 			});
 	}
 

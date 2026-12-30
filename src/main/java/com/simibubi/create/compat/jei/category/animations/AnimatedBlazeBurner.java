@@ -38,7 +38,7 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 
 		float offset = (Mth.sin(AnimationTickHolder.getRenderTime() / 16f) + 0.5f) / 16f;
 
-		blockElement(AllBlocks.BLAZE_BURNER.getDefaultState()).atLocal(0, 1.65, 0)
+		blockElement(AllBlocks.BLAZE_BURNER.getDefaultState()).atLocal(0, 1.65f, 0)
 			.scale(scale)
 			.render(graphics);
 
@@ -86,7 +86,7 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.BLAZE_BURNER_FLAME, Blocks.AIR.defaultBlockState())
 		.shiftUVScrolling(spriteShift, (float) uScroll, (float) vScroll)
 		.light(LightCoordsUtil.FULL_BRIGHT)
-			.renderInto(matrixStack, graphics.bufferSource().getBuffer(RenderTypes.cutoutMovingBlock()));
+			.renderInto(matrixStack, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(RenderTypes.cutoutMovingBlock()));
 		matrixStack.popPose();
 	}
 

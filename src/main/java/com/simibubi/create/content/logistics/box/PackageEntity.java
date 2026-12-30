@@ -109,7 +109,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public ItemStack getPickedResult(HitResult target) {
+	public ItemStack getPickResult() {
 		return box.copy();
 	}
 
@@ -148,8 +148,8 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public void lerpMotion(double x, double y, double z) {
-		setDeltaMovement(getDeltaMovement().add(x, y, z)
+	public void lerpMotion(Vec3 motion) {
+		setDeltaMovement(getDeltaMovement().add(motion)
 			.scale(.5f));
 	}
 
@@ -185,8 +185,9 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	protected void verifyInitialEntity() {
 		if (!(originalEntity instanceof ItemEntity itemEntity))
 			return;
-		CompoundTag nbt = new CompoundTag();
-		itemEntity.addAdditionalSaveData(nbt);
+		var _out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(level().registryAccess());
+		itemEntity.saveWithoutId(_out);
+		CompoundTag nbt = _out.buildResult();
 		if (nbt.getIntOr("PickupDelay", 0) != 32767) // See: ItemEntity#makeFakeItem
 			return;
 		discard();
@@ -239,15 +240,15 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public boolean canBeCollidedWith() {
+	public boolean canBeCollidedWith(@org.jetbrains.annotations.Nullable Entity other) {
 		return false;
 	}
 
 	@Override
-	public InteractionResult interact(Player pPlayer, InteractionHand pHand) {
+	public InteractionResult interact(Player pPlayer, InteractionHand pHand, Vec3 location) {
 		if (!pPlayer.getItemInHand(pHand)
 			.isEmpty())
-			return super.interact(pPlayer, pHand);
+			return super.interact(pPlayer, pHand, location);
 		if (pPlayer.level().isClientSide())
 			return InteractionResult.SUCCESS;
 		pPlayer.setItemInHand(pHand, box);
@@ -316,7 +317,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		if (source.is(DamageTypeTags.IS_FALL))
 			return false;
 
-		if (this.isInvulnerableTo(source))
+		if (level() instanceof ServerLevel _sl && this.isInvulnerableTo(_sl, source))
 			return false;
 
 		if (source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -399,7 +400,6 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		output.store("Box", CompoundTag.CODEC, com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(box, level().registryAccess()));
 	}
 
-	@Override
 	public Iterable<ItemStack> getArmorSlots() {
 		return Collections.emptyList();
 	}

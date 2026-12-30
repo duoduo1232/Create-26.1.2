@@ -37,8 +37,8 @@ public class DeployerApplicationRecipe extends ItemApplicationRecipe implements 
 
 	public static RecipeHolder<DeployerApplicationRecipe> convert(RecipeHolder<?> sandpaperRecipe) {
 		Identifier id = Identifier.fromNamespaceAndPath(
-				sandpaperRecipe.id().getNamespace(),
-				sandpaperRecipe.id().getPath() + "_using_deployer"
+				sandpaperRecipe.id().identifier().getNamespace(),
+				sandpaperRecipe.id().identifier().getPath() + "_using_deployer"
 		);
 		DeployerApplicationRecipe recipe = new ItemApplicationRecipe.Builder<>(DeployerApplicationRecipe::new, id)
 				.require(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(sandpaperRecipe.value())
@@ -58,13 +58,12 @@ public class DeployerApplicationRecipe extends ItemApplicationRecipe implements 
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public Component getDescriptionForAssembly() {
-		ItemStack[] matchingStacks = ingredients.get(1)
-			.getItems();
+		ItemStack[] matchingStacks = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getItems(ingredients.get(1));
 		if (matchingStacks.length == 0) {
             return Component.literal("Invalid");
         }
 		return CreateLang.translateDirect("recipe.assembly.deploying_item",
-			Component.translatable(matchingStacks[0].getDescriptionId()).getString());
+			Component.translatable(matchingStacks[0].getItem().getDescriptionId()).getString());
 	}
 
 	@Override

@@ -157,7 +157,7 @@ public class TrainHUD {
 			Font font = mc.font;
 			if (currentPrompt != null && font.width(currentPrompt) < promptSize - 10) {
 				poseStack.pushMatrix();
-				poseStack.translate(font.width(currentPrompt) / -2f + 82, -27, 100);
+				poseStack.translate(font.width(currentPrompt) / -2f + 82, -27);
 				if (currentPromptShadow)
 					guiGraphics.text(font, currentPrompt, 9, 4, 0x544D45);
 				else
@@ -204,7 +204,7 @@ public class TrainHUD {
 
 		poseStack.translate(91, -9);
 		poseStack.scale(0.925f, 0.925f);
-		PlacementClient.textured(poseStack, 0, 0, 1, snappedAngle);
+		PlacementClient.textured(graphics, 0, 0, 1, snappedAngle);
 
 		poseStack.popMatrix();
 	}

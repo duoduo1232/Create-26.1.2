@@ -181,7 +181,7 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 	public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(nbt, registries, clientPacket);
 		MutableInt index = new MutableInt(0);
-		NBTHelper.iterateCompoundList(nbt.getList(getType().getName() + "Tanks", Tag.TAG_COMPOUND), c -> {
+		NBTHelper.iterateCompoundList(nbt.getListOrEmpty(getType().getName() + "Tanks"), c -> {
 			if (index.intValue() >= tanks.length)
 				return;
 			tanks[index.intValue()].readNBT(c, registries, clientPacket);
@@ -263,14 +263,14 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 
 		public CompoundTag writeNBT(HolderLookup.Provider registries) {
 			CompoundTag compound = new CompoundTag();
-			compound.put("TankContent", tank.writeToNBT(registries, new CompoundTag()));
-			compound.put("Level", fluidLevel.writeNBT());
+			compound.put("TankContent", com.simibubi.create.foundation.utility.CreateValueIo.serialize(tank, registries));
+			compound.put("Level", com.simibubi.create.foundation.utility.CreateValueIo.writeLerped(fluidLevel, registries));
 			return compound;
 		}
 
 		public void readNBT(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-			tank.readFromNBT(registries, compound.getCompoundOrEmpty("TankContent"));
-			fluidLevel.readNBT(compound.getCompoundOrEmpty("Level"), clientPacket);
+			com.simibubi.create.foundation.utility.CreateValueIo.deserialize(tank, registries, compound.getCompoundOrEmpty("TankContent"));
+			com.simibubi.create.foundation.utility.CreateValueIo.readLerped(fluidLevel, compound.getCompoundOrEmpty("Level"), registries, clientPacket);
 			if (!tank.getFluid()
 				.isEmpty())
 				renderedFluid = tank.getFluid();

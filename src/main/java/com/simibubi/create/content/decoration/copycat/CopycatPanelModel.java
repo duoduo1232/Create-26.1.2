@@ -53,7 +53,7 @@ public class CopycatPanelModel extends CopycatModel {
 		}
 
 		BlockStateModel model = getModelOf(material);
-		List<BakedQuad> templateQuads = model.getQuads(material, side, rand, wrappedData, renderType);
+		List<BakedQuad> templateQuads = com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(model, side, rand);
 		int size = templateQuads.size();
 
 		List<BakedQuad> quads = new ArrayList<>();

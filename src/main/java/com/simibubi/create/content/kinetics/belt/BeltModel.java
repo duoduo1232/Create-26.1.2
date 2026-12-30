@@ -47,26 +47,8 @@ public class BeltModel extends DelegateBlockStateModel {
 		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new ArrayList<>();
 		delegate.collectParts(rand, _parts);
 		List<BakedQuad> quads = new ArrayList<>();
-		for (net.minecraft.client.renderer.block.dispatch.BlockStateModelPart _p : _parts) quads.addAll(_p.getQuads(side));
-		if (!extraData.has(CASING_PROPERTY))
-			return quads;
-
-		boolean cover = extraData.get(COVER_PROPERTY);
-		CasingType type = extraData.get(CASING_PROPERTY);
-		boolean brassCasing = type == CasingType.BRASS;
-
-		if (type == CasingType.NONE || brassCasing && !cover)
-			return quads;
-
-		quads = new ArrayList<>(quads);
-
-		if (cover) {
-			boolean alongX = state.getValue(BeltBlock.HORIZONTAL_FACING)
-				.getAxis() == Axis.X;
-			BlockStateModel coverModel =
-				(brassCasing ? alongX ? AllPartialModels.BRASS_BELT_COVER_X : AllPartialModels.BRASS_BELT_COVER_Z
-					: alongX ? AllPartialModels.ANDESITE_BELT_COVER_X : AllPartialModels.ANDESITE_BELT_COVER_Z).get();
-			quads.addAll(coverModel.getQuads(state, side, rand, extraData, renderType));
+		for (net.minecraft.client.renderer.block.dispatch.BlockStateModelPart _p : _parts) {
+			quads.addAll(_p.getQuads(side));
 		}
 
 		if (brassCasing)

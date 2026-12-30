@@ -162,7 +162,7 @@ sourceSets.main {
         exclude("com/simibubi/create/foundation/data/recipe/CreateRecipeProvider.java")
         exclude("com/simibubi/create/api/data/recipe/**")
         exclude("com/simibubi/create/api/data/TrainHatInfoProvider.java")
-        exclude("com/simibubi/create/compat/curios/CuriosDataGenerator.java")
+        exclude("com/simibubi/create/compat/curios/**")
         exclude("com/simibubi/create/content/**/*Generator.java")
         exclude("com/simibubi/create/content/decoration/copycat/SpecialCopycatPanelBlockState.java")
         exclude("com/simibubi/create/foundation/data/AssetLookup.java")
@@ -171,6 +171,9 @@ sourceSets.main {
         exclude("com/simibubi/create/foundation/data/DirectionalAxisBlockStateGen.java")
         exclude("com/simibubi/create/foundation/data/ModelGen.java")
         exclude("com/simibubi/create/foundation/data/SpecialBlockStateGen.java")
+        exclude("com/simibubi/create/foundation/data/SimpleDatagenIngredient.java")
+        exclude("com/simibubi/create/foundation/mixin/Ingredient\$ValueMixin.java")
+        exclude("com/simibubi/create/foundation/mixin/accessor/AgeableListModelAccessor.java")
     }
 
     resources {

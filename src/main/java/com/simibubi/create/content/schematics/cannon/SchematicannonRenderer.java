@@ -14,7 +14,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
-import net.createmod.ponder.render.VirtualRenderHelper;
+// VirtualRenderHelper removed in Ponder 26.1.2
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -178,10 +178,10 @@ public class SchematicannonRenderer extends SafeBlockEntityRenderer<Schematicann
 				}
 				float scale = .3f;
 				ms.scale(scale, scale, scale);
-				Minecraft.getInstance()
-					.getBlockRenderer()
-					.renderSingleBlock(state, ms, buffer, light, overlay,
-						VirtualRenderHelper.VIRTUAL_DATA, null);
+				com.simibubi.create.foundation.render.CreateItemRenderCompat.renderBlockStateModel(
+					Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state),
+					ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()),
+					light, overlay, net.minecraft.util.RandomSource.create());
 			} else if (launched instanceof ForEntity) {
 				// Render the item
 				float scale = 1.2f;

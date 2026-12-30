@@ -141,8 +141,7 @@ public abstract class BlockBreakingKineticBlockEntity extends KineticBlockEntity
 		BlockHelper.destroyBlock(level, breakingPos, 1f, (stack) -> {
 			if (stack.isEmpty())
 				return;
-			if (!level.getGameRules()
-				.getBoolean(GameRules.RULE_DOBLOCKDROPS))
+			if (level instanceof net.minecraft.server.level.ServerLevel _sl && !_sl.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS))
 				return;
 			if (level.restoringBlockSnapshots)
 				return;

@@ -60,8 +60,8 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 
 	private static final EntityDataAccessor<CarriageSyncData> CARRIAGE_DATA =
 		SynchedEntityData.defineId(CarriageContraptionEntity.class, AllEntityDataSerializers.CARRIAGE_DATA);
-	private static final EntityDataAccessor<Optional<UUID>> TRACK_GRAPH =
-		SynchedEntityData.defineId(CarriageContraptionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+	private static final EntityDataAccessor<String> TRACK_GRAPH =
+		SynchedEntityData.defineId(CarriageContraptionEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Boolean> SCHEDULED =
 		SynchedEntityData.defineId(CarriageContraptionEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -95,7 +95,6 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 			.multiply(1, .25f, 1);
 	}
 
-	@Override
 	public boolean isControlledByLocalInstance() {
 		return true;
 	}
@@ -104,7 +103,7 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(CARRIAGE_DATA, new CarriageSyncData());
-		builder.define(TRACK_GRAPH, Optional.empty());
+		builder.define(TRACK_GRAPH, "");
 		builder.define(SCHEDULED, false);
 	}
 
@@ -258,8 +257,7 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 			if (arrivalSoundPlaying)
 				tickArrivalSound(cc);
 
-			entityData.set(TRACK_GRAPH, Optional.ofNullable(carriage.train.graph)
-				.map(g -> g.id));
+			entityData.set(TRACK_GRAPH, carriage.train.graph == null ? "" : carriage.train.graph.id.toString());
 
 			level().gameEvent(this, GameEvent.RESONATE_8, this.position());
 
@@ -703,14 +701,22 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 	private void updateTrackGraph() {
 		if (carriage == null)
 			return;
-		Optional<UUID> optional = entityData.get(TRACK_GRAPH);
-		if (optional.isEmpty()) {
+		String idStr = entityData.get(TRACK_GRAPH);
+		if (idStr == null || idStr.isEmpty()) {
+			carriage.train.graph = null;
+			carriage.train.derailed = true;
+			return;
+		}
+		UUID id;
+		try {
+			id = UUID.fromString(idStr);
+		} catch (IllegalArgumentException e) {
 			carriage.train.graph = null;
 			carriage.train.derailed = true;
 			return;
 		}
 
-		TrackGraph graph = CreateClient.RAILWAYS.sided(level()).trackNetworks.get(optional.get());
+		TrackGraph graph = CreateClient.RAILWAYS.sided(level()).trackNetworks.get(id);
 		if (graph == null)
 			return;
 		carriage.train.graph = graph;
@@ -733,7 +739,7 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 		if (contraption instanceof CarriageContraption cc)
 			cc.swapStorageAfterAssembly(this);
 		if (carriage.train.graph != null)
-			entityData.set(TRACK_GRAPH, Optional.of(carriage.train.graph.id));
+			entityData.set(TRACK_GRAPH, carriage.train.graph.id.toString());
 
 		DimensionalCarriageEntity dimensional = carriage.getDimensional(level());
 		dimensional.pivot = null;

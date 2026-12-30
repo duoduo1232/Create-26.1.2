@@ -45,13 +45,13 @@ public class FilteredBlockAndTintGetter implements BlockAndTintGetter {
 	}
 
 	@Override
-	public int getMinBuildHeight() {
+	public int getMinY() {
 		return wrapped.getMinY();
 	}
 
 	@Override
-	public float getShade(Direction pDirection, boolean pShade) {
-		return wrapped.getShade(pDirection, pShade);
+	public net.minecraft.world.level.CardinalLighting cardinalLighting() {
+		return wrapped.cardinalLighting();
 	}
 
 	@Override
@@ -64,7 +64,6 @@ public class FilteredBlockAndTintGetter implements BlockAndTintGetter {
 		return wrapped.getBlockTint(pBlockPos, pColorResolver);
 	}
 	
-	@Override
 	public ModelData getModelData(BlockPos pPos) {
 		return filter.test(pPos) ? wrapped.getModelData(pPos) : ModelData.EMPTY;
 	}

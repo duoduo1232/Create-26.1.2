@@ -118,7 +118,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 	protected void checkForTrackPlacementAdvancement(MovementContext context, DeployerFakePlayer player) {
 		if ((context.contraption instanceof MountedContraption || context.contraption instanceof CarriageContraption)
 			&& player.placedTracks && context.blockEntityData != null && context.blockEntityData.contains("Owner"))
-			AllAdvancements.SELF_DEPLOYING.awardTo(context.world.getPlayerByUUID(context.com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(blockEntityData, "Owner")));
+			AllAdvancements.SELF_DEPLOYING.awardTo(context.world.getPlayerByUUID(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(context.blockEntityData, "Owner")));
 	}
 
 	protected void activateAsSchematicPrinter(MovementContext context, BlockPos pos, DeployerFakePlayer player,
@@ -250,7 +250,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 		Inventory inv = player.getInventory();
 		FilterItemStack filter = context.getFilterFromBE();
 
-		for (List<ItemStack> list : Arrays.asList(inv.armor, inv.offhand, inv.getNonEquipmentItems())) {
+		for (List<ItemStack> list : Arrays.asList(inv.getNonEquipmentItems())) {
 			for (int i = 0; i < list.size(); ++i) {
 				ItemStack itemstack = list.get(i);
 				if (itemstack.isEmpty())
@@ -275,7 +275,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 
 	private DeployerFakePlayer getPlayer(MovementContext context) {
 		if (!(context.temporaryData instanceof DeployerFakePlayer) && context.world instanceof ServerLevel) {
-			UUID owner = context.blockEntityData.contains("Owner") ? context.com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(blockEntityData, "Owner") : null;
+			UUID owner = context.blockEntityData.contains("Owner") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(context.blockEntityData, "Owner") : null;
 			DeployerFakePlayer deployerFakePlayer = new DeployerFakePlayer((ServerLevel) context.world, owner);
 			deployerFakePlayer.onMinecartContraption = context.contraption instanceof MountedContraption;
 			deployerFakePlayer.getInventory()

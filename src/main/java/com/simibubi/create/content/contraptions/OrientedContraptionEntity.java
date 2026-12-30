@@ -61,8 +61,8 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 	private static final Ingredient FUEL_ITEMS = Ingredient.of(Items.COAL, Items.CHARCOAL);
 
-	private static final EntityDataAccessor<Optional<UUID>> COUPLING =
-		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+	private static final EntityDataAccessor<String> COUPLING =
+		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Direction> INITIAL_ORIENTATION =
 		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.DIRECTION);
 
@@ -124,7 +124,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
-		builder.define(COUPLING, Optional.empty());
+		builder.define(COUPLING, "");
 		builder.define(INITIAL_ORIENTATION, Direction.UP);
 	}
 
@@ -180,8 +180,13 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
 		super.writeAdditional(compound, registries, spawnPacket);
 
-		if (motionBeforeStall != null)
-			compound.put("CachedMotion", newDoubleList(motionBeforeStall.x, motionBeforeStall.y, motionBeforeStall.z));
+		if (motionBeforeStall != null) {
+			net.minecraft.nbt.ListTag motionList = new net.minecraft.nbt.ListTag();
+			motionList.add(net.minecraft.nbt.DoubleTag.valueOf(motionBeforeStall.x));
+			motionList.add(net.minecraft.nbt.DoubleTag.valueOf(motionBeforeStall.y));
+			motionList.add(net.minecraft.nbt.DoubleTag.valueOf(motionBeforeStall.z));
+			compound.put("CachedMotion", motionList);
+		}
 
 		Direction optional = entityData.get(INITIAL_ORIENTATION);
 		if (optional.getAxis()
@@ -367,7 +372,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		if (!rotationLock) {
 			if (riding instanceof AbstractMinecart minecartEntity) {
-				BlockPos railPosition = minecartEntity.getCurrentRailPosition();
+				BlockPos railPosition = minecartEntity.getCurrentBlockPosOrRailBelow();
 				BlockState blockState = level().getBlockState(railPosition);
 				if (blockState.getBlock() instanceof BaseRailBlock abstractRailBlock) {
 					RailShape railDirection =
@@ -418,7 +423,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		BlockPos blockpos = new BlockPos(i, j, k);
 		BlockState blockstate = this.level().getBlockState(blockpos);
-		if (furnaceCart.canUseRail() && blockstate.is(BlockTags.RAILS))
+		if (furnaceCart.isOnRails() && blockstate.is(BlockTags.RAILS))
 			if (fuel > 1)
 				riding.setDeltaMovement(riding.getDeltaMovement()
 					.normalize()
@@ -433,8 +438,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		}
 
 		if (fuel != fuelBefore || pushX != 0 || pushZ != 0) {
-			furnaceCart.push.x = pushX;
-			furnaceCart.push.z = pushZ;
+			furnaceCart.push = new Vec3(pushX, furnaceCart.push.y, pushZ);
 			furnaceCartAccessor.create$setFuel(fuel);
 		}
 	}
@@ -470,12 +474,18 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 	@Nullable
 	public UUID getCouplingId() {
-		Optional<UUID> uuid = entityData.get(COUPLING);
-		return uuid == null ? null : uuid.isPresent() ? uuid.get() : null;
+		String uuid = entityData.get(COUPLING);
+		if (uuid == null || uuid.isEmpty())
+			return null;
+		try {
+			return UUID.fromString(uuid);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
 	}
 
 	public void setCouplingId(UUID id) {
-		entityData.set(COUPLING, Optional.ofNullable(id));
+		entityData.set(COUPLING, id == null ? "" : id.toString());
 	}
 
 	@Override
@@ -577,11 +587,12 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		double cartX = Mth.lerp(partialTicks, cart.xOld, cart.getX());
 		double cartY = Mth.lerp(partialTicks, cart.yOld, cart.getY());
 		double cartZ = Mth.lerp(partialTicks, cart.zOld, cart.getZ());
-		Vec3 cartPos = cart.getPos(cartX, cartY, cartZ);
+		Vec3 cartPos = cart.getBehavior() instanceof net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior _ob ? _ob.getPos(cartX, cartY, cartZ) : null;
 
 		if (cartPos != null) {
-			Vec3 cartPosFront = cart.getPosOffs(cartX, cartY, cartZ, (double) 0.3F);
-			Vec3 cartPosBack = cart.getPosOffs(cartX, cartY, cartZ, (double) -0.3F);
+			net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior _ob = (net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior) cart.getBehavior();
+			Vec3 cartPosFront = _ob.getPosOffs(cartX, cartY, cartZ, (double) 0.3F);
+			Vec3 cartPosBack = _ob.getPosOffs(cartX, cartY, cartZ, (double) -0.3F);
 			if (cartPosFront == null)
 				cartPosFront = cartPos;
 			if (cartPosBack == null)

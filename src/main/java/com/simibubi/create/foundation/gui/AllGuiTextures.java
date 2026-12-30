@@ -293,6 +293,10 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 	}
 
 	@Override
+	public Identifier getId() {
+		return location;
+	}
+
 	public Identifier getLocation() {
 		return location;
 	}
@@ -304,8 +308,8 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 
 	@OnlyIn(Dist.CLIENT)
 	public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
-		bind();
-		UIRenderHelper.drawColoredTexture(graphics, c, x, y, startX, startY, width, height);
+		var tex = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(location);
+		UIRenderHelper.drawColoredTexture(graphics, net.minecraft.client.gui.render.TextureSetup.singleTexture(tex.getTextureView(), tex.getSampler()), c, x, y, startX, startY, width, height);
 	}
 
 	@Override

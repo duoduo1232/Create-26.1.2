@@ -6,7 +6,7 @@ import java.util.List;
 import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
-import net.createmod.ponder.render.VirtualRenderHelper;
+// VirtualRenderHelper removed in Ponder 26.1.2
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -29,10 +29,7 @@ public class BracketedKineticBlockModel extends DelegateBlockStateModel {
 		super(template);
 	}
 
-	@Override
 	public ModelData getModelData(BlockAndTintGetter world, BlockPos pos, BlockState state, ModelData blockEntityData) {
-		if (VirtualRenderHelper.isVirtual(blockEntityData))
-			return blockEntityData;
 		BracketedModelData data = new BracketedModelData();
 		BracketedBlockEntityBehaviour attachmentBehaviour =
 			BlockEntityBehaviour.get(world, pos, BracketedBlockEntityBehaviour.TYPE);
@@ -42,16 +39,12 @@ public class BracketedKineticBlockModel extends DelegateBlockStateModel {
 			.build();
 	}
 
-	@Override
 	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType) {
-		if (!VirtualRenderHelper.isVirtual(data)) {
-			if (data.has(BRACKET_PROPERTY)) {
-				BracketedModelData pipeData = data.get(BRACKET_PROPERTY);
-				BlockStateModel bracket = pipeData.getBracket();
-				if (bracket != null)
-					return bracket.getQuads(state, side, rand, data, renderType);
-			}
-			return Collections.emptyList();
+		if (data.has(BRACKET_PROPERTY)) {
+			BracketedModelData pipeData = data.get(BRACKET_PROPERTY);
+			BlockStateModel bracket = pipeData.getBracket();
+			if (bracket != null)
+				return com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(bracket, side, rand);
 		}
 		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new java.util.ArrayList<>();
 		delegate.collectParts(rand, _parts);

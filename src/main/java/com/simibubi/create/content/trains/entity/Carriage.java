@@ -532,9 +532,9 @@ public class Carriage {
 				.read(c, registries));
 
 		CompoundTag passengersTag = tag.getCompoundOrEmpty("Passengers");
-		passengersTag.getAllKeys()
+		passengersTag.keySet()
 			.forEach(key -> carriage.serialisedPassengers.put(Integer.valueOf(key.substring(4)),
-				passengersTag.getCompound(key)));
+				passengersTag.getCompoundOrEmpty(key)));
 
 		return carriage;
 	}
@@ -730,8 +730,8 @@ public class Carriage {
 						.getPlayer(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "PlayerPassenger"));
 
 				} else {
-					passenger = EntityType.loadEntityRecursive(tag, entity.level(), e -> {
-						e.moveTo(positionAnchor);
+					passenger = EntityType.loadEntityRecursive(tag, entity.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD, e -> {
+						e.snapTo(positionAnchor);
 						return e;
 					});
 					if (passenger != null)
@@ -766,8 +766,9 @@ public class Carriage {
 					continue;
 				}
 
-				CompoundTag passengerData = new CompoundTag();
-				passenger.saveAsPassenger(passengerData);
+				var _pOut = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(sLevel.registryAccess());
+				passenger.saveAsPassenger(_pOut);
+				CompoundTag passengerData = _pOut.buildResult();
 				serialisedPassengers.put(seat, passengerData);
 				passenger.discard();
 			}
@@ -799,7 +800,7 @@ public class Carriage {
 					continue;
 				ServerLevel level = sLevel.getServer()
 					.getLevel(other.getKey());
-				sp.teleportTo(level, loc.x, loc.y, loc.z, sp.getYRot(), sp.getXRot());
+				sp.teleportTo(level, loc.x, loc.y, loc.z, java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
 				sp.setPortalCooldown();
 				AllAdvancements.TRAIN_PORTAL.awardTo(sp);
 			}
@@ -832,7 +833,7 @@ public class Carriage {
 		private void createEntity(Level level, boolean loadPassengers) {
 			if (positionAnchor != null)
 				serialisedEntity.put("Pos", VecHelper.writeNBT(positionAnchor));
-			Entity entity = EntityType.create(serialisedEntity, level)
+			Entity entity = EntityType.create(com.simibubi.create.foundation.utility.CreateValueIo.createInput(level.registryAccess(), serialisedEntity), level, net.minecraft.world.entity.EntitySpawnReason.LOAD)
 				.orElse(null);
 
 			if (!(entity instanceof CarriageContraptionEntity cce)) {
@@ -840,7 +841,7 @@ public class Carriage {
 				return;
 			}
 
-			entity.moveTo(positionAnchor);
+			entity.snapTo(positionAnchor);
 			this.entity = new WeakReference<>(cce);
 
 			cce.setCarriage(Carriage.this);
@@ -867,8 +868,9 @@ public class Carriage {
 						continue;
 					}
 
-					CompoundTag passengerData = new CompoundTag();
-					passenger.saveAsPassenger(passengerData);
+					var _pOut = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(passenger.level().registryAccess());
+					passenger.saveAsPassenger(_pOut);
+					CompoundTag passengerData = _pOut.buildResult();
 					serialisedPassengers.put(seat, passengerData);
 				}
 			}

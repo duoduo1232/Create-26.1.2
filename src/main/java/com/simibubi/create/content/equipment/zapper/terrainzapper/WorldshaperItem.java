@@ -31,7 +31,6 @@ public class WorldshaperItem extends ZapperItem {
 		super(properties);
 	}
 
-	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
 		consumer.accept(SimpleCustomRenderer.create(this, new WorldshaperItemRenderer()));

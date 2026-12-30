@@ -25,11 +25,15 @@ public class RailwaySavedData extends SavedData {
 	private Map<UUID, SignalEdgeGroup> signalEdgeGroups = new HashMap<>();
 	private Map<UUID, Train> trains = new HashMap<>();
 
-	public static SavedData.Factory<RailwaySavedData> factory() {
-		return new SavedData.Factory<>(RailwaySavedData::new, RailwaySavedData::load);
+	public static net.minecraft.world.level.saveddata.SavedDataType<RailwaySavedData> type(MinecraftServer server) {
+		return new net.minecraft.world.level.saveddata.SavedDataType<>(
+			com.simibubi.create.Create.asResource("create_tracks"),
+			RailwaySavedData::new,
+			CompoundTag.CODEC.xmap(
+				tag -> load(tag, server.registryAccess()),
+				sd -> sd.save(new CompoundTag(), server.registryAccess())));
 	}
 
-	@Override
 	public CompoundTag save(CompoundTag nbt, HolderLookup.Provider registries) {
 		GlobalRailwayManager railways = Create.RAILWAYS;
 //		Create.LOGGER.info("Saving Railway Information...");
@@ -101,7 +105,7 @@ public class RailwaySavedData extends SavedData {
 	public static RailwaySavedData load(MinecraftServer server) {
 		return server.overworld()
 			.getDataStorage()
-			.computeIfAbsent(factory(), "create_tracks");
+			.computeIfAbsent(type(server));
 	}
 
 }

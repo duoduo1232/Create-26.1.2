@@ -71,7 +71,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		float from = 3f / 16f;
 		float to = 17f / 16f;
 		FluidStack fluidStack = fluids.get(0);
-		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, from, from, to, to, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
+		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, from, from, to, to, to, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
 		matrixStack.popPose();
 
 		float width = 1 / 128f * squeeze;
@@ -81,7 +81,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		matrixStack.translate(-0.5f, 0, -0.5f);
 		from = -width / 2 + 0.5f;
 		to = width / 2 + 0.5f;
-		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, 0, from, to, 2, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
+		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, 0, from, to, 2, to, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
 		graphics.flush();
 		// Lighting removed in 26.1.2
 

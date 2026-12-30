@@ -136,12 +136,13 @@ public class CouplingRenderer {
 		Vec3 frontVec = positionVec.add(VecHelper.rotate(new Vec3(.5, 0, 0), 180 - yaw, Direction.Axis.Y));
 		Vec3 backVec = positionVec.add(VecHelper.rotate(new Vec3(-.5, 0, 0), 180 - yaw, Direction.Axis.Y));
 
-		Vec3 railVecOfPos = cart.getPos(xIn, yIn, zIn);
+		Vec3 railVecOfPos = cart.getBehavior() instanceof net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior _ob ? _ob.getPos(xIn, yIn, zIn) : null;
 		boolean flip = false;
 
 		if (railVecOfPos != null) {
-			frontVec = cart.getPosOffs(xIn, yIn, zIn, (double) 0.3F);
-			backVec = cart.getPosOffs(xIn, yIn, zIn, (double) -0.3F);
+			net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior _ob = (net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior) cart.getBehavior();
+			frontVec = _ob.getPosOffs(xIn, yIn, zIn, (double) 0.3F);
+			backVec = _ob.getPosOffs(xIn, yIn, zIn, (double) -0.3F);
 			if (frontVec == null)
 				frontVec = railVecOfPos;
 			if (backVec == null)

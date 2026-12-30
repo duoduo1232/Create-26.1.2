@@ -18,8 +18,6 @@ import com.simibubi.create.foundation.block.connected.CTType;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
 import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
 import com.simibubi.create.foundation.block.connected.RotatedPillarCTBehaviour;
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
@@ -47,11 +45,11 @@ public class PaletteBlockPattern {
 
 		POLISHED = create("polished_cut", PREFIX, FOR_POLISHED).textures("polished", "slab"),
 
-		LAYERED = create("layered", PREFIX).blockStateFactory(p -> p::cubeColumn)
+		LAYERED = create("layered", PREFIX)
 			.textures("layered", "cap")
 			.connectedTextures(v -> new HorizontalCTBehaviour(ct(v, CTs.LAYERED), ct(v, CTs.CAP))),
 
-		PILLAR = create("pillar", SUFFIX).blockStateFactory(p -> p::pillar)
+		PILLAR = create("pillar", SUFFIX)
 			.block(ConnectedPillarBlock::new)
 			.textures("pillar", "cap")
 			.connectedTextures(v -> new RotatedPillarCTBehaviour(ct(v, CTs.PILLAR), ct(v, CTs.CAP)))
@@ -72,9 +70,7 @@ public class PaletteBlockPattern {
 	private TagKey<Item>[] itemTags;
 	private Optional<Function<String, ConnectedTextureBehaviour>> ctFactory;
 
-	private IPatternBlockStateGenerator blockStateGenerator;
 	private NonNullFunction<Properties, ? extends Block> blockFactory;
-	private NonNullFunction<NonNullSupplier<Block>, NonNullBiConsumer<DataGenContext<Block, ? extends Block>, RegistrateRecipeProvider>> additionalRecipes;
 	private PaletteBlockPartial<? extends Block>[] partials;
 
 	@OnlyIn(Dist.CLIENT)
@@ -87,16 +83,10 @@ public class PaletteBlockPattern {
 		pattern.ctFactory = Optional.empty();
 		pattern.nameType = nameType;
 		pattern.partials = partials;
-		pattern.additionalRecipes = $ -> NonNullBiConsumer.noop();
 		pattern.isTranslucent = false;
 		pattern.blockFactory = Block::new;
 		pattern.textures = new String[] { name };
-		pattern.blockStateGenerator = p -> p::cubeAll;
 		return pattern;
-	}
-
-	public IPatternBlockStateGenerator getBlockStateGenerator() {
-		return blockStateGenerator;
 	}
 
 	public boolean isTranslucent() {
@@ -123,22 +113,11 @@ public class PaletteBlockPattern {
 		return textures[index];
 	}
 
-	public void addRecipes(NonNullSupplier<Block> baseBlock, DataGenContext<Block, ? extends Block> c,
-		RegistrateRecipeProvider p) {
-		additionalRecipes.apply(baseBlock)
-			.accept(c, p);
-	}
-
 	public Optional<Supplier<ConnectedTextureBehaviour>> createCTBehaviour(String variant) {
 		return ctFactory.map(d -> () -> d.apply(variant));
 	}
 
 	// Builder
-
-	private PaletteBlockPattern blockStateFactory(IPatternBlockStateGenerator factory) {
-		blockStateGenerator = factory;
-		return this;
-	}
 
 	private PaletteBlockPattern textures(String... textures) {
 		this.textures = textures;
@@ -153,53 +132,6 @@ public class PaletteBlockPattern {
 	private PaletteBlockPattern connectedTextures(Function<String, ConnectedTextureBehaviour> factory) {
 		this.ctFactory = Optional.of(factory);
 		return this;
-	}
-
-	// Model generators
-
-	public IBlockStateProvider cubeAll(String variant) {
-		Identifier all = toLocation(variant, textures[0]);
-		return (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-			.cubeAll(createName(variant), all));
-	}
-
-	public IBlockStateProvider cubeBottomTop(String variant) {
-		Identifier side = toLocation(variant, textures[0]);
-		Identifier bottom = toLocation(variant, textures[1]);
-		Identifier top = toLocation(variant, textures[2]);
-		return (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-			.cubeBottomTop(createName(variant), side, bottom, top));
-	}
-
-	public IBlockStateProvider pillar(String variant) {
-		Identifier side = toLocation(variant, textures[0]);
-		Identifier end = toLocation(variant, textures[1]);
-
-		return (ctx, prov) -> prov.getVariantBuilder(ctx.getEntry())
-			.forAllStatesExcept(state -> {
-				Axis axis = state.getValue(BlockStateProperties.AXIS);
-				if (axis == Axis.Y)
-					return ConfiguredModel.builder()
-						.modelFile(prov.models()
-							.cubeColumn(createName(variant), side, end))
-						.uvLock(false)
-						.build();
-				return ConfiguredModel.builder()
-					.modelFile(prov.models()
-						.cubeColumnHorizontal(createName(variant) + "_horizontal", side, end))
-					.uvLock(false)
-					.rotationX(90)
-					.rotationY(axis == Axis.X ? 90 : 0)
-					.build();
-			}, BlockStateProperties.WATERLOGGED, ConnectedPillarBlock.NORTH, ConnectedPillarBlock.SOUTH,
-				ConnectedPillarBlock.EAST, ConnectedPillarBlock.WEST);
-	}
-
-	public IBlockStateProvider cubeColumn(String variant) {
-		Identifier side = toLocation(variant, textures[0]);
-		Identifier end = toLocation(variant, textures[1]);
-		return (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
-			.cubeColumn(createName(variant), side, end));
 	}
 
 	// Utility
@@ -226,16 +158,6 @@ public class PaletteBlockPattern {
 		Identifier resLocTarget = texture.targetFactory.apply(variant);
 		return CTSpriteShifter.getCT(texture.type, resLoc,
 			Identifier.fromNamespaceAndPath(resLocTarget.getNamespace(), resLocTarget.getPath() + "_connected"));
-	}
-
-	@FunctionalInterface
-	static interface IPatternBlockStateGenerator
-		extends Function<PaletteBlockPattern, Function<String, IBlockStateProvider>> {
-	}
-
-	@FunctionalInterface
-	static interface IBlockStateProvider
-		extends NonNullBiConsumer<DataGenContext<Block, ? extends Block>, RegistrateBlockstateProvider> {
 	}
 
 	enum PatternNameType {

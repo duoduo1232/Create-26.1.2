@@ -75,11 +75,11 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	MECHANICAL_CRAFTING(() -> new RecipeSerializer<>(MechanicalCraftingRecipe.Serializer.CODEC, MechanicalCraftingRecipe.Serializer.STREAM_CODEC)),
 	SEQUENCED_ASSEMBLY(() -> SequencedAssemblyRecipeSerializer.asRecipeSerializer()),
 
-	TOOLBOX_DYEING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(() -> new ToolboxDyeingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)), net.minecraft.network.codec.StreamCodec.unit(new ToolboxDyeingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC))), () -> RecipeType.CRAFTING, false),
-	ITEM_COPYING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(() -> new ItemCopyingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)), net.minecraft.network.codec.StreamCodec.unit(new ItemCopyingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC))), () -> RecipeType.CRAFTING, false);
+	TOOLBOX_DYEING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(ToolboxDyeingRecipe::new), net.minecraft.network.codec.StreamCodec.unit(new ToolboxDyeingRecipe())), () -> RecipeType.CRAFTING, false),
+	ITEM_COPYING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(ItemCopyingRecipe::new), net.minecraft.network.codec.StreamCodec.unit(new ItemCopyingRecipe())), () -> RecipeType.CRAFTING, false);
 
 	public static final Predicate<RecipeHolder<?>> CAN_BE_AUTOMATED = r -> !r.id()
-			.getPath()
+			.identifier().getPath()
 			.endsWith("_manual_only");
 
 	public final Identifier id;
@@ -121,7 +121,7 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	AllRecipeTypes(StandardProcessingRecipe.Factory<?> processingFactory) {
 		this(() -> {
 			Serializer<?> s = new Serializer<>(processingFactory);
-			return new RecipeSerializer<>(s.codec(), s.streamCodec());
+			return createSerializer(s.codec(), s.streamCodec());
 		});
 		isProcessingRecipe = true;
 	}
@@ -129,9 +129,14 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	AllRecipeTypes(ProcessingRecipe.Factory<ItemApplicationRecipeParams, ? extends ItemApplicationRecipe> itemApplicationFactory) {
 		this(() -> {
 			ItemApplicationRecipe.Serializer<?> s = new ItemApplicationRecipe.Serializer<>(itemApplicationFactory);
-			return new RecipeSerializer<>(s.codec(), s.streamCodec());
+			return createSerializer(s.codec(), s.streamCodec());
 		});
 		isProcessingRecipe = true;
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static RecipeSerializer<?> createSerializer(com.mojang.serialization.MapCodec codec, net.minecraft.network.codec.StreamCodec streamCodec) {
+		return new RecipeSerializer<>(codec, streamCodec);
 	}
 
 	@Internal

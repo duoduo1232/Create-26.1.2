@@ -118,7 +118,7 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 		if (player.isShiftKeyDown())
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-		IPlacementHelper placementHelper = PlacementHelpers.get().get(placementHelperId);
+		
 		if (placementHelper.matchesItem(stack))
 			return placementHelper.getOffset(player, level, state, pos, hitResult)
 				.placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
@@ -338,7 +338,7 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 		}
 	}
 
-	private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
+	private static final IPlacementHelper placementHelper = PlacementHelpers.register(new PlacementHelper());
 
 		private static class PlacementHelper implements IPlacementHelper {
 		@Override

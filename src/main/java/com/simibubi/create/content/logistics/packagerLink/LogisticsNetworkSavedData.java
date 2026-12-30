@@ -17,11 +17,15 @@ public class LogisticsNetworkSavedData extends SavedData {
 
 	private Map<UUID, LogisticsNetwork> logisticsNetworks = new HashMap<>();
 
-	public static SavedData.Factory<LogisticsNetworkSavedData> factory() {
-		return new SavedData.Factory<>(LogisticsNetworkSavedData::new, LogisticsNetworkSavedData::load);
+	public static net.minecraft.world.level.saveddata.SavedDataType<LogisticsNetworkSavedData> type(MinecraftServer server) {
+		return new net.minecraft.world.level.saveddata.SavedDataType<>(
+			com.simibubi.create.Create.asResource("create_logistics"),
+			LogisticsNetworkSavedData::new,
+			CompoundTag.CODEC.xmap(
+				tag -> load(tag, server.registryAccess()),
+				sd -> sd.save(new CompoundTag(), server.registryAccess())));
 	}
 
-	@Override
 	public CompoundTag save(CompoundTag nbt, HolderLookup.Provider registries) {
 		GlobalLogisticsManager logistics = Create.LOGISTICS;
 		nbt.put("LogisticsNetworks",
@@ -48,7 +52,7 @@ public class LogisticsNetworkSavedData extends SavedData {
 	public static LogisticsNetworkSavedData load(MinecraftServer server) {
 		return server.overworld()
 			.getDataStorage()
-			.computeIfAbsent(factory(), "create_logistics");
+			.computeIfAbsent(type(server));
 	}
 
 }

@@ -27,7 +27,7 @@ public enum DefaultUnpackingHandler implements UnpackingHandler {
 		if (targetBE == null)
 			return false;
 
-		IItemHandler targetInv = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, pos, state);
+		IItemHandler targetInv = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, pos, side);
 		if (targetInv == null)
 			return false;
 

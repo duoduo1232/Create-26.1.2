@@ -55,7 +55,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	@Override
 	public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext tooltipContext,
 								@NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
-		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
+		// super.appendHoverText is a no-op in MC 26.1.2
 
 		CompoundTag tag = stack.get(DataComponents.BLOCK_ENTITY_DATA) != null ? stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId() : new net.minecraft.nbt.CompoundTag();
 		if (!com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))

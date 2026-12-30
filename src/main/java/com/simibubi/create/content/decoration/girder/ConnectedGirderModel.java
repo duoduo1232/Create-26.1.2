@@ -48,9 +48,8 @@ public class ConnectedGirderModel extends CTModel {
 		ConnectionData data = extraData.get(CONNECTION_PROPERTY);
 		for (Direction d : Iterate.horizontalDirections)
 			if (data.isConnected(d))
-				quads.addAll(AllPartialModels.METAL_GIRDER_BRACKETS.get(d)
-					.get()
-					.getQuads(state, side, rand, extraData, renderType));
+				quads.addAll(com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(
+					AllPartialModels.METAL_GIRDER_BRACKETS.get(d).get(), side, rand));
 		return quads;
 	}
 

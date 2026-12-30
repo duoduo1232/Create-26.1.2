@@ -131,7 +131,7 @@ public class TrainMapRenderer implements AutoCloseable {
 	//
 
 	public void render(GuiGraphicsExtractor graphics, boolean linearFiltering, Rect2i bounds) {
-		BufferSource bufferSource = graphics.bufferSource();
+		BufferSource bufferSource = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
 		org.joml.Matrix3x2fStack pose = graphics.pose();
 		maps.forEach((key, tmi) -> {
 			if (tmi.canBeSkipped(bounds))

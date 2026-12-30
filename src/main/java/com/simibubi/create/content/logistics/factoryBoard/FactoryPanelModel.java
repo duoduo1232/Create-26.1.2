@@ -60,7 +60,7 @@ public class FactoryPanelModel extends BakedModelWrapperWithData {
 		if (side != null || !data.has(PANEL_PROPERTY))
 			return Collections.emptyList();
 		FactoryPanelModelData modelData = data.get(PANEL_PROPERTY);
-		List<BakedQuad> quads = new ArrayList<>(super.getQuads(state, null, rand, data, renderType));
+		List<BakedQuad> quads = new ArrayList<>(super.getQuads(state, side, rand, data, renderType));
 		for (PanelSlot panelSlot : PanelSlot.values())
 			if (modelData.states.containsKey(panelSlot))
 				addPanel(quads, state, panelSlot, modelData.type, modelData.states.get(panelSlot), rand, data,
@@ -75,8 +75,7 @@ public class FactoryPanelModel extends BakedModelWrapperWithData {
 			: type == PanelType.NETWORK ? AllPartialModels.FACTORY_PANEL_WITH_BULB
 				: AllPartialModels.FACTORY_PANEL_RESTOCKER_WITH_BULB;
 
-		List<BakedQuad> quadsToAdd = factoryPanel.get()
-			.getQuads(state, null, rand, data, RenderTypes.solidMovingBlock());
+		List<BakedQuad> quadsToAdd = com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(factoryPanel.get(), null, rand);
 
 		float xRot = Mth.RAD_TO_DEG * FactoryPanelBlock.getXRot(state);
 		float yRot = Mth.RAD_TO_DEG * FactoryPanelBlock.getYRot(state);

@@ -77,26 +77,27 @@ public class MinecartSim2020 {
 		double actualY = y;
 		double actualZ = z;
 
-		Vec3 actualVec = cart.getPos(actualX, actualY, actualZ);
+		Vec3 actualVec = cart.getBehavior() instanceof net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior _ob ? _ob.getPos(actualX, actualY, actualZ) : null;
 		actualY = cartPos.getY() + 1;
 
 		BaseRailBlock abstractrailblock = (BaseRailBlock) trackState.getBlock();
 		RailShape railshape = abstractrailblock.getRailDirection(trackState, cart.level(), cartPos, cart);
+		double slopeAdjustment = 0.0078125D;
 		switch (railshape) {
 		case ASCENDING_EAST:
-			forcedMovement = forcedMovement.add(-1 * cart.getSlopeAdjustment(), 0.0D, 0.0D);
+			forcedMovement = forcedMovement.add(-1 * slopeAdjustment, 0.0D, 0.0D);
 			actualY++;
 			break;
 		case ASCENDING_WEST:
-			forcedMovement = forcedMovement.add(cart.getSlopeAdjustment(), 0.0D, 0.0D);
+			forcedMovement = forcedMovement.add(slopeAdjustment, 0.0D, 0.0D);
 			actualY++;
 			break;
 		case ASCENDING_NORTH:
-			forcedMovement = forcedMovement.add(0.0D, 0.0D, cart.getSlopeAdjustment());
+			forcedMovement = forcedMovement.add(0.0D, 0.0D, slopeAdjustment);
 			actualY++;
 			break;
 		case ASCENDING_SOUTH:
-			forcedMovement = forcedMovement.add(0.0D, 0.0D, -1 * cart.getSlopeAdjustment());
+			forcedMovement = forcedMovement.add(0.0D, 0.0D, -1 * slopeAdjustment);
 			actualY++;
 		default:
 			break;
@@ -136,7 +137,8 @@ public class MinecartSim2020 {
 
 		cart.setPos(actualX, actualY, actualZ);
 		cart.setDeltaMovement(forcedMovement);
-		cart.moveMinecartOnRail(cartPos);
+		if (cart.level() instanceof net.minecraft.server.level.ServerLevel _sl)
+			cart.getBehavior().moveAlongTrack(_sl);
 
 		x = cart.getX();
 		y = cart.getY();
@@ -154,7 +156,7 @@ public class MinecartSim2020 {
 		y = cart.getY();
 		z = cart.getZ();
 
-		Vec3 Vector3d3 = cart.getPos(x, y, z);
+		Vec3 Vector3d3 = cart.getBehavior() instanceof net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior _ob ? _ob.getPos(x, y, z) : null;
 		if (Vector3d3 != null && actualVec != null) {
 			double d17 = (actualVec.y - Vector3d3.y) * 0.05D;
 			Vec3 Vector3d4 = cart.getDeltaMovement();

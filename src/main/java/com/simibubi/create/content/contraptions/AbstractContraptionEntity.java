@@ -80,8 +80,8 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	private static final EntityDataAccessor<Boolean> STALLED =
 		SynchedEntityData.defineId(AbstractContraptionEntity.class, EntityDataSerializers.BOOLEAN);
-	private static final EntityDataAccessor<Optional<UUID>> CONTROLLED_BY =
-		SynchedEntityData.defineId(AbstractContraptionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+	private static final EntityDataAccessor<String> CONTROLLED_BY =
+		SynchedEntityData.defineId(AbstractContraptionEntity.class, EntityDataSerializers.STRING);
 
 	public final Map<Entity, MutableInt> collidingEntities;
 
@@ -262,11 +262,18 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	public Optional<UUID> getControllingPlayer() {
-		return entityData.get(CONTROLLED_BY);
+		String s = entityData.get(CONTROLLED_BY);
+		if (s == null || s.isEmpty())
+			return Optional.empty();
+		try {
+			return Optional.of(UUID.fromString(s));
+		} catch (IllegalArgumentException e) {
+			return Optional.empty();
+		}
 	}
 
 	public void setControllingPlayer(@Nullable UUID playerId) {
-		entityData.set(CONTROLLED_BY, Optional.ofNullable(playerId));
+		entityData.set(CONTROLLED_BY, playerId == null ? "" : playerId.toString());
 	}
 
 	public boolean startControlling(BlockPos controlsLocalPos, Player player) {
@@ -414,7 +421,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 		float angle = AngleHelper.deg(-Mth.atan2(motion.x, motion.z));
 		angle = AngleHelper.angleLerp(0.4f, prevAngle, angle);
 		if (level().isClientSide()) {
-			living.lerpTo(0, 0, 0, 0, 0, 0);
+			living.getInterpolation().cancel();
 			living.lerpHeadTo(0, 0);
 			living.setYRot(angle);
 			living.setXRot(0);
@@ -597,7 +604,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(STALLED, false);
-		builder.define(CONTROLLED_BY, Optional.empty());
+		builder.define(CONTROLLED_BY, "");
 	}
 
 	@Override
@@ -609,8 +616,10 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	@Override
-	protected final void addAdditionalSaveData(CompoundTag compound) {
+	protected final void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+		CompoundTag compound = new CompoundTag();
 		writeAdditional(compound, registryAccess(), false);
+		output.store("CreateContraptionData", CompoundTag.CODEC, compound);
 	}
 
 	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
@@ -629,8 +638,9 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	@Override
-	protected final void readAdditionalSaveData(CompoundTag compound) {
-		readAdditional(compound, false);
+	protected final void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+		input.read("CreateContraptionData", CompoundTag.CODEC)
+			.ifPresent(compound -> readAdditional(compound, false));
 	}
 
 	@Nullable
@@ -708,9 +718,9 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	protected abstract StructureTransform makeStructureTransform();
 
 	@Override
-	public void kill() {
+	public void kill(net.minecraft.server.level.ServerLevel _sl) {
 		ejectPassengers();
-		if (level() instanceof net.minecraft.server.level.ServerLevel _sl) super.kill(_sl);
+		super.kill(_sl);
 	}
 
 	@Override
@@ -770,7 +780,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	@Override
-	public CompoundTag saveWithoutId(CompoundTag nbt) {
+	public void saveWithoutId(net.minecraft.world.level.storage.ValueOutput output) {
 		Vec3 vec = position();
 		List<Entity> passengers = getPassengers();
 
@@ -787,8 +797,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 			entity.removalReason = null;
 		}
 
-		CompoundTag tag = super.saveWithoutId(nbt);
-		return tag;
+		super.saveWithoutId(output);
 	}
 
 	@Override
@@ -901,7 +910,6 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	}
 
-	@Override
 	protected boolean updateInWaterStateAndDoFluidPushing() {
 		/*
 		 * Override this with an empty method to reduce enormous calculation time when

@@ -52,7 +52,6 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 		super(properties.stacksTo(1));
 	}
 
-	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
 		if (stack.has(AllDataComponents.SHAPER_BLOCK_USED)) {
@@ -186,13 +185,12 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 		return false;
 	}
 
-	@Override
 	public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
 		return true;
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState state, Level worldIn, BlockPos pos, Player player) {
+	public boolean canDestroyBlock(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, LivingEntity entity) {
 		return false;
 	}
 

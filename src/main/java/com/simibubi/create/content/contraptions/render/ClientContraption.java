@@ -94,7 +94,10 @@ public class ClientContraption {
 	}
 
 	public void invalidateStructure() {
-		for (RenderType renderType : RenderType.chunkBufferLayers()) {
+		for (RenderType renderType : java.util.List.of(
+			net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock(),
+			net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock(),
+			net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock())) {
 			SuperByteBufferCache.getInstance()
 				.invalidate(ContraptionEntityRenderer.CONTRAPTION, Pair.of(contraption, renderType));
 		}

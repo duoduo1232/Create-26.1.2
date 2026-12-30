@@ -168,7 +168,6 @@ public class SuperGlueEntity extends Entity implements IEntityWithComplexSpawn, 
 	public void tick() {
 		xRotO = getXRot();
 		yRotO = getYRot();
-		walkDistO = walkDist;
 		xo = getX();
 		yo = getY();
 		zo = getZ();
@@ -208,17 +207,37 @@ public class SuperGlueEntity extends Entity implements IEntityWithComplexSpawn, 
 	}
 
 	@Override
-	public InteractionResult interact(Player player, InteractionHand hand) {
+	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
 		return InteractionResult.PASS;
 	}
 
 	@Override
+	protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+		CompoundTag compound = new CompoundTag();
+		addAdditionalSaveData(compound);
+		output.store("From", com.mojang.serialization.Codec.DOUBLE.listOf(),
+			List.of(getBoundingBox().minX - getX(), getBoundingBox().minY - getY(), getBoundingBox().minZ - getZ()));
+		output.store("To", com.mojang.serialization.Codec.DOUBLE.listOf(),
+			List.of(getBoundingBox().maxX - getX(), getBoundingBox().maxY - getY(), getBoundingBox().maxZ - getZ()));
+	}
+
 	public void addAdditionalSaveData(CompoundTag compound) {
 		Vec3 position = position();
 		writeBoundingBox(compound, getBoundingBox().move(position.scale(-1)));
 	}
 
 	@Override
+	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+		Vec3 position = position();
+		var fromOpt = input.read("From", com.mojang.serialization.Codec.DOUBLE.listOf());
+		var toOpt = input.read("To", com.mojang.serialization.Codec.DOUBLE.listOf());
+		if (fromOpt.isPresent() && toOpt.isPresent() && fromOpt.get().size() >= 3 && toOpt.get().size() >= 3) {
+			var f = fromOpt.get();
+			var t = toOpt.get();
+			setBoundingBox(new AABB(f.get(0), f.get(1), f.get(2), t.get(0), t.get(1), t.get(2)).move(position));
+		}
+	}
+
 	public void readAdditionalSaveData(CompoundTag compound) {
 		Vec3 position = position();
 		setBoundingBox(readBoundingBox(compound).move(position));

@@ -35,7 +35,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent.Block;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
@@ -46,48 +45,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClick
 @EventBusSubscriber
 public class ClipboardValueSettingsHandler {
 
-	@SubscribeEvent
+	// RenderHighlightEvent.Block was removed in NeoForge 26.1.2; custom outline hook disabled until replaced.
 	@OnlyIn(Dist.CLIENT)
-	public static void drawCustomBlockSelection(Block event) {
-		Minecraft mc = Minecraft.getInstance();
-		BlockHitResult target = event.getTarget();
-		BlockPos pos = target.getBlockPos();
-		BlockState blockstate = mc.level.getBlockState(pos);
-
-		if (mc.player == null || mc.player.isSpectator())
-			return;
-		if (!mc.level.getWorldBorder()
-			.isWithinBounds(pos))
-			return;
-		if (!AllBlocks.CLIPBOARD.isIn(mc.player.getMainHandItem()))
-			return;
-		if (!(mc.level.getBlockEntity(pos) instanceof SmartBlockEntity smartBE))
-			return;
-		if (!(smartBE instanceof ClipboardBlockEntity) && smartBE.getAllBehaviours()
-			.stream()
-			.noneMatch(b -> b instanceof ClipboardCloneable cc
-				&& cc.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection()))
-			&& !(smartBE instanceof ClipboardCloneable))
-			return;
-
-		VoxelShape shape = blockstate.getShape(mc.level, pos);
-		if (shape.isEmpty())
-			return;
-
-		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(RenderType.lines());
-		Vec3 camPos = event.getCamera()
-			.getPosition();
-
-		PoseStack ms = event.getPoseStack();
-
-		ms.pushPose();
-		ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
-		TrackBlockOutline.renderShape(shape, ms, vb, true);
-		event.setCanceled(true);
-
-		ms.popPose();
-	}
+	public static void drawCustomBlockSelectionRemoved() {}
 
 	@OnlyIn(Dist.CLIENT)
 	public static void clientTick() {
@@ -125,9 +85,9 @@ public class ClipboardValueSettingsHandler {
 		boolean canPaste = tagElement != null && (smartBE.getAllBehaviours()
 			.stream()
 			.anyMatch(b -> b instanceof ClipboardCloneable cc && cc.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompound(cc.getClipboardKey()), mc.player, target.getDirection(), true))
+				tagElement.getCompoundOrEmpty(cc.getClipboardKey()), mc.player, target.getDirection(), true))
 			|| smartBE instanceof ClipboardCloneable ccbe && ccbe.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompound(ccbe.getClipboardKey()), mc.player, target.getDirection(), true));
+				tagElement.getCompoundOrEmpty(ccbe.getClipboardKey()), mc.player, target.getDirection(), true));
 
 		if (!canCopy && !canPaste)
 			return;

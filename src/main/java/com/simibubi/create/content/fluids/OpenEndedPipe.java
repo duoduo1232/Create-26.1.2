@@ -92,18 +92,18 @@ public class OpenEndedPipe extends FlowSource {
 	}
 
 	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-		CompoundTag compound = new CompoundTag();
-		fluidHandler.writeToNBT(registries, compound);
+		CompoundTag compound = com.simibubi.create.foundation.utility.CreateValueIo.serialize(fluidHandler, registries);
 		compound.putBoolean("Pulling", wasPulling);
-		compound.put("Location", location.serializeNBT());
+		compound.put("Location", BlockFace.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, location).result().orElse(new CompoundTag()));
 		return compound;
 	}
 
 	public static OpenEndedPipe fromNBT(CompoundTag compound, HolderLookup.Provider registries, BlockPos blockEntityPos) {
-		BlockFace fromNBT = BlockFace.fromNBT(compound.getCompoundOrEmpty("Location"));
+		BlockFace fromNBT = BlockFace.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, compound.getCompoundOrEmpty("Location")).result()
+			.orElse(new BlockFace(blockEntityPos, Direction.DOWN));
 		OpenEndedPipe oep = new OpenEndedPipe(new BlockFace(blockEntityPos, fromNBT.getFace()));
 
-		oep.fluidHandler.readFromNBT(registries, compound);
+		com.simibubi.create.foundation.utility.CreateValueIo.deserialize(oep.fluidHandler, registries, compound);
 		oep.wasPulling = compound.getBooleanOr("Pulling", false);
 		return oep;
 	}
@@ -199,8 +199,8 @@ public class OpenEndedPipe extends FlowSource {
 		if (!AllConfigs.server().fluids.pipesPlaceFluidSourceBlocks.get())
 			return true;
 
-		if (world.dimensionType()
-			.ultraWarm() && FluidHelper.isTag(fluid, FluidTags.WATER)) {
+		if (world.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, outputPos)
+			&& FluidHelper.isTag(fluid, FluidTags.WATER)) {
 			int i = outputPos.getX();
 			int j = outputPos.getY();
 			int k = outputPos.getZ();

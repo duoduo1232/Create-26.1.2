@@ -19,8 +19,8 @@ import net.neoforged.neoforge.common.Tags;
 
 public class ToolboxDyeingRecipe extends CustomRecipe {
 
-	public ToolboxDyeingRecipe(CraftingBookCategory category) {
-		super(category);
+	public ToolboxDyeingRecipe() {
+		super();
 	}
 
 	@Override
@@ -49,6 +49,10 @@ public class ToolboxDyeingRecipe extends CustomRecipe {
 	}
 
 	@Override
+	public ItemStack assemble(CraftingInput input) {
+		return assemble(input, null);
+	}
+
 	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
 		ItemStack toolbox = ItemStack.EMPTY;
 		DyeColor color = DyeColor.BROWN;

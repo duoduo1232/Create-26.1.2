@@ -35,8 +35,8 @@ public class CustomLightingSettings implements ILightingSettings {
 	}
 
 	@Override
-	public void applyLighting() {
-		RenderSystem.setShaderLights(light1, light2);
+	public void apply() {
+		// Shader lights are managed by MC 26.1.2 Lighting / render pipelines.
 	}
 
 	public static Builder builder() {

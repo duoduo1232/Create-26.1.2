@@ -278,8 +278,9 @@ public class DisplayLinkScreen extends com.simibubi.create.foundation.gui.Create
 			.renderWidgetBG(guiLeft, graphics);
 		ms.popMatrix();
 
-		ms.pushMatrix();
-		TransformStack.of(ms)
+		PoseStack _ps = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		_ps.pushPose();
+		TransformStack.of(_ps)
 			.pushPose()
 			.translate(x + background.getWidth() + 4, y + background.getHeight() + 4, 100)
 			.scale(40)
@@ -288,7 +289,7 @@ public class DisplayLinkScreen extends com.simibubi.create.foundation.gui.Create
 		GuiGameElement.of(blockEntity.getBlockState()
 				.setValue(DisplayLinkBlock.FACING, Direction.UP))
 			.submit(graphics);
-		ms.popMatrix();
+		_ps.popPose();
 	}
 
 	@Override

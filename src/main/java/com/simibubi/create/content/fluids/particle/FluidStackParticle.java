@@ -29,10 +29,17 @@ public class FluidStackParticle extends SingleQuadParticle {
 		return new FluidStackParticle(world, fluid, x, y, z, vx, vy, vz);
 	}
 
+	private static net.minecraft.client.renderer.block.FluidModel resolveFluidModel(FluidStack fluid) {
+		return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState());
+	}
+
 	private static TextureAtlasSprite resolveSprite(FluidStack fluid) {
-		IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(fluid.getFluid());
-		TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-		return atlas.getSprite(ext.getStillTexture(fluid));
+		return resolveFluidModel(fluid).stillMaterial().sprite();
+	}
+
+	private static int resolveTint(FluidStack fluid) {
+		var src = resolveFluidModel(fluid).fluidTintSource();
+		return src != null ? src.colorAsStack(fluid) : 0xFFFFFFFF;
 	}
 
 	public FluidStackParticle(ClientLevel world, FluidStack fluid, double x, double y, double z, double vx, double vy,
@@ -46,7 +53,7 @@ public class FluidStackParticle extends SingleQuadParticle {
 		this.rCol = 0.8F;
 		this.gCol = 0.8F;
 		this.bCol = 0.8F;
-		this.multiplyColor(clientFluid.getTintColor(fluid));
+		this.multiplyColor(resolveTint(fluid));
 
 		this.xd = vx;
 		this.yd = vy;
@@ -106,7 +113,7 @@ public class FluidStackParticle extends SingleQuadParticle {
 		if (!onGround && level.getRandom().nextFloat() < 1 / 8f)
 			return;
 
-		Color color = new Color(clientFluid.getTintColor(fluid));
+		Color color = new Color(resolveTint(fluid));
 		level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color.getRedAsFloat(), color.getGreenAsFloat(), color.getBlueAsFloat()), x, y, z, 0, 0, 0);
 	}
 

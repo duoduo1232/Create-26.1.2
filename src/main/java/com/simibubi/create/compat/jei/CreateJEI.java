@@ -387,7 +387,7 @@ public class CreateJEI implements IModPlugin {
 
 			if (potionContents.hasEffects()) {
 				Set<Holder<MobEffect>> effectSet = new HashSet<>();
-				potionContents.forEachEffect(mei -> effectSet.add(mei.getEffect()));
+				potionContents.forEachEffect(mei -> effectSet.add(mei.getEffect()), 1.0F);
 				if (!visitedEffects.add(effectSet))
 					continue;
 }
@@ -432,7 +432,7 @@ public class CreateJEI implements IModPlugin {
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static <T extends Recipe<?>> void consumeTypedRecipes(Consumer<RecipeHolder<?>> consumer, RecipeType<?> type) {
-		List<? extends RecipeHolder<?>> map = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getAllRecipesFor(Minecraft.getInstance().level, (RecipeType) type);
+		java.util.Collection<? extends RecipeHolder<?>> map = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getAllRecipesFor(Minecraft.getInstance().level, (RecipeType) type);
 		if (!map.isEmpty())
 			map.forEach(consumer);
 	}
@@ -456,9 +456,8 @@ public class CreateJEI implements IModPlugin {
 			.isEmpty()) {
 			return false;
 		}
-		ItemStack[] matchingStacks = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe1)
-			.getFirst()
-			.getItems();
+		ItemStack[] matchingStacks = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getItems(
+			com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe1).getFirst());
 		if (matchingStacks.length == 0) {
 			return false;
 		}

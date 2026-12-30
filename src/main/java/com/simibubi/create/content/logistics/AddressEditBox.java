@@ -53,7 +53,7 @@ public class AddressEditBox extends EditBox {
 	}
 
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (destinationSuggestions.keyPressed(pKeyCode, pScanCode, pModifiers))
+		if (destinationSuggestions.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers)))
 			return true;
 		if (isFocused() && pKeyCode == GLFW.GLFW_KEY_ENTER) {
 			setFocused(false);
@@ -92,7 +92,7 @@ public class AddressEditBox extends EditBox {
 			}
 			return true;
 		}
-		if (destinationSuggestions.mouseClicked((int) pMouseX, (int) pMouseY, pButton))
+		if (destinationSuggestions.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0))))
 			return true;
 		return false;
 	}
@@ -109,12 +109,12 @@ public class AddressEditBox extends EditBox {
 	}
 
 	@Override
-	public void renderWidget(GuiGraphicsExtractor pGuiGraphicsExtractor, int pMouseX, int pMouseY, float pPartialTick) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphicsExtractor, int pMouseX, int pMouseY, float pPartialTick) {
 		super.extractWidgetRenderState(pGuiGraphicsExtractor, pMouseX, pMouseY, pPartialTick);
 		org.joml.Matrix3x2fStack matrixStack = pGuiGraphicsExtractor.pose();
 		matrixStack.pushMatrix();
 		matrixStack.translate(0, 0);
-		destinationSuggestions.render(pGuiGraphicsExtractor, pMouseX, pMouseY);
+		destinationSuggestions.extractRenderState(pGuiGraphicsExtractor, pMouseX, pMouseY);
 		matrixStack.popMatrix();
 
 		if (!destinationSuggestions.isEmpty())

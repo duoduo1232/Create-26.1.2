@@ -76,12 +76,12 @@ public abstract class ShootableGadgetRenderHandler {
 
 		Minecraft mc = Minecraft.getInstance();
 		AbstractClientPlayer player = mc.player;
-		AvatarRenderer playerrenderer = (AvatarRenderer) mc.getEntityRenderDispatcher()
+		AvatarRenderer<?> playerrenderer = (AvatarRenderer<?>) mc.getEntityRenderDispatcher()
 			.getRenderer(player);
 		ItemInHandRenderer firstPersonRenderer = mc.getEntityRenderDispatcher().getItemInHandRenderer();
 
 		PoseStack ms = event.getPoseStack();
-		MultiBufferSource buffer = event.getMultiBufferSource();
+		net.minecraft.client.renderer.SubmitNodeCollector collector = event.getSubmitNodeCollector();
 		int light = event.getPackedLight();
 		float pt = event.getPartialTick();
 
@@ -97,7 +97,9 @@ public abstract class ShootableGadgetRenderHandler {
 
 		// Render arm
 		ms.pushPose();
-		RenderSystem.setShaderTexture(0, player.getSkin().texture());
+		var skin = player.getSkin();
+		net.minecraft.resources.Identifier skinTex = skin.body().texturePath();
+		boolean slim = skin.model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
 
 		float flip = rightHand ? 1.0F : -1.0F;
 		float f1 = Mth.sqrt(event.getSwingProgress());
@@ -119,9 +121,9 @@ public abstract class ShootableGadgetRenderHandler {
 		ms.mulPose(Axis.YP.rotationDegrees(flip * 40.0F));
 		transformHand(ms, flip, equipProgress, recoil, pt);
 		if (rightHand)
-			playerrenderer.renderRightHand(ms, buffer, light, player);
+			playerrenderer.renderRightHand(ms, collector, light, skinTex, slim, player);
 		else
-			playerrenderer.renderLeftHand(ms, buffer, light, player);
+			playerrenderer.renderLeftHand(ms, collector, light, skinTex, slim, player);
 		ms.popPose();
 
 		// Render gadget
@@ -130,10 +132,10 @@ public abstract class ShootableGadgetRenderHandler {
 		ms.mulPose(Axis.YP.rotationDegrees(flip * f6 * 70.0F));
 		ms.mulPose(Axis.ZP.rotationDegrees(flip * f5 * -20.0F));
 		transformTool(ms, flip, equipProgress, recoil, pt);
-		firstPersonRenderer.item(mc.player, heldItem,
+		firstPersonRenderer.renderItem(mc.player, heldItem,
 			rightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
 				: ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
-			!rightHand, ms, buffer, light);
+			ms, collector, light);
 		ms.popPose();
 
 		event.setCanceled(true);

@@ -77,7 +77,7 @@ public class CardboardArmorHandlerClient {
 
 		try {
 			PartialModel model = AllPartialModels.PACKAGES_TO_HIDE_AS.get(getCurrentBoxIndex(player));
-			PackageRenderer.renderBox(player, interpolatedYaw, ms, event.getMultiBufferSource(),
+			PackageRenderer.renderBox(player, interpolatedYaw, ms, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(),
 				event.getPackedLight(), model);
 		} catch (ExecutionException e) {
 			e.printStackTrace();

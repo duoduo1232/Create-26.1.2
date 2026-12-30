@@ -166,12 +166,6 @@ public class ChainConveyorInteractionHandler {
 		ms.popPose();
 	}
 
-	@SubscribeEvent
-	public static void hideVanillaBlockSelection(RenderHighlightEvent.Block event) {
-		if (selectedLift == null || selectedShape == null)
-			return;
-
-		event.setCanceled(true);
-	}
+	// RenderHighlightEvent.Block was removed in NeoForge 26.1.2.
 
 }

@@ -125,7 +125,6 @@ public class ScheduleItem extends Item implements MenuProvider, SupportsItemCopy
 		return InteractionResult.SUCCESS;
 	}
 
-	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
 		Schedule schedule = getSchedule(context.registries(), stack);
@@ -162,7 +161,7 @@ public class ScheduleItem extends Item implements MenuProvider, SupportsItemCopy
 
 	@Override
 	public Component getDisplayName() {
-		return getDescription();
+		return Component.translatable(getDescriptionId());
 	}
 
 	@Override

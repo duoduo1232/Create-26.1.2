@@ -6,7 +6,7 @@ import java.util.List;
 import com.google.common.base.Joiner;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe.Factory;
-import com.simibubi.create.foundation.data.SimpleDatagenIngredient;
+// datagen SimpleDatagenIngredient excluded
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 
@@ -47,7 +47,9 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	public abstract S self();
 
 	public S withItemIngredients(Ingredient... ingredients) {
-		return withItemIngredients(NonNullList.of(Ingredient.EMPTY, ingredients));
+		NonNullList<Ingredient> list = NonNullList.create();
+		java.util.Collections.addAll(list, ingredients);
+		return withItemIngredients(list);
 	}
 
 	public S withItemIngredients(NonNullList<Ingredient> ingredients) {
@@ -69,7 +71,9 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	}
 
 	public S withFluidIngredients(SizedFluidIngredient... ingredients) {
-		return withFluidIngredients(NonNullList.of(new SizedFluidIngredient(FluidIngredient.empty(), 1000), ingredients));
+		NonNullList<SizedFluidIngredient> list = NonNullList.create();
+		java.util.Collections.addAll(list, ingredients);
+		return withFluidIngredients(list);
 	}
 
 	public S withFluidIngredients(NonNullList<SizedFluidIngredient> ingredients) {
@@ -114,7 +118,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 			errors.add(recipe.getClass().getSimpleName() + "with id " + id + " failed validation:");
 			Create.LOGGER.warn(Joiner.on('\n').join(errors));
 		}
-		consumer.accept(id, recipe, null, recipeConditions.toArray(new ICondition[0]));
+		consumer.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id), recipe, null, recipeConditions.toArray(new ICondition[0]));
 	}
 
 	// Datagen shortcuts
@@ -135,11 +139,6 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	// TODO
 	public S require(ICustomIngredient ingredient) {
 		params.ingredients.add(ingredient.toVanilla());
-		return self();
-	}
-
-	public S require(DatagenMod mod, String id) {
-		params.ingredients.add(SimpleDatagenIngredient.of(mod, id));
 		return self();
 	}
 
@@ -180,16 +179,8 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 		return output(new ProcessingOutput(output, chance));
 	}
 
-	public S output(float chance, DatagenMod mod, String id, int amount) {
-		return output(new ProcessingOutput(mod.asResource(id), amount, chance));
-	}
-
 	public S output(Identifier id) {
 		return output(1, id, 1);
-	}
-
-	public S output(DatagenMod mod, String id) {
-		return output(1, mod.asResource(id), 1);
 	}
 
 	public S output(float chance, Identifier registryName, int amount) {

@@ -47,6 +47,16 @@ public final class CreateItemRenderCompat {
 		}
 	}
 
+	public static List<BakedQuad> getQuads(BlockStateModel model, @Nullable Direction side, RandomSource random) {
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		model.collectParts(random, parts);
+		List<BakedQuad> quads = new ArrayList<>();
+		for (BlockStateModelPart part : parts) {
+			quads.addAll(part.getQuads(side));
+		}
+		return quads;
+	}
+
 	public static void renderBlockStateModel(BlockStateModel model, PoseStack ms, VertexConsumer consumer,
 		int light, int overlay, RandomSource random) {
 		List<BlockStateModelPart> parts = new ArrayList<>();

@@ -32,14 +32,14 @@ public class CopycatBarsModel extends CopycatModel {
 	protected List<BakedQuad> getCroppedQuads(BlockState state, Direction side, RandomSource rand, BlockState material,
 											  ModelData wrappedData, RenderType renderType) {
 		BlockStateModel model = getModelOf(material);
-		List<BakedQuad> superQuads = originalModel.getQuads(state, side, rand, wrappedData, renderType);
+		List<BakedQuad> superQuads =com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(originalModel, side, rand);
 		TextureAtlasSprite targetSprite = model.getParticleIcon(wrappedData);
 
 		boolean vertical = state.getValue(CopycatPanelBlock.FACING)
 			.getAxis() == Axis.Y;
 
 		if (side != null && (vertical || side.getAxis() == Axis.Y)) {
-			List<BakedQuad> templateQuads = model.getQuads(material, null, rand, wrappedData, renderType);
+			List<BakedQuad> templateQuads =com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(model, null, rand);
 			for (BakedQuad quad : templateQuads) {
 				if (quad.direction() != Direction.UP)
 					continue;

@@ -71,8 +71,7 @@ public class TableClothModel extends BakedModelWrapperWithData {
 		PartialModel pm) {
 		List<BakedQuad> quads = new ArrayList<>();
 
-		for (BakedQuad quad : pm.get()
-			.getQuads(null, null, rand, ModelData.EMPTY, renderType)) {
+		for (BakedQuad quad : com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(pm.get(), null, rand)) {
 			TextureAtlasSprite original = quad.materialInfo().sprite();
 			BakedQuad newQuad = BakedQuadHelper.clone(quad);
 			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(newQuad);
@@ -93,7 +92,7 @@ public class TableClothModel extends BakedModelWrapperWithData {
 									  ModelData blockEntityData) {
 		List<Direction> culledSides = new ArrayList<>();
 		for (Direction side : Iterate.horizontalDirections)
-			if (!Block.shouldRenderFace(state, world, pos, side, pos.relative(side)))
+			if (!Block.shouldRenderFace(state, world.getBlockState(pos.relative(side)), side))
 				culledSides.add(side);
 		if (culledSides.isEmpty())
 			return builder;

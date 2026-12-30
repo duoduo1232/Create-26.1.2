@@ -37,7 +37,7 @@ public class ArmItem extends BlockItem {
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState state, Level world, BlockPos pos, Player p_195938_4_) {
+	public boolean canDestroyBlock(ItemStack _s, BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.LivingEntity p_195938_4_) {
 		return !ArmInteractionPoint.isInteractable(world, pos, state);
 	}
 

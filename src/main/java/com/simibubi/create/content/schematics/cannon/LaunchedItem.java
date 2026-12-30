@@ -144,14 +144,14 @@ public abstract class LaunchedItem {
 			serializeNBT.putInt("Length", length);
 			serializeNBT.putIntArray("Casing", Arrays.stream(casings)
 				.map(CasingType::ordinal)
-				.toList());
+				.mapToInt(Integer::intValue).toArray());
 			return serializeNBT;
 		}
 
 		@Override
 		void readNBT(CompoundTag nbt, HolderLookup.Provider registries, HolderGetter<Block> holderGetter) {
 			length = nbt.getIntOr("Length", 0);
-			int[] intArray = nbt.getIntArray("Casing");
+			int[] intArray = nbt.getIntArray("Casing").orElse(new int[0]);
 			casings = new CasingType[length];
 			for (int i = 0; i < casings.length; i++)
 				casings[i] = i >= intArray.length ? CasingType.NONE
@@ -206,7 +206,7 @@ public abstract class LaunchedItem {
 		public boolean update(Level world) {
 			if (deferredTag != null && entity == null) {
 				try {
-					Optional<Entity> loadEntityUnchecked = EntityType.create(deferredTag, world);
+					Optional<Entity> loadEntityUnchecked = EntityType.create(com.simibubi.create.foundation.utility.CreateValueIo.createInput(world.registryAccess(), deferredTag), world, net.minecraft.world.entity.EntitySpawnReason.LOAD);
 					if (!loadEntityUnchecked.isPresent())
 						return true;
 					entity = loadEntityUnchecked.get();
@@ -221,8 +221,11 @@ public abstract class LaunchedItem {
 		@Override
 		public CompoundTag serializeNBT(HolderLookup.Provider registries) {
 			CompoundTag serializeNBT = super.serializeNBT(registries);
-			if (entity != null)
-				serializeNBT.put("Entity", com.simibubi.create.foundation.utility.CreateValueIo.serialize(entity, registries));
+			if (entity != null) {
+				var _eOut = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(registries);
+				entity.saveWithoutId(_eOut);
+				serializeNBT.put("Entity", _eOut.buildResult());
+			}
 			return serializeNBT;
 		}
 

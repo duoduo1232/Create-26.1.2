@@ -153,7 +153,7 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.return"), $ -> linkTo(parent))
 			.bounds(center - 100, yStart + 92, bLongWidth, bHeight)
 			.build());
-		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> linkTo(RootConfigScreen.forMod(Create.ID, this).orElse(this)))
+		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> RootConfigScreen.forMod(Create.ID, this).ifPresent(this::linkTo))
 			.bounds(center - 100, yStart + 24 + -16, bLongWidth, bHeight)
 			.build());
 

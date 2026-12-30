@@ -35,10 +35,7 @@ public class PalettesVariantEntry {
 			BlockBuilder<? extends Block, CreateRegistrate> builder =
 				REGISTRATE.block(pattern.createName(name), pattern.getBlockFactory())
 					.initialProperties(baseBlock)
-					.transform(pickaxeOnly())
-					.blockstate(pattern.getBlockStateGenerator()
-						.apply(pattern)
-						.apply(name)::accept);
+					.transform(pickaxeOnly());
 
 			ItemBuilder<BlockItem, ? extends BlockBuilder<? extends Block, CreateRegistrate>> itemBuilder =
 				builder.item();
@@ -52,15 +49,8 @@ public class PalettesVariantEntry {
 
 			itemBuilder.tag(paletteStoneVariants.materialTag);
 
-			if (pattern.isTranslucent())
-				builder.addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::translucentMovingBlock);
 			pattern.createCTBehaviour(name)
 				.ifPresent(b -> builder.onRegister(connectedTextures(b)));
-
-			builder.recipe((c, p) -> {
-				p.stonecutting(DataIngredient.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS, c);
-				pattern.addRecipes(baseBlock, c, p);
-			});
 
 			itemBuilder.register();
 			BlockEntry<? extends Block> block = builder.register();
@@ -70,13 +60,6 @@ public class PalettesVariantEntry {
 				registeredPartials.add(partialBlock.create(name, pattern, block, paletteStoneVariants)
 					.register());
 		}
-
-		REGISTRATE.addDataGenerator(ProviderType.RECIPE,
-			p -> p.stonecutting(DataIngredient.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS,
-				baseBlock));
-		REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, p -> p.addTag(paletteStoneVariants.materialTag)
-			.add(baseBlock.get()
-				.asItem()));
 
 		this.registeredBlocks = registeredBlocks.build();
 		this.registeredPartials = registeredPartials.build();

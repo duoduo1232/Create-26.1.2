@@ -32,7 +32,7 @@ public class TableClothBlockItem extends BlockItem {
 	}
 
 	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
+		// super.appendHoverText is a no-op in MC 26.1.2
 		if (!isFoil(stack))
 			return;
 

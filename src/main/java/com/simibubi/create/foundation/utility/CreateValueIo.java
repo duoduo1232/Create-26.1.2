@@ -37,4 +37,14 @@ public final class CreateValueIo {
 	public static ValueOutput outputOf(HolderLookup.Provider registries) {
 		return createOutput(registries);
 	}
+
+	public static CompoundTag writeLerped(net.createmod.catnip.api.animation.LerpedFloat f, HolderLookup.Provider registries) {
+		TagValueOutput out = createOutput(registries);
+		f.write(out);
+		return out.buildResult();
+	}
+
+	public static void readLerped(net.createmod.catnip.api.animation.LerpedFloat f, CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+		f.read(createInput(registries, tag), clientPacket);
+	}
 }

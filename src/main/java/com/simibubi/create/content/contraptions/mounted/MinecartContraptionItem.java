@@ -127,8 +127,14 @@ public class MinecartContraptionItem extends Item {
 				}
 			}
 
+			Type _mcType = ((MinecartContraptionItem) stack.getItem()).minecartType;
+			net.minecraft.world.entity.EntityType<? extends AbstractMinecart> _et = switch (_mcType) {
+				case RIDEABLE -> net.minecraft.world.entity.EntityType.MINECART;
+				case FURNACE -> net.minecraft.world.entity.EntityType.FURNACE_MINECART;
+				case CHEST -> net.minecraft.world.entity.EntityType.CHEST_MINECART;
+			};
 			AbstractMinecart abstractminecartentity = AbstractMinecart.createMinecart(world, d0, d1 + d3, d2,
-				((MinecartContraptionItem) stack.getItem()).minecartType, stack, null);
+				_et, net.minecraft.world.entity.EntitySpawnReason.DISPENSER, stack, null);
 			if (stack.has(DataComponents.CUSTOM_NAME))
 				abstractminecartentity.setCustomName(stack.getHoverName());
 			world.addFreshEntity(abstractminecartentity);
@@ -164,9 +170,15 @@ public class MinecartContraptionItem extends Item {
 					d0 = 0.5D;
 				}
 
+				net.minecraft.world.entity.EntityType<? extends AbstractMinecart> _et = switch (this.minecartType) {
+					case RIDEABLE -> net.minecraft.world.entity.EntityType.MINECART;
+					case FURNACE -> net.minecraft.world.entity.EntityType.FURNACE_MINECART;
+					case CHEST -> net.minecraft.world.entity.EntityType.CHEST_MINECART;
+				};
 				AbstractMinecart abstractminecartentity =
 					AbstractMinecart.createMinecart(serverlevel, (double) blockpos.getX() + 0.5D,
-						(double) blockpos.getY() + 0.0625D + d0, (double) blockpos.getZ() + 0.5D, this.minecartType, itemstack, null);
+						(double) blockpos.getY() + 0.0625D + d0, (double) blockpos.getZ() + 0.5D, _et,
+						net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE, itemstack, context.getPlayer());
 				if (itemstack.has(DataComponents.CUSTOM_NAME))
 					abstractminecartentity.setCustomName(itemstack.getHoverName());
 				Player player = context.getPlayer();

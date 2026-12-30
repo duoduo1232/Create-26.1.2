@@ -29,7 +29,6 @@ public abstract class BakedModelWrapperWithData extends DelegateBlockStateModel 
 		this.originalModel = originalModel;
 	}
 
-	@Override
 	public final ModelData getModelData(BlockAndTintGetter world, BlockPos pos, BlockState state, ModelData blockEntityData) {
 		Builder builder = ModelData.builder();
 		if (originalModel instanceof BakedModelWrapperWithData wrapper)

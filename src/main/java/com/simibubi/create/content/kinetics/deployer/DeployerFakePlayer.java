@@ -54,8 +54,14 @@ public class DeployerFakePlayer extends FakePlayer {
 	private UUID owner;
 
 	public DeployerFakePlayer(ServerLevel world, @Nullable UUID owner) {
-		super(world, new DeployerGameProfile(fallbackID, "Deployer", owner));
+		super(world, makeProfile(owner));
 		this.owner = owner;
+	}
+
+	private static GameProfile makeProfile(@Nullable UUID owner) {
+		UUID id = owner != null ? owner : fallbackID;
+		String name = owner != null ? UsernameCache.getLastKnownUsername(owner) : null;
+		return new GameProfile(id, name != null ? name : "Deployer");
 	}
 
 	@Override
@@ -160,28 +166,5 @@ public class DeployerFakePlayer extends FakePlayer {
 		}
 	}
 
-	// Credit to Mekanism for this approach. Helps fake players get past claims and
-	// protection by other mods
-	private static class DeployerGameProfile extends GameProfile {
-
-		private UUID owner;
-
-		public DeployerGameProfile(UUID id, String name, UUID owner) {
-			super(id, name);
-			this.owner = owner;
-		}
-
-		@Override
-		public UUID getId() {
-			return owner == null ? super.id() : owner;
-		}
-
-		@Override
-		public String getName() {
-			if (owner == null)
-				return super.name();
-			String lastKnownUsername = UsernameCache.getLastKnownUsername(owner);
-			return lastKnownUsername == null ? super.name() : lastKnownUsername;
-		}
-	}
+	// GameProfile is final in newer authlib; profile built via makeProfile(owner)
 }

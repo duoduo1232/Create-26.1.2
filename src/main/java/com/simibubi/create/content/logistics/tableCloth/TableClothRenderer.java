@@ -36,7 +36,7 @@ public class TableClothRenderer extends SmartBlockEntityRenderer<TableClothBlock
 		float rotationInRadians = Mth.DEG_TO_RAD * (180 - blockEntity.facing.toYRot());
 
 		if (blockEntity.isShop()) {
-			CachedBuffers
+			com.simibubi.create.foundation.render.CreateCachedBuffers
 				.partial(blockEntity.sideOccluded ? AllPartialModels.TABLE_CLOTH_PRICE_TOP
 					: AllPartialModels.TABLE_CLOTH_PRICE_SIDE, blockEntity.getBlockState())
 				.rotateCentered(rotationInRadians, Direction.UP)

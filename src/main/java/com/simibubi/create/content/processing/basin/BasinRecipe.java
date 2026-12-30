@@ -152,7 +152,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 					for (FluidStack fluidStack : basinRecipe.getFluidResults())
 						if (!fluidStack.isEmpty())
 							recipeOutputFluids.add(fluidStack);
-					for (ItemStack stack : basinRecipe.getRemainingItems(remainderInput))
+					for (ItemStack stack : com.simibubi.create.foundation.recipe.CreateRecipeCompat.getRemainingItemsFor(basin.getLevel(), AllRecipeTypes.BASIN.getType(), remainderInput))
 						if (!stack.isEmpty())
 							recipeOutputItems.add(stack);
 
@@ -197,10 +197,15 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 
 	public static RecipeHolder<BasinRecipe> convertShapeless(RecipeHolder<?> recipe) {
 		BasinRecipe basinRecipe =
-			new Builder<>(BasinRecipe::new, recipe.id()).withItemIngredients(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe.value()))
+			new Builder<>(BasinRecipe::new, recipe.id().identifier()).withItemIngredients(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe.value()))
 				.withSingleItemOutput(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe.value(), Minecraft.getInstance().level.registryAccess()))
 				.build();
 		return new RecipeHolder<>(recipe.id(), basinRecipe);
+	}
+
+	@Override
+	public boolean showNotification() {
+		return false;
 	}
 
 	protected BasinRecipe(IRecipeTypeInfo type, ProcessingRecipeParams params) {

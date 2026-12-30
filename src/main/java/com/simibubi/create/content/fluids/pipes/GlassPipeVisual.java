@@ -93,13 +93,12 @@ public class GlassPipeVisual extends AbstractBlockEntityVisual<StraightPipeBlock
 			}
 
 			Fluid fluid = fluidStack.getFluid();
-			IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid);
 			FluidType fluidAttributes = fluid.getFluidType();
-			var atlas = Minecraft.getInstance()
-				.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
-			TextureAtlasSprite flowTexture = atlas.apply(clientFluid.getFlowingTexture(fluidStack));
+			net.minecraft.client.renderer.block.FluidModel _fluidModel = Minecraft.getInstance()
+				.getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+			TextureAtlasSprite flowTexture = _fluidModel.flowingMaterial().sprite();
 
-			int color = clientFluid.getTintColor(fluidStack);
+			int color = _fluidModel.fluidTintSource() != null ? _fluidModel.fluidTintSource().colorAsStack(fluidStack) : 0xFFFFFFFF;
 			int blockLightIn = (light >> 4) & 0xF;
 			int luminosity = Math.max(blockLightIn, fluidAttributes.getLightLevel(fluidStack));
 			int light = (this.light & 0xF00000) | luminosity << 4;
@@ -129,7 +128,7 @@ public class GlassPipeVisual extends AbstractBlockEntityVisual<StraightPipeBlock
 			fluidInstance.setChanged();
 
 			if (progress != 1) {
-				TextureAtlasSprite stillTexture = atlas.apply(clientFluid.getStillTexture(fluidStack));
+				TextureAtlasSprite stillTexture = _fluidModel.stillMaterial().sprite();
 				surface.get(stillTexture)
 					.setIdentityTransform()
 					.translate(getVisualPosition())

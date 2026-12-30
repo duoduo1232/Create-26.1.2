@@ -3,9 +3,7 @@ package com.simibubi.create;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.compat.Mods;
-import com.simibubi.create.compat.ftb.FTBIntegration;
-import com.simibubi.create.compat.pojav.PojavChecker;
-import com.simibubi.create.compat.sodium.SodiumCompat;
+// optional compat (FTB/Sodium) disabled in 26.1.2 port
 import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionHandler;
 import com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer;
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
@@ -33,7 +31,7 @@ import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.createmod.ponder.api.client.PonderIndex;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GraphicsStatus;
+// GraphicsStatus removed in MC 26.1.2
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.ClickEvent;
@@ -85,9 +83,7 @@ public class CreateClient {
 		ZAPPER_RENDER_HANDLER.registerListeners(neoEventBus);
 		POTATO_CANNON_RENDER_HANDLER.registerListeners(neoEventBus);
 
-		Mods.FTBLIBRARY.executeIfInstalled(() -> () -> FTBIntegration.init(modEventBus, neoEventBus));
-		Mods.SODIUM.executeIfInstalled(() -> () -> SodiumCompat.init(modEventBus, neoEventBus));
-		PojavChecker.init();
+		// optional compat (FTB/Sodium/Pojav) disabled in 26.1.2 port
 	}
 
 	public static void clientInit(final FMLClientSetupEvent event) {

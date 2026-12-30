@@ -2,7 +2,7 @@ package com.simibubi.create.content.trains.station;
 
 import java.util.List;
 
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 import com.simibubi.create.foundation.mixin.accessor.FontAccessor;
 
@@ -15,41 +15,39 @@ import net.minecraft.util.FormattedCharSequence;
 
 public class NoShadowFontWrapper extends Font {
 
-	private Font wrapped;
+	private final Font wrapped;
 
 	public NoShadowFontWrapper(Font wrapped) {
-		super(((FontAccessor) wrapped).create$getFonts(), false);
+		super(((FontAccessor) wrapped).create$getProvider());
 		this.wrapped = wrapped;
 	}
 
 	@Override
-	public int drawInBatch(Component pText, float pX, float pY, int pColor, boolean pDropShadow, Matrix4f pMatrix,
+	public void drawInBatch(Component pText, float pX, float pY, int pColor, boolean pDropShadow, Matrix4fc pMatrix,
 		MultiBufferSource pBuffer, DisplayMode pDisplayMode, int pBackgroundColor, int pPackedLightCoords) {
-		return wrapped.drawInBatch(pText, pX, pY, pColor, false, pMatrix, pBuffer, pDisplayMode, pBackgroundColor,
+		wrapped.drawInBatch(pText, pX, pY, pColor, false, pMatrix, pBuffer, pDisplayMode, pBackgroundColor,
 			pPackedLightCoords);
 	}
 
 	@Override
-	public int drawInBatch(FormattedCharSequence pText, float pX, float pY, int pColor, boolean pDropShadow,
-		Matrix4f pMatrix, MultiBufferSource pBuffer, DisplayMode pDisplayMode, int pBackgroundColor,
+	public void drawInBatch(FormattedCharSequence pText, float pX, float pY, int pColor, boolean pDropShadow,
+		Matrix4fc pMatrix, MultiBufferSource pBuffer, DisplayMode pDisplayMode, int pBackgroundColor,
 		int pPackedLightCoords) {
-		return wrapped.drawInBatch(pText, pX, pY, pColor, false, pMatrix, pBuffer, pDisplayMode, pBackgroundColor,
+		wrapped.drawInBatch(pText, pX, pY, pColor, false, pMatrix, pBuffer, pDisplayMode, pBackgroundColor,
 			pPackedLightCoords);
 	}
 
 	@Override
-	public int drawInBatch(String pText, float pX, float pY, int pColor, boolean pDropShadow, Matrix4f pMatrix,
+	public void drawInBatch(String pText, float pX, float pY, int pColor, boolean pDropShadow, Matrix4fc pMatrix,
 		MultiBufferSource pBuffer, DisplayMode pDisplayMode, int pBackgroundColor, int pPackedLightCoords) {
-		return wrapped.drawInBatch(pText, pX, pY, pColor, false, pMatrix, pBuffer, pDisplayMode, pBackgroundColor,
+		wrapped.drawInBatch(pText, pX, pY, pColor, false, pMatrix, pBuffer, pDisplayMode, pBackgroundColor,
 			pPackedLightCoords);
 	}
 
 	@Override
-	public int drawInBatch(String pText, float pX, float pY, int pColor, boolean pDropShadow, Matrix4f pMatrix,
-		MultiBufferSource pBuffer, DisplayMode pDisplayMode, int pBackgroundColor, int pPackedLightCoords,
-		boolean pBidirectional) {
-		return wrapped.drawInBatch(pText, pX, pY, pColor, false, pMatrix, pBuffer, pDisplayMode, pBackgroundColor,
-			pPackedLightCoords, pBidirectional);
+	public void drawInBatch8xOutline(FormattedCharSequence pText, float pX, float pY, int pColor, int pBackgroundColor,
+		Matrix4fc pMatrix, MultiBufferSource pBuffer, int pPackedLightCoords) {
+		wrapped.drawInBatch8xOutline(pText, pX, pY, pColor, pBackgroundColor, pMatrix, pBuffer, pPackedLightCoords);
 	}
 
 	@Override
@@ -62,51 +60,52 @@ public class NoShadowFontWrapper extends Font {
 		return wrapped.wordWrapHeight(pText, pMaxWidth);
 	}
 
+	@Override
 	public String bidirectionalShaping(String pText) {
 		return wrapped.bidirectionalShaping(pText);
 	}
 
-	public void drawInBatch8xOutline(FormattedCharSequence pText, float pX, float pY, int pColor, int pBackgroundColor,
-		Matrix4f pMatrix, MultiBufferSource pBuffer, int pPackedLightCoords) {
-		wrapped.drawInBatch8xOutline(pText, pX, pY, pColor, pBackgroundColor, pMatrix, pBuffer, pPackedLightCoords);
-	}
-
+	@Override
 	public int width(String pText) {
 		return wrapped.width(pText);
 	}
 
+	@Override
 	public int width(FormattedText pText) {
 		return wrapped.width(pText);
 	}
 
+	@Override
 	public int width(FormattedCharSequence pText) {
 		return wrapped.width(pText);
 	}
 
+	@Override
 	public String plainSubstrByWidth(String p_92838_, int p_92839_, boolean p_92840_) {
 		return wrapped.plainSubstrByWidth(p_92838_, p_92839_, p_92840_);
 	}
 
+	@Override
 	public String plainSubstrByWidth(String pText, int pMaxWidth) {
 		return wrapped.plainSubstrByWidth(pText, pMaxWidth);
 	}
 
+	@Override
 	public FormattedText substrByWidth(FormattedText pText, int pMaxWidth) {
 		return wrapped.substrByWidth(pText, pMaxWidth);
 	}
 
-	public int wordWrapHeight(String pStr, int pMaxWidth) {
-		return wrapped.wordWrapHeight(pStr, pMaxWidth);
-	}
-
+	@Override
 	public List<FormattedCharSequence> split(FormattedText pText, int pMaxWidth) {
 		return wrapped.split(pText, pMaxWidth);
 	}
 
+	@Override
 	public boolean isBidirectional() {
 		return wrapped.isBidirectional();
 	}
 
+	@Override
 	public StringSplitter getSplitter() {
 		return wrapped.getSplitter();
 	}

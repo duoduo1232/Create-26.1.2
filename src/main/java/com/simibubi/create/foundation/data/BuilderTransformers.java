@@ -116,7 +116,7 @@ public class BuilderTransformers {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.NONE)
 				.isValidSpawn((state, level, pos, type) -> false))
-			.color(() -> CopycatBlock::wrappedColor)
+			.color(() -> () -> java.util.List.of(CopycatBlock.wrappedColor()))
 			.transform(TagGen.axeOrPickaxe());
 	}
 
@@ -184,7 +184,8 @@ public class BuilderTransformers {
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> cuckooClock() {
 		return b -> b.initialProperties(SharedProperties::wooden)
 			.transform(CStress.setImpact(1))
-			.item();
+			.item()
+			.build();
 	}
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> ladder(String name,
@@ -263,7 +264,8 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion())
 			.transform(CStress.setImpact(4.0))
-			.item();
+			.item()
+			.build();
 	}
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> bearing(String prefix,
@@ -283,7 +285,8 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.transform(axeOrPickaxe())
 			.item()
-			.properties(p -> type.equals("creative") ? p.rarity(Rarity.EPIC) : p);
+			.properties(p -> type.equals("creative") ? p.rarity(Rarity.EPIC) : p)
+			.build();
 	}
 
 	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> backtank(Supplier<ItemLike> drop) {
@@ -297,7 +300,7 @@ public class BuilderTransformers {
 					.when(survivesExplosion)
 					.setRolls(ConstantValue.exactly(1))
 					.add(LootItem.lootTableItem(drop.get())
-						.apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+						.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
 							.include(AllDataComponents.BACKTANK_AIR)))));
 			});
 	}

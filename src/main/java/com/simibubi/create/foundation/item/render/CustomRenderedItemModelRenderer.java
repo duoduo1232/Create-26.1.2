@@ -3,22 +3,18 @@ package com.simibubi.create.foundation.item.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public abstract class CustomRenderedItemModelRenderer extends BlockEntityWithoutLevelRenderer {
+public abstract class CustomRenderedItemModelRenderer {
 
 	public CustomRenderedItemModelRenderer() {
-		super(null, null);
 	}
 
-	@Override
 	public void renderByItem(ItemStack stack, ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
-		CustomRenderedItemModel mainModel = (CustomRenderedItemModel) Minecraft.getInstance()
-			.getItemRenderer()
-			.getModel(stack, null, null, 0);
+		CustomRenderedItemModel mainModel = new CustomRenderedItemModel(Minecraft.getInstance()
+			.getModelManager().getBlockStateModelSet().missingModel());
 		PartialItemModelRenderer renderer = PartialItemModelRenderer.of(stack, transformType, ms, buffer, overlay);
 
 		ms.pushPose();

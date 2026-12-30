@@ -29,7 +29,7 @@ public class PotionEffectHandler implements OpenPipeEffectHandler {
 			contents.forEachEffect(effectInstance -> {
 				MobEffect effect = effectInstance.getEffect().value();
 				if (effect.isInstantenous()) {
-					effect.applyInstantenousEffect(null, null, entity, effectInstance.getAmplifier(), 0.5D);
+					if (level instanceof net.minecraft.server.level.ServerLevel _sl) effect.applyInstantenousEffect(_sl, null, null, entity, effectInstance.getAmplifier(), 0.5D);
 				} else {
 					entity.addEffect(new MobEffectInstance(effectInstance));
 				}

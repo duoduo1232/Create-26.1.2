@@ -43,7 +43,7 @@ public class NetheriteBacktankFirstPersonRenderer {
 
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		MultiBufferSource buffer = event.getMultiBufferSource();
+		MultiBufferSource buffer = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
 		if (!(mc.getEntityRenderDispatcher()
 			.getRenderer(player) instanceof AvatarRenderer pr))
 			return;

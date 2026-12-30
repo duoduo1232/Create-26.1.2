@@ -128,7 +128,7 @@ public class SchematicEditScreen extends com.simibubi.create.foundation.gui.Crea
 	}
 
 	public boolean keyPressed(int code, int p_keyPressed_2_, int p_keyPressed_3_) {
-		if (isPaste(code)) {
+		if (net.minecraft.client.Minecraft.getInstance().hasControlDown() && code == 86) {
 			String coords = minecraft.keyboardHandler.getClipboard();
 			if (coords != null && !coords.isEmpty()) {
 				coords = coords.replace(" ", "");

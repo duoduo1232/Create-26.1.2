@@ -58,7 +58,7 @@ public class AllFluids {
 	}
 
 	public static final FluidEntry<PotionFluid> POTION =
-		REGISTRATE.virtualFluid("potion", PotionFluidType::new, PotionFluid::createSource, PotionFluid::createFlowing)
+		REGISTRATE.virtualFluid("potion", p -> new PotionFluidType(p, Create.asResource("fluid/potion_still"), Create.asResource("fluid/potion_flow")), PotionFluid::createSource, PotionFluid::createFlowing)
 			.lang("Potion")
 			.register();
 
@@ -190,25 +190,6 @@ public class AllFluids {
 
 		public IClientFluidTypeExtensions createClientExtensions() {
 			return new IClientFluidTypeExtensions() {
-				@Override
-				public Identifier getStillTexture() {
-					return stillTexture;
-				}
-
-				@Override
-				public Identifier getFlowingTexture() {
-					return flowingTexture;
-				}
-
-				@Override
-				public int getTintColor(FluidStack stack) {
-					return TintedFluidType.this.getTintColor(stack);
-				}
-
-				@Override
-				public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
-					return TintedFluidType.this.getTintColor(state, getter, pos);
-				}
 			};
 		}
 
@@ -232,8 +213,8 @@ public class AllFluids {
 		private Supplier<Float> fogDistance;
 
 		public static FluidTypeFactory create(int fogColor, Supplier<Float> fogDistance) {
-			return (p, s, f) -> {
-				SolidRenderedPlaceableFluidType fluidType = new SolidRenderedPlaceableFluidType(p, s, f);
+			return p -> {
+				SolidRenderedPlaceableFluidType fluidType = new SolidRenderedPlaceableFluidType(p, null, null);
 				fluidType.fogColor = new Color(fogColor, false).asVectorF();
 				fluidType.fogDistance = fogDistance;
 				return fluidType;

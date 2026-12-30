@@ -136,11 +136,11 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
 	@Override
-	protected void readAdditionalSaveData(CompoundTag tag) {
+	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
 	}
 
 	@Override
-	protected void addAdditionalSaveData(CompoundTag tag) {
+	protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
 	}
 
 	public static class Render extends EntityRenderer<SeatEntity, net.minecraft.client.renderer.entity.state.EntityRenderState> {

@@ -83,19 +83,17 @@ public class PipeAttachmentModel extends BakedModelWrapperWithData {
 						  PipeModelData pipeData, RenderType renderType) {
 		BlockStateModel bracket = pipeData.getBracket();
 		if (bracket != null)
-			quads.addAll(bracket.getQuads(state, side, rand, data, renderType));
+			quads.addAll(com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(bracket, side, rand));
 		for (Direction d : Iterate.directions) {
 			AttachmentTypes type = pipeData.getAttachment(d);
 			for (ComponentPartials partial : type.partials) {
-				quads.addAll(AllPartialModels.PIPE_ATTACHMENTS.get(partial)
+				quads.addAll(com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(AllPartialModels.PIPE_ATTACHMENTS.get(partial)
 					.get(d)
-					.get()
-					.getQuads(state, side, rand, data, renderType));
+					.get(), side, rand));
 			}
 		}
 		if (pipeData.isEncased())
-			quads.addAll(AllPartialModels.FLUID_PIPE_CASING.get()
-				.getQuads(state, side, rand, data, renderType));
+			quads.addAll(com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(AllPartialModels.FLUID_PIPE_CASING.get(), side, rand));
 	}
 
 	private static class PipeModelData {

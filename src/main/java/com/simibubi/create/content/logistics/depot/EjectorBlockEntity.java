@@ -526,7 +526,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 		compound.putInt("VerticalDistance", launcher.getVerticalDistance());
 		compound.putBoolean("Powered", powered);
 		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(compound, "State", state);
-		compound.put("Lid", lidProgress.writeNBT());
+		compound.put("Lid", com.simibubi.create.foundation.utility.CreateValueIo.writeLerped(lidProgress, registries));
 		compound.put("LaunchedItems",
 			NBTHelper.writeCompoundList(launchedItems, ia -> ia.serializeNBT(s -> (CompoundTag) com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(s, registries))));
 
@@ -558,7 +558,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
 		powered = compound.getBooleanOr("Powered", false);
 		state = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(compound, "State", State.class);
-		lidProgress.readNBT(compound.getCompoundOrEmpty("Lid"), false);
+		com.simibubi.create.foundation.utility.CreateValueIo.readLerped(lidProgress, compound.getCompoundOrEmpty("Lid"), registries, false);
 		launchedItems = NBTHelper.readCompoundList(compound.getListOrEmpty("LaunchedItems"),
 			nbt -> IntAttached.read(nbt, t -> com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, t)));
 

@@ -36,7 +36,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
@@ -75,9 +74,7 @@ public class SymmetryHandler {
 
 	@OnlyIn(Dist.CLIENT)
 	@SubscribeEvent
-	public static void onRenderWorld(RenderLevelStageEvent event) {
-		if (event.getStage() != Stage.AFTER_PARTICLES)
-			return;
+	public static void onRenderWorld(RenderLevelStageEvent.AfterTranslucentParticles event) {
 
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
@@ -114,10 +111,10 @@ public class SymmetryHandler {
 				.get();
 			VertexConsumer builder = buffer.getBuffer(RenderTypes.solidMovingBlock());
 
-			mc.getBlockRenderer()
-				.getModelRenderer()
-				.tesselateBlock(player.level(), model, Blocks.AIR.defaultBlockState(), pos, ms, builder, true,
-					random, Mth.getSeed(pos), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderTypes.solidMovingBlock());
+			net.minecraft.client.renderer.block.ModelBlockRenderer _mbr = new net.minecraft.client.renderer.block.ModelBlockRenderer(mc.options.ambientOcclusion().get(), true, mc.getBlockColors());
+			net.minecraft.client.renderer.block.BlockQuadOutput _quadOut = (qx, qy, qz, quad, qi) -> builder.putBakedQuad(ms.last(), quad, qi);
+			if (player.level() instanceof net.minecraft.client.renderer.block.BlockAndTintGetter _btg)
+				_mbr.tesselateBlock(_quadOut, 0, 0, 0, _btg, pos, Blocks.AIR.defaultBlockState(), model, Mth.getSeed(pos));
 
 			ms.popPose();
 			buffer.endBatch();

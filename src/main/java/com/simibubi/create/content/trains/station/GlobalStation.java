@@ -1,5 +1,7 @@
 package com.simibubi.create.content.trains.station;
 
+
+import com.simibubi.create.foundation.utility.CreateValueIo;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,7 +72,7 @@ public class GlobalStation extends SingleBlockEntityEdgePoint {
 		NBTHelper.iterateCompoundList(portList, c -> {
 			GlobalPackagePort port = new GlobalPackagePort();
 			port.address = c.getStringOr("Address", "");
-			port.offlineBuffer.deserializeNBT(registries, c.getCompoundOrEmpty("OfflineBuffer"));
+			CreateValueIo.deserialize(port.offlineBuffer, registries, c.getCompoundOrEmpty("OfflineBuffer"));
 			port.primed = c.getBooleanOr("Primed", false);
 			connectedPorts.put(NBTHelper.readBlockPos(c, "Pos"), port);
 		});

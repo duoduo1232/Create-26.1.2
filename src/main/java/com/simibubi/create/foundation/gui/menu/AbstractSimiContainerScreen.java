@@ -37,6 +37,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
 
 	protected int windowXOffset, windowYOffset;
+	protected int simiWindowWidth = 176, simiWindowHeight = 166;
 
 	public AbstractSimiContainerScreen(T container, Inventory inv, Component title) {
 		super(container, inv, title);
@@ -46,8 +47,8 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	 * This method must be called before {@code super.init()}!
 	 */
 	protected void setWindowSize(int width, int height) {
-		imageWidth = width;
-		imageHeight = height;
+		simiWindowWidth = width;
+		simiWindowHeight = height;
 	}
 
 	/**
@@ -61,8 +62,8 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	@Override
 	protected void init() {
 		super.init();
-		leftPos += windowXOffset;
-		topPos += windowYOffset;
+		leftPos = (this.width - simiWindowWidth) / 2 + windowXOffset;
+		topPos = (this.height - simiWindowHeight) / 2 + windowYOffset;
 	}
 
 	@Override
@@ -106,8 +107,16 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}*/
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		partialTicks = AnimationTickHolder.getPartialTicksUI();
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+		renderBg(graphics, partialTicks, mouseX, mouseY);
+	}
+
+	protected abstract void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY);
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		partialTicks = AnimationTickHolder.getPartialTicks();
 
 		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
@@ -115,7 +124,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		// no-op to prevent screen- and inventory-title from being rendered at incorrect
 		// location
 		// could also set this.titleX/Y and this.playerInventoryTitleX/Y to the proper
@@ -123,7 +132,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}
 
 	protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		renderTooltip(graphics, mouseX, mouseY);
+		extractTooltip(graphics, mouseX, mouseY);
 		for (Renderable widget : renderables) {
 			if (widget instanceof AbstractSimiWidget simiWidget && simiWidget.isMouseOver(mouseX, mouseY)) {
 				List<Component> tooltip = simiWidget.getToolTip();
@@ -152,7 +161,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		if (getFocused() instanceof EditBox && pKeyCode != GLFW.GLFW_KEY_ESCAPE)
-			return getFocused().keyPressed(pKeyCode, pScanCode, pModifiers);
+			return getFocused().keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 		return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 

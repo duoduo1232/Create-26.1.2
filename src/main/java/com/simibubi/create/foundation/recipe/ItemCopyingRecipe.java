@@ -36,8 +36,8 @@ public class ItemCopyingRecipe extends CustomRecipe {
 		DataComponentType<?> getComponentType();
 	}
 
-	public ItemCopyingRecipe(CraftingBookCategory category) {
-		super(category);
+	public ItemCopyingRecipe() {
+		super();
 	}
 
 	@Override
@@ -46,6 +46,10 @@ public class ItemCopyingRecipe extends CustomRecipe {
 	}
 
 	@Override
+	public ItemStack assemble(CraftingInput input) {
+		return assemble(input, null);
+	}
+
 	public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
 		IntAttached<ItemStack> copyCheck = copyCheck(input);
 		if (copyCheck == null)

@@ -275,7 +275,7 @@ public class AllFanProcessingTypes {
 			}
 			if (entity instanceof Horse horse) {
 				int progress = horse.getPersistentData()
-					.getInt("CreateHaunting");
+					.getIntOr("CreateHaunting", 0);
 				if (progress < 100) {
 					if (progress % 10 == 0) {
 						level.playSound(null, entity.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL,
@@ -289,14 +289,16 @@ public class AllFanProcessingTypes {
 				level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE,
 					SoundSource.NEUTRAL, 1.25f, 0.65f);
 
-				SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(level);
-				CompoundTag serializeNBT = horse.saveWithoutId(new CompoundTag());
+				SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(level, net.minecraft.world.entity.EntitySpawnReason.CONVERSION);
+				var _hOut = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(entity.registryAccess());
+				horse.saveWithoutId(_hOut);
+				CompoundTag serializeNBT = _hOut.buildResult();
 				serializeNBT.remove("UUID");
 				if (!horse.getBodyArmorItem()
 					.isEmpty())
-					horse.spawnAtLocation(horse.getBodyArmorItem());
+					if (level instanceof net.minecraft.server.level.ServerLevel _sl) horse.spawnAtLocation(_sl, horse.getBodyArmorItem());
 
-				skeletonHorse.deserializeNBT(entity.registryAccess(), serializeNBT);
+				skeletonHorse.load(com.simibubi.create.foundation.utility.CreateValueIo.createInput(entity.registryAccess(), serializeNBT));
 				skeletonHorse.setPos(horse.getPosition(0));
 				level.addFreshEntity(skeletonHorse);
 				horse.discard();
@@ -412,7 +414,7 @@ public class AllFanProcessingTypes {
 			if (level.getRandom().nextInt(8) != 0)
 				return;
 			Vector3f color = new Color(0x0055FF).asVectorF();
-			level.addParticle(new DustParticleOptions(color, 1), pos.x + (level.getRandom().nextFloat() - .5f) * .5f,
+			level.addParticle(new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1f, color.x, color.y, color.z), 1), pos.x + (level.getRandom().nextFloat() - .5f) * .5f,
 				pos.y + .5f, pos.z + (level.getRandom().nextFloat() - .5f) * .5f, 0, 1 / 8f, 0);
 			level.addParticle(ParticleTypes.SPIT, pos.x + (level.getRandom().nextFloat() - .5f) * .5f, pos.y + .5f,
 				pos.z + (level.getRandom().nextFloat() - .5f) * .5f, 0, 1 / 8f, 0);

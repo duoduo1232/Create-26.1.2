@@ -264,7 +264,7 @@ public class ValueSettingsScreen extends com.simibubi.create.foundation.gui.Crea
 	}
 
 	@Override
-	public void renderBackground(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+	public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
 		int a = ((int) (0x50 * Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f))) << 24;
 		graphics.fillGradient(0, 0, this.width, this.height, 0x101010 | a, 0x101010 | a);
 	}
@@ -294,7 +294,7 @@ public class ValueSettingsScreen extends com.simibubi.create.foundation.gui.Crea
 	}
 
 	public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
-		if (minecraft.options.keyUse.matches(pKeyCode, pScanCode)) {
+		if (minecraft.options.keyUse.matches(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, 0))) {
 			Window window = minecraft.getWindow();
 			double x = minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
 			double y = minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
@@ -305,12 +305,12 @@ public class ValueSettingsScreen extends com.simibubi.create.foundation.gui.Crea
 	}
 
 	@Override
-	public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
-		if (minecraft.options.keyUse.matchesMouse(pButton)) {
-			saveAndClose(pMouseX, pMouseY);
+	public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent _ev) {
+		if (minecraft.options.keyUse.matchesMouse(_ev)) {
+			saveAndClose(_ev.x(), _ev.y());
 			return true;
 		}
-		return super.mouseReleased(pMouseX, pMouseY, pButton);
+		return super.mouseReleased(_ev);
 	}
 
 	protected void saveAndClose(double pMouseX, double pMouseY) {

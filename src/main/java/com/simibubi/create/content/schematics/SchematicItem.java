@@ -75,7 +75,7 @@ public class SchematicItem extends Item {
 		} else {
 			tooltip.add(CreateLang.translateDirect("schematic.invalid").withStyle(ChatFormatting.RED));
 		}
-		super.appendHoverText(stack, context, tooltip, flagIn);
+		// super.appendHoverText is a no-op in MC 26.1.2
 	}
 
 	public static void writeSize(Level level, ItemStack blueprint) {

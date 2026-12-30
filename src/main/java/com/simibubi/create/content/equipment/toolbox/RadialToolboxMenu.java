@@ -97,9 +97,9 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 
 			ms.translate(0, -40 + (10 * (1 - fade) * (1 - fade)));
 			AllGuiTextures.TOOLBELT_SLOT.render(graphics, -12, -12);
-			ms.translate(-0.5, 0.5);
+			ms.translate(-0.5f, 0.5f);
 			AllIcons.I_DISABLE.render(graphics, -9, -9);
-			ms.translate(0.5, -0.5);
+			ms.translate(0.5f, -0.5f);
 			if (!scrollMode && hoveredSlot == UNEQUIP) {
 				AllGuiTextures.TOOLBELT_SLOT_HIGHLIGHT.render(graphics, -13, -13);
 				tip = CreateLang.translateDirect("toolbox.detach")
@@ -115,9 +115,9 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 			ms.pushMatrix();
 			ms.translate(80 + (-5 * (1 - fade) * (1 - fade)), 0);
 			AllGuiTextures.TOOLBELT_SLOT.render(graphics, -12, -12);
-			ms.translate(-0.5, 0.5);
+			ms.translate(-0.5f, 0.5f);
 			AllIcons.I_TOOLBOX.render(graphics, -9, -9);
-			ms.translate(0.5, -0.5);
+			ms.translate(0.5f, -0.5f);
 			if (!scrollMode && hoveredSlot == DEPOSIT) {
 				AllGuiTextures.TOOLBELT_SLOT_HIGHLIGHT.render(graphics, -13, -13);
 				tip = CreateLang.translateDirect(state == State.SELECT_BOX ? "toolbox.depositAll" : "toolbox.depositBox")
@@ -127,10 +127,9 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 
 			for (int slot = 0; slot < 8; slot++) {
 				ms.pushMatrix();
-				TransformStack.of(ms)
-					.rotateZDegrees(slot * 45 - 45)
-					.translate(0, -40 + (10 * (1 - fade) * (1 - fade)), 0)
-					.rotateZDegrees(-slot * 45 + 45);
+				ms.rotate((float) Math.toRadians(slot * 45 - 45));
+				ms.translate(0, -40 + (10 * (1 - fade) * (1 - fade)));
+				ms.rotate((float) Math.toRadians(-slot * 45 + 45));
 				ms.translate(-12, -12);
 
 				if (state == State.SELECT_ITEM || state == State.SELECT_ITEM_UNEQUIP) {
@@ -198,7 +197,7 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 
 			if (i1 > 8) {
 				ms.pushMatrix();
-				ms.translate((float) (width / 2), (float) (height - 68), 0.0F);
+				ms.translate((float) (width / 2), (float) (height - 68));
 				int k1 = 16777215;
 				int k = i1 << 24 & -16777216;
 				int l = font.width(tip);
@@ -210,8 +209,8 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 	}
 
 	@Override
-	public void renderBackground(GuiGraphicsExtractor pGuiGraphicsExtractor, int pMouseX, int pMouseY, float pPartialTick) {
-		Color color = BACKGROUND_COLOR
+	public void extractBackground(GuiGraphicsExtractor pGuiGraphicsExtractor, int pMouseX, int pMouseY, float pPartialTick) {
+		Color color = new Color(0x50101010)
 				.scaleAlpha(Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f));
 
 		pGuiGraphicsExtractor.fillGradient(0, 0, this.width, this.height, color.getRGB(), color.getRGB());
@@ -393,7 +392,7 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 	}
 
 	public boolean keyReleased(int code, int scanCode, int modifiers) {
-		InputConstants.Key mouseKey = InputConstants.getKey(code, scanCode);
+		InputConstants.Key mouseKey = InputConstants.getKey(new net.minecraft.client.input.KeyEvent(code, scanCode, 0));
 		if (AllKeys.TOOLBELT.getKeybind()
 			.isActiveAndMatches(mouseKey)) {
 			onClose();

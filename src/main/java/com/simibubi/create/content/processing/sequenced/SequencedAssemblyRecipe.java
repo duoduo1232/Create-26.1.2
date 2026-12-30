@@ -72,7 +72,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	public static <R extends ProcessingRecipe<?, ?>> Optional<RecipeHolder<R>> getRecipe(Level level, ItemStack item,
 																						 RecipeType<R> type, Class<R> recipeClass) {
-		List<RecipeHolder<SequencedAssemblyRecipe>> all = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getAllRecipesFor(level, AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
+		java.util.Collection<RecipeHolder<SequencedAssemblyRecipe>> all = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getAllRecipesFor(level, AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
 		for (RecipeHolder<SequencedAssemblyRecipe> sequencedAssemblyRecipe : all) {
 			if (!sequencedAssemblyRecipe.value().appliesTo(sequencedAssemblyRecipe.id().identifier(), item))
 				continue;
@@ -81,13 +81,13 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 			if (recipe.getType() != type || !recipeClass.isInstance(recipe))
 				continue;
 			recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(sequencedAssemblyRecipe.id().identifier(), item, level.getRandom()));
-			return Optional.of(new RecipeHolder<>(sequencedAssemblyRecipe.id().identifier(), recipeClass.cast(recipe)));
+			return Optional.of(new RecipeHolder<>(sequencedAssemblyRecipe.id(), recipeClass.cast(recipe)));
 		}
 		return Optional.empty();
 	}
 
 	public static <R extends ProcessingRecipe<?, ?>> List<RecipeHolder<R>> getRecipes(Level level, ItemStack item, RecipeType<R> type, Class<R> recipeClass, Predicate<? super RecipeHolder<R>> recipeFilter) {
-		List<RecipeHolder<SequencedAssemblyRecipe>> all = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getAllRecipesFor(level, AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
+		java.util.Collection<RecipeHolder<SequencedAssemblyRecipe>> all = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getAllRecipesFor(level, AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
 
 		List<RecipeHolder<R>> result = new ArrayList<>();
 
@@ -98,7 +98,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 				if (recipe.getType() == type && recipeClass.isInstance(recipe)) {
 					recipe.enforceNextResult(() -> holder.value().advance(holder.id().identifier(), item, level.getRandom()));
 					R castedRecipe = recipeClass.cast(recipe);
-					RecipeHolder<R> h = new RecipeHolder<>(holder.id().identifier(), castedRecipe);
+					RecipeHolder<R> h = new RecipeHolder<>(holder.id(), castedRecipe);
 					if (recipeFilter.test(h))
 						result.add(h);
 				}
@@ -174,7 +174,6 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		return ItemStack.EMPTY;
 	}
 
-	@Override
 	public boolean canCraftInDimensions(int width, int height) {
 		return false;
 	}
@@ -192,8 +191,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public RecipeSerializer<? extends Recipe<RecipeWrapper>> getSerializer() {
-		return (RecipeSerializer<? extends Recipe<RecipeWrapper>>) serializer;
+	public RecipeSerializer<SequencedAssemblyRecipe> getSerializer() {
+		return (RecipeSerializer<SequencedAssemblyRecipe>) serializer;
 	}
 
 	@Override
@@ -223,8 +222,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public RecipeType<? extends Recipe<RecipeWrapper>> getType() {
-		return (RecipeType<? extends Recipe<RecipeWrapper>>) AllRecipeTypes.SEQUENCED_ASSEMBLY.getType();
+	public RecipeType<SequencedAssemblyRecipe> getType() {
+		return (RecipeType<SequencedAssemblyRecipe>) AllRecipeTypes.SEQUENCED_ASSEMBLY.getType();
 	}
 
 	@OnlyIn(Dist.CLIENT)
@@ -234,8 +233,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 			return;
 		SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
 		@SuppressWarnings({"RedundantCast", "DataFlowIssue"}) // The java compiler thinks `byKey` returns an Optional<RecipeHolder<?>>
-		Optional<RecipeHolder<? extends Recipe<?>>> optionalRecipe =
-			com.simibubi.create.foundation.recipe.CreateRecipeCompat.byKey(Minecraft.getInstance().level, level, sequencedAssembly.id());
+		Optional<RecipeHolder<?>> optionalRecipe =
+			com.simibubi.create.foundation.recipe.CreateRecipeCompat.byKey(Minecraft.getInstance().level, sequencedAssembly.id());
 		if (optionalRecipe.isEmpty())
 			return;
 		Recipe<?> recipe = optionalRecipe.get().value();

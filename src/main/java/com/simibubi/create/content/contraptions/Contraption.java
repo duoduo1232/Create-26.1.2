@@ -783,11 +783,13 @@ public abstract class Contraption {
 
 		seatMapping.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Passengers"),
-			c -> seatMapping.put(CreateNbtHelper.loadUUID(NBTHelper.getINBT(c, "Id")), c.getInt("Seat")));
+			c -> seatMapping.put(CreateNbtHelper.loadUUID(NBTHelper.getINBT(c, "Id")), c.getIntOr("Seat", 0)));
 
 		stabilizedSubContraptions.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("SubContraptions"),
-			c -> stabilizedSubContraptions.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"), BlockFace.fromNBT(c.getCompoundOrEmpty("Location"))));
+			c -> stabilizedSubContraptions.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"),
+				BlockFace.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, c.getCompoundOrEmpty("Location")).result()
+					.orElse(new BlockFace(BlockPos.ZERO, Direction.DOWN))));
 
 		interactors.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Interactors"), c -> {
@@ -800,8 +802,12 @@ public abstract class Contraption {
 				interactors.put(pos, behaviour);
 		});
 
-		if (nbt.contains("BoundsFront"))
-			bounds = NBTHelper.readAABB(nbt.getListOrEmpty("BoundsFront"));
+		if (nbt.contains("BoundsFront")) {
+			ListTag bbList = nbt.getListOrEmpty("BoundsFront");
+			if (bbList.size() >= 6)
+				bounds = new AABB(bbList.getDoubleOr(0, 0), bbList.getDoubleOr(1, 0), bbList.getDoubleOr(2, 0),
+					bbList.getDoubleOr(3, 0), bbList.getDoubleOr(4, 0), bbList.getDoubleOr(5, 0));
+		}
 
 		stalled = nbt.getBooleanOr("Stalled", false);
 		hasUniversalCreativeCrate = nbt.getBooleanOr("BottomlessSupply", false);
@@ -879,8 +885,7 @@ public abstract class Contraption {
 		nbt.put("SubContraptions", NBTHelper.writeCompoundList(stabilizedSubContraptions.entrySet(), e -> {
 			CompoundTag tag = new CompoundTag();
 			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Id", e.getKey());
-			tag.put("Location", e.getValue()
-				.serializeNBT());
+			tag.put("Location", BlockFace.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, e.getValue()).result().orElse(new CompoundTag()));
 			return tag;
 		}));
 
@@ -895,7 +900,13 @@ public abstract class Contraption {
 		nbt.putBoolean("BottomlessSupply", hasUniversalCreativeCrate);
 
 		if (bounds != null) {
-			ListTag bb = NBTHelper.writeAABB(bounds);
+			ListTag bb = new ListTag();
+			bb.add(net.minecraft.nbt.DoubleTag.valueOf(bounds.minX));
+			bb.add(net.minecraft.nbt.DoubleTag.valueOf(bounds.minY));
+			bb.add(net.minecraft.nbt.DoubleTag.valueOf(bounds.minZ));
+			bb.add(net.minecraft.nbt.DoubleTag.valueOf(bounds.maxX));
+			bb.add(net.minecraft.nbt.DoubleTag.valueOf(bounds.maxY));
+			bb.add(net.minecraft.nbt.DoubleTag.valueOf(bounds.maxZ));
 			nbt.put("BoundsFront", bb);
 		}
 
@@ -912,7 +923,7 @@ public abstract class Contraption {
 		ListTag blockList = new ListTag();
 
 		for (StructureBlockInfo block : this.blocks.values()) {
-			int id = palette.idFor(block.state());
+			int id = palette.idFor(block.state(), (newBits, val) -> 0);
 			BlockPos pos = block.pos();
 			CompoundTag c = new CompoundTag();
 			c.putLong("Pos", pos.asLong());
@@ -1121,8 +1132,7 @@ public abstract class Contraption {
 
 				if (nonBrittles)
 					for (Direction face : Iterate.directions)
-						state = state.updateShape(face, world.getBlockState(targetPos.relative(face)), world, targetPos,
-							targetPos.relative(face));
+						state = state.updateShape(world, world, targetPos, face, targetPos.relative(face), world.getBlockState(targetPos.relative(face)), world.getRandom());
 
 				BlockState blockState = world.getBlockState(targetPos);
 				if (blockState.getDestroySpeed(world, targetPos) == -1 || (state.getCollisionShape(world, targetPos)

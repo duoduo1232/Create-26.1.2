@@ -145,13 +145,13 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 			return null;
 		RandomSource random = RandomSource.create();
 		random.setSeed(42L);
-		List<BakedQuad> quads = model.getQuads(state, side, random, ModelData.EMPTY, null);
+		List<BakedQuad> quads =com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(model, side, random);
 		if (!quads.isEmpty()) {
 			return quads.get(0)
 				.materialInfo().sprite();
 		}
 		random.setSeed(42L);
-		quads = model.getQuads(state, null, random, ModelData.EMPTY, null);
+		quads =com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(model, null, random);
 		if (!quads.isEmpty()) {
 			for (BakedQuad quad : quads) {
 				if (quad.direction() == side) {

@@ -113,7 +113,7 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 			.light(light);
 		CreateSuperByteBuffer upperBody = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
 			.light(light);
-		CreateSuperByteBuffer claw = CachedBuffers
+		CreateSuperByteBuffer claw = com.simibubi.create.foundation.render.CreateCachedBuffers
 			.partial(goggles ? AllPartialModels.ARM_CLAW_BASE_GOGGLES : AllPartialModels.ARM_CLAW_BASE, blockState)
 			.light(light);
 		CreateSuperByteBuffer upperClawGrip = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_UPPER,
@@ -123,25 +123,21 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 			.light(light);
 
 		transformBase(msr, baseAngle);
-		base.transform(msLocal)
-			.renderInto(ms, builder);
+		base.renderInto(msLocal, builder);
 
 		transformLowerArm(msr, lowerArmAngle);
 		lowerBody.color(color)
-			.transform(msLocal)
-			.renderInto(ms, builder);
+			.renderInto(msLocal, builder);
 
 		transformUpperArm(msr, upperArmAngle);
 		upperBody.color(color)
-			.transform(msLocal)
-			.renderInto(ms, builder);
+			.renderInto(msLocal, builder);
 
 		transformHead(msr, headAngle);
 
 		if (inverted)
 			msr.rotateZDegrees(180);
-		claw.transform(msLocal)
-			.renderInto(ms, builder);
+		claw.renderInto(msLocal, builder);
 
 		if (inverted)
 			msr.rotateZDegrees(180);

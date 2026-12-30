@@ -47,7 +47,7 @@ public class SuperGlueItem extends Item {
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer) {
+	public boolean canDestroyBlock(ItemStack _s, BlockState pState, Level pLevel, BlockPos pPos, net.minecraft.world.entity.LivingEntity pPlayer) {
 		return false;
 	}
 
