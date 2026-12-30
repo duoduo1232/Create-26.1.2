@@ -5,7 +5,6 @@ import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.CachedRenderBBBlockEntity;
-import com.simibubi.create.foundation.mixin.accessor.LevelRendererAccessor;
 
 import net.createmod.ponder.api.client.level.PonderLevel;
 import net.minecraft.client.Minecraft;
@@ -67,10 +66,12 @@ public abstract class SafeBlockEntityRenderer<T extends BlockEntity>
 		if (level instanceof PonderLevel)
 			return false;
 
-		LevelRendererAccessor accessor = (LevelRendererAccessor) Minecraft.getInstance().levelRenderer;
-		Frustum frustum = accessor.create$getCapturedFrustum() != null ?
-			accessor.create$getCapturedFrustum() :
-			accessor.create$getCullingFrustum();
+		var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+		Frustum frustum = camera.getCapturedFrustum() != null ?
+			camera.getCapturedFrustum() :
+			camera.getCullFrustum();
+		if (frustum == null)
+			return false;
 
 		AABB itemBB = new AABB(
 			itemPos.x - 0.25,
