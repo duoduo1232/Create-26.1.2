@@ -1,0 +1,255 @@
+plugins {
+    id("idea")
+    id("eclipse")
+    id("maven-publish")
+    id("net.kyori.blossom") version "2.2.0" // https://github.com/KyoriPowered/blossom
+    id("net.neoforged.moddev") version "2.0.148" // https://projects.neoforged.net/neoforged/ModDevGradle
+}
+
+boolean dev = System.getenv("RELEASE") == null || System.getenv("RELEASE") == "false"
+String buildNumber = System.getenv("BUILD_NUMBER")
+String gitHash = calculateGitHash() + (hasUnstaged() ? "-modified" : "")
+
+group = "com.simibubi.create"
+version = mod_version + (dev && buildNumber != null ? "-${buildNumber}" : "")
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+println("Java: ${System.getProperty("java.version")}, JVM: ${System.getProperty("java.vm.version")} (${System.getProperty("java.vendor")}), Arch: ${System.getProperty("os.arch")}")
+
+idea {
+    module {
+        downloadJavadoc = true
+        downloadSources = true
+    }
+}
+
+neoForge {
+    version = neo_version
+
+    accessTransformers {
+        publish(file("src/main/resources/META-INF/accesstransformer.cfg"))
+    }
+
+    if (parchment_version != "none") {
+        parchment {
+            minecraftVersion = parchment_minecraft_version == "same" ? minecraft_version : parchment_minecraft_version
+            mappingsVersion = parchment_version
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty("forge.logging.markers", "REGISTRIES")
+            jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
+            jvmArgument("-XX:+AllowEnhancedClassRedefinition")
+            //jvmArgument("-XX:-OmitStackTraceInFastThrow") // uncomment when you get exceptions with null messages etc
+            //jvmArgument("-XX:+UnlockCommercialFeatures") // uncomment for profiling
+
+            systemProperty("mixin.debug.verbose", "true")
+            systemProperty("mixin.debug.export", "true")
+
+            systemProperty("neoforge.enabledGameTestNamespaces", mod_id as String)
+
+            loggingConfigFile = project.file("log4j.xml")
+        }
+
+        client {
+            client()
+        }
+
+        server {
+            server()
+
+            gameDirectory = project.file("run/server")
+
+            programArgument("--nogui")
+        }
+
+        data {
+            data()
+
+            programArguments.addAll(
+                "--mod", mod_id as String,
+                "--all",
+                "--output", file("src/generated/resources/").getAbsolutePath(),
+                "--existing", file("src/main/resources/").getAbsolutePath()
+            )
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+        }
+    }
+}
+
+repositories {
+    maven {
+        url = "https://maven.createmod.net" // Ponder, Flywheel
+        content {
+            includeGroup "net.createmod.ponder"
+            includeGroup "net.createmod.catnip"
+            includeGroup "dev.engine-room.flywheel"
+            includeGroup "dev.engine-room.vanillin"
+        }
+    }
+    maven {
+        url = "https://maven.gegy.dev/releases" // Registrate 26.1
+        content { includeGroup "com.tterrag.registrate" }
+    }
+    maven {
+        url = "https://maven.blamejared.com" // JEI
+        content {
+            includeGroup "mezz.jei"
+            includeGroup "net.mezzdev.config"
+        }
+    }
+    maven {
+        url = "https://maven.theillusivec4.top/" // Curios API
+        content { includeGroup "top.theillusivec4.curios" }
+    }
+    mavenCentral()
+}
+
+configurations {
+    localImplementation
+
+    runtimeClasspath.extendsFrom(localImplementation)
+    compileClasspath.extendsFrom(localImplementation)
+
+    runtimeClasspath.extendsFrom(localRuntimeOnly)
+}
+
+dependencies {
+    // Required dependencies (26.1.2)
+    jarJar(api("com.tterrag.registrate:Registrate:$registrate_version"))
+    api("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version")
+    jarJar(api("net.createmod.catnip:catnip-neoforge:$ponder_version+mc$minecraft_version"))
+    jarJar(api("net.createmod.ponder:ponder-neoforge:$ponder_version+mc$minecraft_version"))
+
+    // Local dependencies - not published to consumers
+    localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge:$vanillin_version")
+
+    localImplementation("mezz.jei:jei-$minecraft_version-neoforge:$jei_version")
+
+    compileOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version:api")
+    localRuntimeOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version")
+}
+
+sourceSets.main {
+    java {
+        // [26.1.2-port] Disable optional 1.21.1-only compat integrations during core port
+        exclude("com/simibubi/create/compat/computercraft/**")
+        exclude("com/simibubi/create/compat/farmersdelight/**")
+        exclude("com/simibubi/create/compat/ftb/**")
+        exclude("com/simibubi/create/compat/sodium/**")
+        exclude("com/simibubi/create/compat/trainmap/**")
+        exclude("com/simibubi/create/foundation/mixin/compat/xaeros/**")
+    }
+
+    resources {
+        srcDir("src/generated/resources")
+        exclude(".cache/")
+        exclude("data/create/.wiki")
+    }
+
+    blossom.javaSources {
+        property("version", mod_version)
+        property("gitCommit", gitHash.toString())
+    }
+}
+
+jar {
+    // [26.1.2-port] Safety guard: never bundle ARR Create assets in the built jar
+    exclude("assets/create/textures/**", "assets/create/sounds/**", "assets/create/models/block/**", "assets/create/models/item/**")
+    from("LICENSE.md") {
+        rename { "${mod_name}_${it}" }
+    }
+}
+
+tasks.withType(Jar).configureEach {
+    manifest.attributes([
+        "Git-Hash": gitHash
+    ])
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(["-Xmaxerrs", "5000"])
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+        "mod_version"           : mod_version,
+        "mod_id"                : mod_id,
+        "mod_name"              : mod_name,
+        "mod_author"            : mod_author,
+        "mod_description"       : mod_description,
+        "mod_license"           : mod_license,
+        "neo_version"           : neo_version,
+        "minecraft_version"     : minecraft_version,
+        "ponder_version"        : ponder_version,
+        "flywheel_version_range": flywheel_version_range,
+    ]
+    inputs.properties(replaceProperties)
+    expand(replaceProperties)
+    from("src/main/templates")
+    into("build/generated/sources/modMetadata")
+}
+
+sourceSets.main.resources.srcDir(generateModMetadata)
+neoForge.ideSyncTask(generateModMetadata)
+
+publishing {
+    publications {
+        register("mavenJava", MavenPublication) {
+            from(components.java)
+        }
+    }
+
+    repositories {
+        maven {
+            url = "https://maven.createmod.net"
+            credentials {
+                username = providers.environmentVariable("MAVEN_USERNAME").orNull
+                password = providers.environmentVariable("MAVEN_PASSWORD").orNull
+            }
+        }
+    }
+}
+
+// [26.1.2-port] Publishing block disabled for unofficial fork
+
+String calculateGitHash() {
+    try {
+        ExecOutput output = providers.exec {
+            it.workingDir(project.projectDir)
+            commandLine("git", "rev-parse", "HEAD")
+        }
+        return output.standardOutput.asText.get().trim()
+    } catch (Throwable ignored) {
+        return "unknown"
+    }
+}
+
+boolean hasUnstaged() {
+    try {
+        ExecOutput output = providers.exec {
+            it.workingDir(project.projectDir)
+            commandLine("git", "status", "--porcelain")
+        }
+        String result = output.standardOutput.asText.get().replace("/M gradlew(\\.bat)?/", "").trim()
+        return !result.isEmpty()
+    } catch (Throwable ignored) {
+        return false
+    }
+}
