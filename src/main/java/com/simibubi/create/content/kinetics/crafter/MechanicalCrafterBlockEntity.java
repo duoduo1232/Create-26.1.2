@@ -565,6 +565,27 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level == null || isChunkUnloaded())
+			return;
+		if (covered)
+			net.minecraft.world.level.block.Block.popResource(level, pos, com.simibubi.create.AllItems.CRAFTER_SLOT_COVER.asStack());
+		ejectWholeGrid();
+		for (Direction direction : Direction.values()) {
+			if (direction.getAxis() == state.getValue(MechanicalCrafterBlock.HORIZONTAL_FACING).getAxis())
+				continue;
+			BlockPos otherPos = pos.relative(direction);
+			ConnectedInput otherInput = CrafterHelper.getInput(level, otherPos);
+			if (input == null || otherInput == null)
+				continue;
+			if (!pos.offset(input.data.get(0)).equals(otherPos.offset(otherInput.data.get(0))))
+				continue;
+			ConnectedInputHandler.toggleConnection(level, pos, otherPos);
+		}
+	}
+
+	@Override
 	public void transform(BlockEntity be, StructureTransform transform) {
 		input.data.replaceAll(transform::applyWithoutOffset);
 		notifyUpdate();

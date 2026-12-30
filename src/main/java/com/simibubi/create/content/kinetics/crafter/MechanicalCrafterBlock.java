@@ -85,50 +85,6 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 			.setValue(POINTING, pointing);
 	}
 
-	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.getBlock() == newState.getBlock()) {
-			if (getTargetDirection(state) != getTargetDirection(newState)) {
-				MechanicalCrafterBlockEntity crafter = CrafterHelper.getCrafter(worldIn, pos);
-				if (crafter != null)
-					crafter.blockChanged();
-			}
-		}
-
-		if (state.hasBlockEntity() && !state.is(newState.getBlock())) {
-			MechanicalCrafterBlockEntity crafter = CrafterHelper.getCrafter(worldIn, pos);
-			if (crafter != null) {
-				if (crafter.covered)
-					Block.popResource(worldIn, pos, AllItems.CRAFTER_SLOT_COVER.asStack());
-				if (!isMoving)
-					crafter.ejectWholeGrid();
-			}
-
-			for (Direction direction : Iterate.directions) {
-				if (direction.getAxis() == state.getValue(HORIZONTAL_FACING)
-					.getAxis())
-					continue;
-
-				BlockPos otherPos = pos.relative(direction);
-				ConnectedInput thisInput = CrafterHelper.getInput(worldIn, pos);
-				ConnectedInput otherInput = CrafterHelper.getInput(worldIn, otherPos);
-
-				if (thisInput == null || otherInput == null)
-					continue;
-				if (!pos.offset(thisInput.data.get(0))
-					.equals(otherPos.offset(otherInput.data.get(0))))
-					continue;
-
-				ConnectedInputHandler.toggleConnection(worldIn, pos, otherPos);
-			}
-		}
-	}
-
 	public static Pointing pointingFromFacing(Direction pointingFace, Direction blockFacing) {
 		boolean positive = blockFacing.getAxisDirection() == AxisDirection.POSITIVE;
 

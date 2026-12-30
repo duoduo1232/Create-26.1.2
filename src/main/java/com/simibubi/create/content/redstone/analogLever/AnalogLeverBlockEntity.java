@@ -86,6 +86,13 @@ public class AnalogLeverBlockEntity extends SmartBlockEntity implements IHaveGog
 		return true;
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState blockState) {
+		super.preRemoveSideEffects(pos, blockState);
+		if (this.state != 0 && level != null && !isChunkUnloaded())
+			AnalogLeverBlock.updateNeighbors(blockState, level, pos);
+	}
+
 	public int getState() {
 		return state;
 	}

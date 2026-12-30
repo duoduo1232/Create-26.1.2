@@ -208,6 +208,13 @@ public class CopycatBlockEntity extends SmartBlockEntity
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded())
+			net.minecraft.world.level.block.Block.popResource(level, pos, getConsumedItem());
+	}
+
+	@Override
 	public void clearContent() {
 		material = AllBlocks.COPYCAT_BASE.getDefaultState();
 		consumedItem = ItemStack.EMPTY;

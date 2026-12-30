@@ -41,8 +41,9 @@ public interface IBE<T extends BlockEntity> extends EntityBlock {
 	}
 
 	/**
-	 * if the IBE is bound to a SmartBlockEntity, which implements destroy(),<br>
-	 * call this method in BlockBehaviour::onRemove (replace super call)
+	 * Legacy removal helper retained for compatibility. In MC 26.1.2+,
+	 * {@link SmartBlockEntity#preRemoveSideEffects(BlockPos, BlockState)} is invoked automatically
+	 * by {@code LevelChunk.setBlockState} before the block entity is removed.
 	 */
 	static void onRemove(BlockState blockState, Level level, BlockPos pos, BlockState newBlockState) {
 		if (!blockState.hasBlockEntity())

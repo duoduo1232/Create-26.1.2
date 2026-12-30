@@ -139,17 +139,6 @@ public abstract class AbstractFunnelBlock extends Block
 	protected abstract Direction getFacing(BlockState state);
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.getBlock() != newState.getBlock() && !isFunnel(newState) || !newState.hasBlockEntity())
-			IBE.onRemove(state, world, pos, newState);
-	}
-
-	@Override
 	public Class<FunnelBlockEntity> getBlockEntityClass() {
 		return FunnelBlockEntity.class;
 	}

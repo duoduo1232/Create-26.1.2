@@ -913,6 +913,13 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 		STOPPED, PAUSED, RUNNING;
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded())
+			com.simibubi.create.foundation.item.ItemHelper.dropContents(level, pos, inventory);
+	}
+
 	public record SchematicannonOptions(int replaceMode, boolean skipMissing, boolean replaceBlockEntities) {
 		public static final Codec<SchematicannonOptions> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("replace_mode").forGetter(SchematicannonOptions::replaceMode),

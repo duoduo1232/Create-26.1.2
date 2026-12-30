@@ -97,6 +97,13 @@ public class PlacardBlockEntity extends SmartBlockEntity {
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded())
+			net.minecraft.world.level.block.Block.popResource(level, pos, getHeldItem());
+	}
+
+	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 	}
 

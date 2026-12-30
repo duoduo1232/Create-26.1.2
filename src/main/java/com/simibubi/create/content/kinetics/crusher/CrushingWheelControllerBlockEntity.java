@@ -380,6 +380,13 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 		return hasEntity() || !inventory.isEmpty();
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded())
+			com.simibubi.create.foundation.item.ItemHelper.dropContents(level, pos, inventory);
+	}
+
 	public boolean hasEntity() {
 		return processingEntity != null;
 	}

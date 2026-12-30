@@ -49,16 +49,8 @@ public class PulleyBlock extends HorizontalAxisKineticBlock implements IBE<Pulle
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.is(newState.getBlock()))
-			return;
-		if (worldIn.isClientSide())
-			return;
+	protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		super.affectNeighborsAfterRemoval(state, worldIn, pos, isMoving);
 		BlockState below = worldIn.getBlockState(pos.below());
 		if (below.getBlock() instanceof RopeBlockBase)
 			worldIn.destroyBlock(pos.below(), true);
@@ -114,26 +106,17 @@ public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState n
 			return AllBlocks.ROPE_PULLEY.asStack();
 		}
 
-		@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-			if (!isMoving && (!state.hasProperty(BlockStateProperties.WATERLOGGED) || !newState.hasProperty(BlockStateProperties.WATERLOGGED) || state.getValue(BlockStateProperties.WATERLOGGED) == newState.getValue(BlockStateProperties.WATERLOGGED))) {
+			@Override
+		protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+			super.affectNeighborsAfterRemoval(state, worldIn, pos, isMoving);
+			if (!isMoving) {
 				onRopeBroken(worldIn, pos.above());
-				if (!worldIn.isClientSide()) {
-					BlockState above = worldIn.getBlockState(pos.above());
-					BlockState below = worldIn.getBlockState(pos.below());
-					if (above.getBlock() instanceof RopeBlockBase)
-						worldIn.destroyBlock(pos.above(), true);
-					if (below.getBlock() instanceof RopeBlockBase)
-						worldIn.destroyBlock(pos.below(), true);
-				}
-			}
-			if (state.hasBlockEntity() && state.getBlock() != newState.getBlock()) {
-				worldIn.removeBlockEntity(pos);
+				BlockState above = worldIn.getBlockState(pos.above());
+				BlockState below = worldIn.getBlockState(pos.below());
+				if (above.getBlock() instanceof RopeBlockBase)
+					worldIn.destroyBlock(pos.above(), true);
+				if (below.getBlock() instanceof RopeBlockBase)
+					worldIn.destroyBlock(pos.below(), true);
 			}
 		}
 

@@ -59,14 +59,4 @@ public class BrassTunnelBlock extends BeltTunnelBlock {
 		return super.updateShape(state, facing, facingState, worldIn, currentPos, facingPos);
 	}
 
-	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		IBE.onRemove(state, level, pos, newState);
-	}
-
 }

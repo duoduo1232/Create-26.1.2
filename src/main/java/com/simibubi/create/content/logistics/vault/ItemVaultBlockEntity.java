@@ -424,5 +424,15 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 	public void setWidth(int width) { this.radius = width; }
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded()) {
+			com.simibubi.create.foundation.item.ItemHelper.dropContents(level, pos, inventory);
+			level.removeBlockEntity(pos);
+			ConnectivityHandler.splitMulti(this);
+		}
+	}
+
+	@Override
 	public boolean hasInventory() { return true; }
 }
