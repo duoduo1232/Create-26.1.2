@@ -122,7 +122,10 @@ public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState n
 
 	@Override
 	public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter worldIn, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-		return ((BlockBehaviourAccessor) Blocks.LEVER).create$getShape(state, worldIn, pos, context);
+		BlockState leverState = Blocks.LEVER.defaultBlockState()
+			.setValue(FACING, state.getValue(FACING))
+			.setValue(FACE, state.getValue(FACE));
+		return ((BlockBehaviourAccessor) Blocks.LEVER).create$getShape(leverState, worldIn, pos, context);
 	}
 
 	@Override

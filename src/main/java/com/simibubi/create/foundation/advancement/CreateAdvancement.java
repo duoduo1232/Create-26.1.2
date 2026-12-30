@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.advancement;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -17,6 +19,7 @@ import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -97,6 +100,8 @@ public class CreateAdvancement {
 		if (createBuilder.func != null)
 			createBuilder.icon(createBuilder.func.apply(registries));
 
+		createBuilder.deferredCriteria.forEach(c -> c.accept(mcBuilder, registries));
+
 		mcBuilder.display(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(createBuilder.icon), Component.translatable(titleKey()),
 			Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213)),
 			id.equals("root") ? BACKGROUND : null, createBuilder.type.advancementType, createBuilder.type.toast,
@@ -140,7 +145,9 @@ public class CreateAdvancement {
 		private boolean externalTrigger;
 		private int keyIndex;
 		private ItemStack icon;
+		private ItemLike iconItem;
 		private Function<Provider, ItemStack> func;
+		private final List<BiConsumer<Advancement.Builder, Provider>> deferredCriteria = new ArrayList<>();
 
 		Builder special(TaskType type) {
 			this.type = type;
@@ -153,15 +160,18 @@ public class CreateAdvancement {
 		}
 
 		Builder icon(ItemProviderEntry<?, ?> item) {
-			return icon(item.asStack());
+			this.iconItem = item.asItem();
+			return icon(registries -> item.asStack());
 		}
 
 		Builder icon(ItemLike item) {
-			return icon(new ItemStack(item));
+			this.iconItem = item;
+			return icon(registries -> new ItemStack(item));
 		}
 
 		Builder icon(ItemStack stack) {
 			icon = stack;
+			iconItem = stack.getItem();
 			return this;
 		}
 
@@ -185,12 +195,11 @@ public class CreateAdvancement {
 		}
 
 		Builder whenIconCollected() {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(icon.getItem()));
+			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(iconItem != null ? iconItem : icon.getItem()));
 		}
 
 		Builder whenItemCollected(ItemProviderEntry<?, ?> item) {
-			return whenItemCollected(item.asStack()
-				.getItem());
+			return whenItemCollected(item.asItem());
 		}
 
 		Builder whenItemCollected(ItemLike itemProvider) {
@@ -198,8 +207,13 @@ public class CreateAdvancement {
 		}
 
 		Builder whenItemCollected(TagKey<Item> tag) {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance
-				.hasItems(ItemPredicate.Builder.item().of(net.minecraft.core.registries.BuiltInRegistries.ITEM, tag).build()));
+			String key = String.valueOf(keyIndex);
+			deferredCriteria.add((builder, registries) -> builder.addCriterion(key,
+				InventoryChangeTrigger.TriggerInstance.hasItems(
+					ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), tag).build())));
+			externalTrigger = true;
+			keyIndex++;
+			return this;
 		}
 
 		Builder awardedForFree() {

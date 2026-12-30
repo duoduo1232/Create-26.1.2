@@ -70,8 +70,13 @@ public class SchematicHandler implements GuiLayer {
 	public SchematicHandler() {
 		overlay = new SchematicHotbarSlotOverlay();
 		currentTool = ToolType.DEPLOY;
-		selectionScreen = new ToolSelectionScreen(ImmutableList.of(ToolType.DEPLOY), this::equip);
 		transformation = new SchematicTransformation();
+	}
+
+	private ToolSelectionScreen getSelectionScreen() {
+		if (selectionScreen == null)
+			selectionScreen = new ToolSelectionScreen(ImmutableList.of(ToolType.DEPLOY), this::equip);
+		return selectionScreen;
 	}
 
 	public void tick() {
@@ -113,7 +118,7 @@ public class SchematicHandler implements GuiLayer {
 		if (syncCooldown == 1)
 			sync();
 
-		selectionScreen.update();
+		getSelectionScreen().update();
 		currentTool.getTool()
 			.updateSelection();
 	}
@@ -261,7 +266,7 @@ public class SchematicHandler implements GuiLayer {
 			this.overlay.renderOn(guiGraphics, activeHotbarSlot);
 		currentTool.getTool()
 			.renderOverlay(mc.gui, guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false), guiGraphics.guiWidth(), guiGraphics.guiHeight());
-		selectionScreen.renderPassive(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
+		getSelectionScreen().renderPassive(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
 	}
 
 	public boolean onMouseInput(int button, boolean pressed) {
@@ -289,11 +294,12 @@ public class SchematicHandler implements GuiLayer {
 		if (!AllKeys.TOOL_MENU.doesModifierAndCodeMatch(key))
 			return;
 
-		if (pressed && !selectionScreen.focused)
-			selectionScreen.focused = true;
-		if (!pressed && selectionScreen.focused) {
-			selectionScreen.focused = false;
-			selectionScreen.onClose();
+		ToolSelectionScreen screen = getSelectionScreen();
+		if (pressed && !screen.focused)
+			screen.focused = true;
+		if (!pressed && screen.focused) {
+			screen.focused = false;
+			screen.onClose();
 		}
 	}
 
@@ -301,8 +307,9 @@ public class SchematicHandler implements GuiLayer {
 		if (!active)
 			return false;
 
-		if (selectionScreen.focused) {
-			selectionScreen.cycle((int) Math.signum(delta));
+		ToolSelectionScreen screen = getSelectionScreen();
+		if (screen.focused) {
+			screen.cycle((int) Math.signum(delta));
 			return true;
 		}
 		if (AllKeys.ctrlDown())
