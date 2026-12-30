@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.Create;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -24,9 +25,12 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.InclusiveRange;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
@@ -148,7 +152,7 @@ public final class CreateExternalAssets {
 			if (packType != PackType.CLIENT_RESOURCES || !Create.ID.equals(namespace) || zip == null) {
 				return;
 			}
-			String prefix = ASSET_PREFIX + path + "/";
+			String prefix = path.isEmpty() ? ASSET_PREFIX : ASSET_PREFIX + path + "/";
 			Enumeration<? extends ZipEntry> entries = zip.entries();
 			while (entries.hasMoreElements()) {
 				ZipEntry entry = entries.nextElement();
@@ -171,9 +175,17 @@ public final class CreateExternalAssets {
 			return packType == PackType.CLIENT_RESOURCES ? Set.of(Create.ID) : Collections.emptySet();
 		}
 
+		@SuppressWarnings("unchecked")
 		@Nullable
 		@Override
 		public <T> T getMetadataSection(MetadataSectionType<T> type) {
+			if (type == PackMetadataSection.CLIENT_TYPE || type == PackMetadataSection.FALLBACK_TYPE) {
+				PackFormat current = SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES);
+				return (T) new PackMetadataSection(
+					Component.literal("Create External Assets (User-Supplied)"),
+					new InclusiveRange<>(current, current)
+				);
+			}
 			return null;
 		}
 
