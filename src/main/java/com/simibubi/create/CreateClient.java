@@ -74,6 +74,7 @@ public class CreateClient {
 
 		modEventBus.addListener(CreateClient::clientInit);
 		modEventBus.addListener(CreateExternalAssets::onAddPackFinders);
+		modEventBus.addListener(CreateExternalAssets::onRegisterSelectItemModelProperties);
 		modEventBus.addListener(AllParticleTypes::registerFactories);
 
 		AllInstanceTypes.init();
