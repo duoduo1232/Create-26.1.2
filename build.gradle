@@ -58,6 +58,7 @@ neoForge {
 
     runs {
         configureEach {
+            loadedMods = [mods."${mod_id}"]
             systemProperty("forge.logging.markers", "REGISTRIES")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
