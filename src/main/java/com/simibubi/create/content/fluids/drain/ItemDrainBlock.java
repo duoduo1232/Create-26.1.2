@@ -107,23 +107,6 @@ public class ItemDrainBlock extends Block implements IWrenchable, IBE<ItemDrainB
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.hasBlockEntity() || state.getBlock() == newState.getBlock())
-			return;
-		withBlockEntityDo(worldIn, pos, be -> {
-			ItemStack heldItemStack = be.getHeldItemStack();
-			if (!heldItemStack.isEmpty())
-				Containers.dropItemStack(worldIn, pos.getX(), pos.getY(), pos.getZ(), heldItemStack);
-		});
-		worldIn.removeBlockEntity(pos);
-	}
-
-	@Override
 	public Class<ItemDrainBlockEntity> getBlockEntityClass() {
 		return ItemDrainBlockEntity.class;
 	}

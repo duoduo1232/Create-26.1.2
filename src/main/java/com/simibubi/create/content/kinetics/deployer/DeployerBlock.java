@@ -88,17 +88,6 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!isMoving && !state.is(newState.getBlock()))
-			withBlockEntityDo(worldIn, pos, DeployerBlockEntity::discardPlayer);
-	}
-
-	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		ItemStack heldByPlayer = stack.copy();
 

@@ -78,17 +78,6 @@ public class BeltFunnelBlock extends AbstractHorizontalFunnelBlock implements Sp
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (newState.getBlock() instanceof FunnelBlock fb && isOfSameType(fb))
-			return;
-	}
-
-	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter p_220053_2_, BlockPos p_220053_3_,
 							   CollisionContext p_220053_4_) {
 		return state.getValue(SHAPE).shaper.get(state.getValue(HORIZONTAL_FACING));

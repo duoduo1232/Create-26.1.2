@@ -309,6 +309,16 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded()) {
+			ItemStack heldItemStack = getHeldItemStack();
+			if (!heldItemStack.isEmpty())
+				net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), heldItemStack);
+		}
+	}
+
+	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		return containedFluidTooltip(tooltip, isPlayerSneaking, com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, worldPosition, null));
 	}

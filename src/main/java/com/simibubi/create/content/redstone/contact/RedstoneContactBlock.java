@@ -98,20 +98,6 @@ public class RedstoneContactBlock extends WrenchableDirectionalBlock {
 		return stateIn;
 	}
 
-	@SuppressWarnings("deprecation")
-	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.getBlock() == this && newState.getBlock() == this)
-			if (state == newState.cycle(POWERED))
-				worldIn.updateNeighborsAt(pos, this);
-		// super.onRemove removed in MC 26.1.2 (handled by affectNeighborsAfterRemoval)
-	}
-
 	@Override
 	public void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource random) {
 		boolean hasValidContact = hasValidContact(worldIn, pos, state.getValue(FACING));

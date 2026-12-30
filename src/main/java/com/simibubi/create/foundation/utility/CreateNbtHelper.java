@@ -78,9 +78,7 @@ public final class CreateNbtHelper {
 	public static ListTag writeItemList(Iterable<ItemStack> stacks, HolderLookup.Provider registries) {
 		ListTag list = new ListTag();
 		for (ItemStack stack : stacks) {
-			if (!stack.isEmpty()) {
-				list.add(saveOptional(stack, registries));
-			}
+			list.add(saveOptional(stack, registries));
 		}
 		return list;
 	}

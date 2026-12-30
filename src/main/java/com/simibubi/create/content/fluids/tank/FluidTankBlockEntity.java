@@ -646,6 +646,15 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded()) {
+			level.removeBlockEntity(pos);
+			ConnectivityHandler.splitMulti(this);
+		}
+	}
+
+	@Override
 	public FluidStack getFluid(int tank) {
 		return tankInventory.getFluid()
 			.copy();

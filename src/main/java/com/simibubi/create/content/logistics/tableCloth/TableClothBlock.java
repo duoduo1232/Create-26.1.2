@@ -174,20 +174,6 @@ public class TableClothBlock extends Block implements IHaveBigOutline, IWrenchab
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
-		if (!pNewState.getOptionalValue(HAS_BE)
-			.orElse(false))
-			pNewState = Blocks.AIR.defaultBlockState();
-
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
-	}
-
-	@Override
 	public Class<TableClothBlockEntity> getBlockEntityClass() {
 		return TableClothBlockEntity.class;
 	}

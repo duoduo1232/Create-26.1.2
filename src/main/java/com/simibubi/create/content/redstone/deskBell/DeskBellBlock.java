@@ -89,16 +89,10 @@ public class DeskBellBlock extends WrenchableDirectionalBlock
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-		if (!pIsMoving && !pState.is(pNewState.getBlock()))
-			if (pState.getValue(POWERED))
-				updateNeighbours(pState, pLevel, pPos);
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
+	protected void affectNeighborsAfterRemoval(BlockState pState, net.minecraft.server.level.ServerLevel pLevel, BlockPos pPos, boolean pIsMoving) {
+		super.affectNeighborsAfterRemoval(pState, pLevel, pPos, pIsMoving);
+		if (!pIsMoving && pState.getValue(POWERED))
+			updateNeighbours(pState, pLevel, pPos);
 	}
 
 	@Override

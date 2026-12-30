@@ -367,6 +367,16 @@ public class FunnelBlockEntity extends SmartBlockEntity implements IHaveHovering
 		award(AllAdvancements.FUNNEL);
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null) {
+			BlockState newState = level.getBlockState(pos);
+			if (AbstractFunnelBlock.isFunnel(newState) && newState.hasBlockEntity())
+				return;
+		}
+		super.preRemoveSideEffects(pos, state);
+	}
+
 	private LerpedFloat createChasingFlap() {
 		return LerpedFloat.linear()
 			.startWithValue(.25f)

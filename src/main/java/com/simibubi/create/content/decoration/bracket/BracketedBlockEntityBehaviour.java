@@ -14,6 +14,7 @@ import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
@@ -82,6 +83,13 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 		blockEntity.getBlockState()
 			.updateNeighbourShapes(world, getPos(), 3);
 		return removed;
+	}
+
+	@Override
+	public void destroy() {
+		BlockState removed = removeBracket(true);
+		if (removed != null && !getWorld().isClientSide())
+			Block.popResource(getWorld(), getPos(), new ItemStack(removed.getBlock()));
 	}
 
 	public boolean isBracketPresent() {

@@ -584,6 +584,13 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		return type.find(inv, level).filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (!isChunkUnloaded())
+			discardPlayer();
+	}
+
 	public DeployerFakePlayer getPlayer() {
 		return player;
 	}

@@ -399,4 +399,12 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 		}
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !level.isClientSide() && !isChunkUnloaded()) {
+			removeInboundConnections(true);
+		}
+	}
+
 }

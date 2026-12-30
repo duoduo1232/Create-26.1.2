@@ -421,28 +421,10 @@ public class TrackBlock extends Block
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
-		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
-		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
-	}
-
-public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-		boolean removeBE = false;
-		if (pState.getValue(HAS_BE) && (!pState.is(pNewState.getBlock()) || !pNewState.getValue(HAS_BE))) {
-			BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-			if (blockEntity instanceof TrackBlockEntity tbe && !pLevel.isClientSide()) {
-				tbe.cancelDrops |= pNewState.getBlock() == this;
-				tbe.removeInboundConnections(true);
-			}
-			removeBE = true;
-		}
-
-		if (pNewState.getBlock() != this || pState.setValue(HAS_BE, true) != pNewState.setValue(HAS_BE, true))
-			TrackPropagator.onRailRemoved(pLevel, pPos, pState);
-		if (removeBE)
-			pLevel.removeBlockEntity(pPos);
-		if (!pLevel.isClientSide())
-			updateGirders(pState, pLevel, pPos, pLevel.getBlockTicks());
+	protected void affectNeighborsAfterRemoval(BlockState pState, net.minecraft.server.level.ServerLevel pLevel, BlockPos pPos, boolean pIsMoving) {
+		super.affectNeighborsAfterRemoval(pState, pLevel, pPos, pIsMoving);
+		TrackPropagator.onRailRemoved(pLevel, pPos, pState);
+		updateGirders(pState, pLevel, pPos, pLevel.getBlockTicks());
 	}
 
 	@Override

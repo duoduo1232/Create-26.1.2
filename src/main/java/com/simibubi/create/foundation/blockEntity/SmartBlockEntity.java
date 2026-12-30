@@ -151,10 +151,18 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 	public void remove() {}
 
 	/**
-	 * Block destroyed or replaced. Requires Block to call IBE::onRemove
+	 * Block destroyed or replaced. Invoked automatically via {@link #preRemoveSideEffects(BlockPos, BlockState)}
+	 * before the block entity is removed by {@code LevelChunk.setBlockState}.
 	 */
 	public void destroy() {
 		forEachBehaviour(BlockEntityBehaviour::destroy);
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (!chunkUnloaded)
+			destroy();
 	}
 
 	@Override

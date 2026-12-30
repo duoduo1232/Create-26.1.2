@@ -185,6 +185,13 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 		return player.getEyePosition().distanceToSqr(Vec3.atCenterOf(pos)) < reach * reach;
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !level.isClientSide() && !isChunkUnloaded())
+			dropController(state);
+	}
+
 	private ItemStack createLinkedController() {
 		ItemStack stack = AllItems.LINKED_CONTROLLER.asStack();
 		stack.set(AllDataComponents.LINKED_CONTROLLER_ITEMS, controllerData);

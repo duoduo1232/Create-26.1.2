@@ -117,5 +117,12 @@ public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuP
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !isChunkUnloaded())
+			com.simibubi.create.foundation.item.ItemHelper.dropContents(level, pos, inventory);
+	}
+
+	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {}
 }
