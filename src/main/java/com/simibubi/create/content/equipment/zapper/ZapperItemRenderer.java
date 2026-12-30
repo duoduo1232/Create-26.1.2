@@ -6,6 +6,7 @@ import com.simibubi.create.CreateClient;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
 import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
+import com.simibubi.create.foundation.render.CreateItemRenderCompat;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -35,19 +36,7 @@ public abstract class ZapperItemRenderer extends CustomRenderedItemModelRenderer
 		ms.pushPose();
 		ms.translate(-0.3F, -0.45F, -0.0F);
 		ms.scale(0.25F, 0.25F, 0.25F);
-		BlockStateModel modelForState = Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(state);
-
-		if (state.getBlock() instanceof CrossCollisionBlock)
-			modelForState = Minecraft.getInstance()
-				.getItemRenderer()
-				.getModel(new ItemStack(state.getBlock()), null, null, 0);
-
-		Minecraft.getInstance()
-			.getItemRenderer()
-			.render(new ItemStack(state.getBlock()), ItemDisplayContext.NONE, false, ms, buffer, light, overlay,
-				modelForState);
+		CreateItemRenderCompat.renderStatic(new ItemStack(state.getBlock()), ItemDisplayContext.NONE, light, overlay, ms, buffer, null, 0);
 		ms.popPose();
 	}
 

@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -44,10 +44,7 @@ public class ExtendoGripRenderHandler {
 			return;
 		if (!(main.getItem() instanceof BlockItem))
 			return;
-		if (!Minecraft.getInstance()
-			.getItemRenderer()
-			.getModel(main, null, null, 0)
-			.isGui3d())
+		if (!com.simibubi.create.foundation.render.CreateItemRenderCompat.isGui3d(main, Minecraft.getInstance().level))
 			return;
 		pose = AllPartialModels.DEPLOYER_HAND_HOLDING;
 	}
@@ -96,7 +93,7 @@ public class ExtendoGripRenderHandler {
 			msr.rotateYDegrees(flip * 40.0F);
 			ms.translate(flip * 0.05f, -0.3f, -0.3f);
 
-			PlayerRenderer playerrenderer = (PlayerRenderer) mc.getEntityRenderDispatcher()
+			AvatarRenderer playerrenderer = (AvatarRenderer) mc.getEntityRenderDispatcher()
 				.getRenderer(player);
 			if (rightHand)
 				playerrenderer.renderRightHand(event.getPoseStack(), event.getMultiBufferSource(),
@@ -116,13 +113,9 @@ public class ExtendoGripRenderHandler {
 				event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
 
 			if (!notInOffhand) {
-				ClientHooks.handleCameraTransforms(ms, mc.getItemRenderer()
-					.getModel(offhandItem, null, null, 0), transform, !rightHand);
 				ms.translate(flip * -.05f, .15f, -1.2f);
 				ms.translate(0, 0, -animation * 2.25f);
-				if (blockItem && mc.getItemRenderer()
-					.getModel(heldItem, null, null, 0)
-					.isGui3d()) {
+				if (blockItem && com.simibubi.create.foundation.render.CreateItemRenderCompat.isGui3d(heldItem, mc.level)) {
 					msr.rotateYDegrees(flip * 45);
 					ms.translate(flip * 0.15f, -0.15f, -.05f);
 					ms.scale(1.25f, 1.25f, 1.25f);

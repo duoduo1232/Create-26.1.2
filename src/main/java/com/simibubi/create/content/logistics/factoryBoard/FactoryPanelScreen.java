@@ -545,6 +545,10 @@ public class FactoryPanelScreen extends com.simibubi.create.foundation.gui.Creat
 	//
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double mouseX, double mouseY, int pButton) {
 		if (getFocused() != null && !getFocused().isMouseOver(mouseX, mouseY))
 			setFocused(null);
@@ -583,7 +587,7 @@ public class FactoryPanelScreen extends com.simibubi.create.foundation.gui.Creat
 			return true;
 		}
 
-		return super.mouseClicked(mouseX, mouseY, pButton);
+		return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 	}
 
 	public void playButtonSound() {

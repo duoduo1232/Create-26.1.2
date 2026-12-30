@@ -98,7 +98,7 @@ public class TrainMapManager {
 		boolean enabled = AllConfigs.client().showTrainMapOverlay.get();
 		if (CreateClient.RAILWAYS.trackNetworks.isEmpty())
 			return;
-		PoseStack pose = graphics.pose();
+		PoseStack pose = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		pose.pushPose();
 		pose.translate(0, 0, 300);
 		AllGuiTextures.TRAINMAP_TOGGLE_PANEL.render(graphics, x, y);
@@ -242,7 +242,7 @@ public class TrainMapManager {
 
 	private static Object drawPoints(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
-		PoseStack pose = graphics.pose();
+		PoseStack pose = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		for (TrackGraph graph : CreateClient.RAILWAYS.trackNetworks.values()) {
 			for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
@@ -309,7 +309,7 @@ public class TrainMapManager {
 
 	private static Object drawTrains(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
-		PoseStack pose = graphics.pose();
+		PoseStack pose = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		int spriteYOffset = -3;
 

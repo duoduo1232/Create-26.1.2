@@ -36,7 +36,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -64,10 +64,7 @@ public class PackageItem extends Item {
 		(style.rare() ? PackageStyles.RARE_BOXES : PackageStyles.STANDARD_BOXES).add(this);
 	}
 
-	@Override
-	public String getDescriptionId() {
-		return "item." + Create.ID + (style.rare() ? ".rare_package" : ".package");
-	}
+	// getDescriptionId() is final in MC 26.1.2; configured via Item.Properties
 
 	public static boolean isPackage(ItemStack stack) {
 		return stack.getItem() instanceof PackageItem;
@@ -309,7 +306,7 @@ public class PackageItem extends Item {
 							.add(playerIn.getLookAngle()
 								.multiply(1, 0, 1)
 								.normalize())),
-						MobSpawnType.SPAWN_EGG, false, false);
+						EntitySpawnReason.SPAWN_EGG, false, false);
 					if (entity != null)
 						itemstack.shrink(1);
 				}
@@ -340,7 +337,7 @@ public class PackageItem extends Item {
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
 		if (context.getPlayer().isShiftKeyDown()) {
-			return open(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
+			return open(context.getLevel(), context.getPlayer(), context.getHand());
 		}
 
 		Vec3 point = context.getClickLocation();

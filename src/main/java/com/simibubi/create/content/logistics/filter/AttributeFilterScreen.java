@@ -206,7 +206,7 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
 				graphics.setComponentTooltipForNextFrame(font, selectedAttributes, mouseX, mouseY);
 				return;
 			}
-			graphics.renderTooltip(font, this.hoveredSlot.getItem(), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(font, this.hoveredSlot.getItem(), mouseX, mouseY);
 		}
 		super.extractTooltip(graphics, mouseX, mouseY);
 	}

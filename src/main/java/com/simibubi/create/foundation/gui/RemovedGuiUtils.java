@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
-import net.neoforged.neoforge.client.extensions.IGuiGraphicsExtractorExtension;
+import net.neoforged.neoforge.client.extensions.GuiGraphicsExtractorExtension;
 import net.neoforged.neoforge.common.NeoForge;
 
 public class RemovedGuiUtils {
@@ -37,7 +37,7 @@ public class RemovedGuiUtils {
 	public static void drawHoveringText(GuiGraphicsExtractor graphics, List<? extends FormattedText> textLines, int mouseX,
 		int mouseY, int screenWidth, int screenHeight, int maxTextWidth, Font font) {
 		drawHoveringText(graphics, textLines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth,
-			IGuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, IGuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START, IGuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
+			GuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
 			font);
 	}
 
@@ -52,7 +52,7 @@ public class RemovedGuiUtils {
 		List<? extends FormattedText> textLines, int mouseX, int mouseY, int screenWidth, int screenHeight,
 		int maxTextWidth, Font font) {
 		drawHoveringText(stack, graphics, textLines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth,
-			IGuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, IGuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START, IGuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
+			GuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
 			font);
 	}
 
@@ -69,7 +69,7 @@ public class RemovedGuiUtils {
 		if (NeoForge.EVENT_BUS.post(event).isCanceled())
 			return;
 
-		PoseStack pStack = graphics.pose();
+		PoseStack pStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		mouseX = event.getX();
 		mouseY = event.getY();
@@ -168,22 +168,18 @@ public class RemovedGuiUtils {
 		graphics.fillGradient(tooltipX - 3, tooltipY - 3, tooltipX + tooltipTextWidth + 3, tooltipY - 3 + 1, borderColorStart, borderColorStart);
 		graphics.fillGradient(tooltipX - 3, tooltipY + tooltipHeight + 2, tooltipX + tooltipTextWidth + 3, tooltipY + tooltipHeight + 3, borderColorEnd, borderColorEnd);
 
-		MultiBufferSource.BufferSource renderType = graphics.bufferSource();
-		pStack.translate(0.0D, 0.0D, zLevel);
-
 		for (int lineNumber = 0; lineNumber < list.size(); ++lineNumber) {
 			ClientTooltipComponent line = list.get(lineNumber);
 
 			if (line != null)
-				line.renderText(font, tooltipX, tooltipY, mat, renderType);
+				line.extractText(graphics, font, tooltipX, tooltipY);
 
 			if (lineNumber + 1 == titleLinesCount)
 				tooltipY += 2;
 
-			tooltipY += line == null ? 10 : line.getHeight();
+			tooltipY += line == null ? 10 : line.getHeight(font);
 		}
 
-		renderType.endBatch();
 		pStack.popPose();
 	}
 }

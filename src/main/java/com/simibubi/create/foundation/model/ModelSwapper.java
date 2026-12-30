@@ -1,22 +1,15 @@
 package com.simibubi.create.foundation.model;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
 import com.simibubi.create.foundation.block.render.CustomBlockModels;
 import com.simibubi.create.foundation.item.render.CustomItemModels;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
-import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 
-import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
-import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.resources.model.ModelIdentifier;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -35,41 +28,29 @@ public class ModelSwapper {
 	}
 
 	public void onModelBake(ModelEvent.ModifyBakingResult event) {
-		Map<ModelIdentifier, BlockStateModel> modelRegistry = event.getModels();
+		Map<BlockState, BlockStateModel> modelRegistry = event.getBakingResult().blockStateModels();
 		customBlockModels.forEach((block, modelFunc) -> swapModels(modelRegistry, getAllBlockStateModelLocations(block), modelFunc));
-		customItemModels.forEach((item, modelFunc) -> swapModels(modelRegistry, getItemModelLocation(item), modelFunc));
-		CustomRenderedItems.forEach(item -> swapModels(modelRegistry, getItemModelLocation(item), CustomRenderedItemModel::new));
 	}
 
 	public void registerListeners(IEventBus modEventBus) {
 		modEventBus.addListener(this::onModelBake);
 	}
 
-	public static <T extends BlockStateModel> void swapModels(Map<ModelIdentifier, BlockStateModel> modelRegistry,
-		List<ModelIdentifier> locations, Function<BlockStateModel, T> factory) {
-		locations.forEach(location -> {
-			swapModels(modelRegistry, location, factory);
-		});
+	public static <T extends BlockStateModel> void swapModels(Map<BlockState, BlockStateModel> modelRegistry,
+		List<BlockState> states, Function<BlockStateModel, T> factory) {
+		states.forEach(state -> swapModels(modelRegistry, state, factory));
 	}
 
-	public static <T extends BlockStateModel> void swapModels(Map<ModelIdentifier, BlockStateModel> modelRegistry,
-		ModelIdentifier location, Function<BlockStateModel, T> factory) {
-		modelRegistry.put(location, factory.apply(modelRegistry.get(location)));
+	public static <T extends BlockStateModel> void swapModels(Map<BlockState, BlockStateModel> modelRegistry,
+		BlockState state, Function<BlockStateModel, T> factory) {
+		BlockStateModel existing = modelRegistry.get(state);
+		if (existing != null) {
+			modelRegistry.put(state, factory.apply(existing));
+		}
 	}
 
-	public static List<ModelIdentifier> getAllBlockStateModelLocations(Block block) {
-		List<ModelIdentifier> models = new ArrayList<>();
-		Identifier blockRl = RegisteredObjectsHelper.getKeyOrThrow(block);
-		block.getStateDefinition()
-			.getPossibleStates()
-			.forEach(state -> {
-				models.add(BlockModelShaper.stateToModelLocation(blockRl, state));
-			});
-		return models;
-	}
-
-	public static ModelIdentifier getItemModelLocation(Item item) {
-		return new ModelIdentifier(RegisteredObjectsHelper.getKeyOrThrow(item), "inventory");
+	public static List<BlockState> getAllBlockStateModelLocations(Block block) {
+		return block.getStateDefinition().getPossibleStates();
 	}
 
 }

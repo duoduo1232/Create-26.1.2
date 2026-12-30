@@ -16,6 +16,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * Local 26.1.2 NBT helper restoring Catnip 1.x / MC 1.21.1 convenience methods.
@@ -109,5 +110,36 @@ public final class CreateNbtHelper {
 		return ItemStack.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
 			.result()
 			.orElse(ItemStack.EMPTY);
+	}
+
+	public static Tag createUUID(UUID uuid) {
+		return UUIDUtil.CODEC.encodeStart(NbtOps.INSTANCE, uuid)
+			.result()
+			.orElseGet(() -> new IntArrayTag(new int[4]));
+	}
+
+	public static UUID loadUUID(Tag tag) {
+		return UUIDUtil.CODEC.parse(NbtOps.INSTANCE, tag)
+			.result()
+			.orElseThrow(() -> new IllegalArgumentException("Invalid UUID tag: " + tag));
+	}
+
+	public static FluidStack parseOptionalFluid(HolderLookup.Provider registries, CompoundTag tag) {
+		if (tag.isEmpty()) {
+			return FluidStack.EMPTY;
+		}
+		return FluidStack.OPTIONAL_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+			.result()
+			.orElse(FluidStack.EMPTY);
+	}
+
+	public static CompoundTag saveOptionalFluid(FluidStack stack, HolderLookup.Provider registries) {
+		if (stack.isEmpty()) {
+			return new CompoundTag();
+		}
+		Tag encoded = FluidStack.OPTIONAL_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+			.result()
+			.orElseGet(CompoundTag::new);
+		return encoded instanceof CompoundTag ct ? ct : new CompoundTag();
 	}
 }

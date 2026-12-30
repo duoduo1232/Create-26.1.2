@@ -14,24 +14,45 @@ import net.createmod.catnip.api.data.Couple;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
+public class BlueprintRenderer extends EntityRenderer<BlueprintEntity, BlueprintRenderer.State> {
 
 	public BlueprintRenderer(EntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	public void render(BlueprintEntity entity, float yaw, float pt, PoseStack ms, MultiBufferSource buffer,
-		int light) {
+	public State createRenderState() {
+		return new State();
+	}
+
+	@Override
+	public void extractRenderState(BlueprintEntity entity, State state, float pt) {
+		super.extractRenderState(entity, state, pt);
+		state.entity = entity;
+		state.yaw = entity.getYRot(pt);
+		state.pt = pt;
+	}
+
+	@Override
+	public void submit(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submit(state, ms, collector, camera);
+		if (state.entity == null)
+			return;
+		BlueprintEntity entity = state.entity;
+		float yaw = state.yaw;
+		int light = state.lightCoords;
+		MultiBufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
 		PartialModel partialModel = entity.size == 3 ? AllPartialModels.CRAFTING_BLUEPRINT_3x3
 			: entity.size == 2 ? AllPartialModels.CRAFTING_BLUEPRINT_2x2 : AllPartialModels.CRAFTING_BLUEPRINT_1x1;
 		CreateSuperByteBuffer sbb = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partialModel, Blocks.AIR.defaultBlockState());
@@ -43,8 +64,7 @@ public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
 
 		sbb.disableDiffuse()
 			.light(light)
-			.renderInto(ms, buffer.getBuffer(Sheets.solidBlockSheet()));
-		super.render(entity, yaw, pt, ms, buffer, light);
+			.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock()));
 
 		ms.pushPose();
 
@@ -104,9 +124,7 @@ public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
 						.normal()
 						.set(copy);
 
-					Minecraft.getInstance()
-						.getItemRenderer()
-						.renderStatic(stack, ItemDisplayContext.GUI, itemLight, OverlayTexture.NO_OVERLAY, squashedMS,
+					com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(stack, ItemDisplayContext.GUI, itemLight, OverlayTexture.NO_OVERLAY, squashedMS,
 							buffer, entity.level(), 0);
 					squashedMS.popPose();
 				});
@@ -120,9 +138,10 @@ public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
 		ms.popPose();
 	}
 
-	@Override
-	public Identifier getTextureLocation(BlueprintEntity entity) {
-		return null;
+	public static class State extends EntityRenderState {
+		public BlueprintEntity entity;
+		public float yaw;
+		public float pt;
 	}
 
 }

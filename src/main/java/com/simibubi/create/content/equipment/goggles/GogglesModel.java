@@ -12,12 +12,4 @@ public class GogglesModel extends DelegateBlockStateModel {
 		super(template);
 	}
 
-	@Override
-	public BlockStateModel applyTransform(ItemDisplayContext cameraItemDisplayContext, PoseStack mat, boolean leftHanded) {
-		if (cameraItemDisplayContext == ItemDisplayContext.HEAD)
-			return AllPartialModels.GOGGLES.get()
-				.applyTransform(cameraItemDisplayContext, mat, leftHanded);
-		return super.applyTransform(cameraItemDisplayContext, mat, leftHanded);
-	}
-
 }

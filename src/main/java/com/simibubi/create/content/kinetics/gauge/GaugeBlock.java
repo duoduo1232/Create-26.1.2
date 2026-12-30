@@ -148,7 +148,7 @@ public class GaugeBlock extends DirectionalAxisKineticBlock implements IBE<Gauge
 				Vec3 offset = VecHelper.getCenterOf(pos)
 					.add(faceVec.scale(.55))
 					.add(mul);
-				worldIn.addParticle(new DustParticleOptions(rgb, 1), offset.x, offset.y, offset.z, mul.x, mul.y, mul.z);
+				worldIn.addParticle(new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1.0F, rgb.x(), rgb.y(), rgb.z()), 1), offset.x, offset.y, offset.z, mul.x, mul.y, mul.z);
 			}
 
 		}
@@ -166,7 +166,7 @@ public class GaugeBlock extends DirectionalAxisKineticBlock implements IBE<Gauge
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, net.minecraft.core.Direction _d) {
 		return this.getAnalogOutputSignal(_s, _l, _p);
 	}
 

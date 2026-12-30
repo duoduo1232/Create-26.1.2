@@ -13,7 +13,6 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -379,6 +378,10 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		if (pKeyCode == 266) {
 			backward.onPress();
@@ -393,13 +396,17 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 			clearDisplayCache();
 			return true;
 		}
-		super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 		return true;
 	}
 
 	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent _ev) {
+		return this.charTyped((char) _ev.codepoint(), 0);
+	}
+
 	public boolean charTyped(char pCodePoint, int pModifiers) {
-		if (super.charTyped(pCodePoint, pModifiers))
+		if (super.charTyped(new net.minecraft.client.input.CharacterEvent(pCodePoint)))
 			return true;
 		if (!StringUtil.isAllowedChatCharacter(pCodePoint))
 			return false;
@@ -411,16 +418,17 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 	}
 
 	private boolean keyPressedWhileEditing(int pKeyCode, int pScanCode, int pModifiers) {
-		if (Screen.isSelectAll(pKeyCode)) {
+		boolean _ctrl = net.minecraft.client.Minecraft.getInstance().hasControlDown();
+		if (_ctrl && pKeyCode == 65) {
 			editContext.selectAll();
 			return true;
-		} else if (Screen.isCopy(pKeyCode)) {
+		} else if (_ctrl && pKeyCode == 67) {
 			editContext.copy();
 			return true;
-		} else if (Screen.isPaste(pKeyCode)) {
+		} else if (_ctrl && pKeyCode == 86) {
 			editContext.paste();
 			return true;
-		} else if (Screen.isCut(pKeyCode)) {
+		} else if (_ctrl && pKeyCode == 88) {
 			editContext.cut();
 			return true;
 		} else {
@@ -538,33 +546,12 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 		if (!pIsEndOfText) {
 			graphics.fill(pCursorPos.x, pCursorPos.y - 1, pCursorPos.x + 1, pCursorPos.y + 9, -16777216);
 		} else {
-			graphics.text(font, "_", (float) pCursorPos.x, (float) pCursorPos.y, 0, false);
+			graphics.text(font, "_", pCursorPos.x, pCursorPos.y, 0, false);
 		}
 	}
 
 	private void renderHighlight(Rect2i[] pSelected) {
-		Tesselator tesselator = Tesselator.getInstance();
-		BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-//		RenderSystem.disableTexture();
-		RenderSystem.enableColorLogicOp();
-		RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-
-		for (Rect2i rect2i : pSelected) {
-			int i = rect2i.getX();
-			int j = rect2i.getY();
-			int k = i + rect2i.getWidth();
-			int l = j + rect2i.getHeight();
-			bufferbuilder.addVertex(i, l, 0);
-			bufferbuilder.addVertex(k, l, 0);
-			bufferbuilder.addVertex(k, j, 0);
-			bufferbuilder.addVertex(i, j, 0);
-		}
-
-		@Nullable MeshData meshData = bufferbuilder.build();
-		if (meshData != null)
-			BufferUploader.drawWithShader(meshData);
-		RenderSystem.disableColorLogicOp();
-//		RenderSystem.enableTexture();
+		// TODO(26.1.2): draw selection rects via GuiGraphicsExtractor.fill in renderWindow
 	}
 
 	private Pos2i convertScreenToLocal(Pos2i pScreenPos) {
@@ -578,7 +565,7 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 	}
 
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		if (super.mouseClicked(pMouseX, pMouseY, pButton))
+		if (super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false))
 			return true;
 		if (pButton != 0)
 			return true;
@@ -656,7 +643,7 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 	}
 
 	public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
-		if (super.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY))
+		if (super.mouseDragged(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), pDragX, pDragY))
 			return true;
 		if (pButton != 0)
 			return true;

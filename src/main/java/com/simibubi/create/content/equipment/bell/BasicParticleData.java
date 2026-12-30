@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.bell;
 
+import net.minecraft.client.particle.ParticleResources;
+
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import com.mojang.brigadier.StringReader;
@@ -48,7 +50,7 @@ public abstract class BasicParticleData<T extends Particle> implements ParticleO
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public ParticleEngine.SpriteParticleRegistration<BasicParticleData<T>> getMetaFactory() {
+	public ParticleResources.SpriteParticleRegistration<BasicParticleData<T>> getMetaFactory() {
 		return animatedSprite -> (data, worldIn, x, y, z, vx, vy, vz) ->
 			getBasicFactory().makeParticle(worldIn, x, y, z, vx, vy, vz, animatedSprite);
 	}

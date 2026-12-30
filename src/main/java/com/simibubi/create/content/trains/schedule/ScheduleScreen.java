@@ -387,7 +387,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 	}
 
 	protected void renderSchedule(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		UIRenderHelper.drawStretched(graphics, leftPos + 33, topPos + 16, 3, 173, AllGuiTextures.SCHEDULE_STRIP_DARK);
 
@@ -497,7 +497,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		boolean supportsConditions = entry.instruction.supportsConditions();
 		int cardHeight = cardHeader + (supportsConditions ? 24 + maxRows * 18 : 4);
 
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		matrixStack.pushPose();
 		matrixStack.translate(leftPos + 25, topPos + yOffset, 0);
 
@@ -537,7 +537,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		int cardWidth = CARD_WIDTH;
 		int cardHeader = CARD_HEADER;
 
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		matrixStack.pushPose();
 		matrixStack.translate(leftPos + 25, topPos + yOffset, 0);
 		int xOffset = 26;
@@ -607,7 +607,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		Component text = pair.getSecond();
 		boolean hasItem = !stack.isEmpty();
 		int fieldSize = Math.min(getFieldSize(minSize, pair), 150);
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		matrixStack.pushPose();
 
 		AllGuiTextures left =
@@ -851,7 +851,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 
 	private void renderActionTooltip(@Nullable GuiGraphicsExtractor graphics, List<Component> tooltip, int mx, int my) {
 		if (graphics != null)
-			graphics.renderTooltip(font, tooltip, Optional.empty(), mx, my);
+			graphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), mx, my);
 	}
 
 	private int getFieldSize(int minSize, Pair<ItemStack, Component> pair) {
@@ -862,6 +862,10 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
 		if (destinationSuggestions != null
 			&& destinationSuggestions.mouseClicked((int) pMouseX, (int) pMouseY, pButton))
@@ -879,15 +883,19 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		if (action(null, pMouseX, pMouseY, pButton))
 			return true;
 
-		return super.mouseClicked(pMouseX, pMouseY, pButton);
+		return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		if (destinationSuggestions != null && destinationSuggestions.keyPressed(pKeyCode, pScanCode, pModifiers))
 			return true;
 		if (editingCondition == null && editingDestination == null)
-			return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+			return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 		InputConstants.Key mouseKey = InputConstants.getKey(pKeyCode, pScanCode);
 		boolean hitEnter = getFocused() instanceof EditBox && (pKeyCode == 257 || pKeyCode == 335);
 		boolean hitE = getFocused() == null || minecraft.options.keyInventory.isActiveAndMatches(mouseKey);
@@ -898,7 +906,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		} else if (hitE) {
 			return false;
 		}
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 
 	@Override
@@ -969,7 +977,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 
 	@Override
 	protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		if (destinationSuggestions != null) {
 			matrixStack.pushPose();
 			matrixStack.translate(0, 0, 500);
@@ -1017,7 +1025,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		AllGuiTextures.SCHEDULE.render(graphics, leftPos, topPos);
 		FormattedCharSequence formattedcharsequence = title.getVisualOrderText();
 		int center = leftPos + (AllGuiTextures.SCHEDULE.getWidth() - 8) / 2;
-		graphics.text(font, formattedcharsequence, (float) (center - font.width(formattedcharsequence) / 2),
+		graphics.text(font, formattedcharsequence, (int) (center - font.width(formattedcharsequence) / 2),
 			(float) topPos + 4, 0x505050, false);
 		renderSchedule(graphics, pMouseX, pMouseY, pPartialTick);
 
@@ -1028,7 +1036,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		matrices.pushMatrix();
 		matrices.translate(0, 0);
 
-		graphics.fillGradient(0, 0, this.width, this.height, -804253680);
+		graphics.fillGradient(0, 0, this.width, this.height, -804253680, -804253680);
 		AllGuiTextures.SCHEDULE_EDITOR.render(graphics, leftPos - 2, topPos + 40);
 		AllGuiTextures.PLAYER_INVENTORY.render(graphics, leftPos + 38, topPos + 122);
 		graphics.text(font, playerInventoryTitle, leftPos + 46, topPos + 128, 0x505050, false);
@@ -1037,7 +1045,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 			.getVisualOrderText()
 			: CreateLang.translateDirect("schedule.condition.editor")
 			.getVisualOrderText();
-		graphics.text(font, formattedcharsequence, (float) (center - font.width(formattedcharsequence) / 2),
+		graphics.text(font, formattedcharsequence, (int) (center - font.width(formattedcharsequence) / 2),
 			(float) topPos + 44, 0x505050, false);
 
 		IScheduleInput rendered = editingCondition == null ? editingDestination : editingCondition;

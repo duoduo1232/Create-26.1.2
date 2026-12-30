@@ -77,12 +77,12 @@ public void onRemove(BlockState state, Level world, BlockPos pos, BlockState new
 			if (!world.isClientSide())
 				withBlockEntityDo(world, pos, be -> be.dropController(state));
 
-			super.onRemove(state, world, pos, newState, isMoving);
+			// super.onRemove removed in MC 26.1.2 (handled by affectNeighborsAfterRemoval)
 		}
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, net.minecraft.core.Direction _d) {
 		return this.getAnalogOutputSignal(_s, _l, _p);
 	}
 

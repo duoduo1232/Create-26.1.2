@@ -24,10 +24,7 @@ public class VerticalGearboxItem extends BlockItem {
 		super(AllBlocks.GEARBOX.get(), builder);
 	}
 
-	@Override
-	public String getDescriptionId() {
-		return "item.create.vertical_gearbox";
-	}
+	// getDescriptionId() is final in MC 26.1.2; configured via Item.Properties
 
 	@Override
 	public void registerBlocks(Map<Block, Item> p_195946_1_, Item p_195946_2_) {

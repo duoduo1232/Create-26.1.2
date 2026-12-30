@@ -209,7 +209,7 @@ public class RecipeTrie<R extends Recipe<?>> {
 					}
 
 					Set<AbstractVariant> variants = new HashSet<>();
-					for (FluidStack stack : ingredient.getFluids()) {
+					for (FluidStack stack : ingredient.ingredient().fluids().stream().map(h -> new FluidStack(h.value(), ingredient.amount())).toList()) {
 						variants.add(getOrAssignVariant(stack.getFluid()));
 					}
 

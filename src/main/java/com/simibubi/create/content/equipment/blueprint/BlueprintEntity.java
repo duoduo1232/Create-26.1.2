@@ -103,36 +103,36 @@ public class BlueprintEntity extends HangingEntity
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag p_213281_1_) {
-		p_213281_1_.putByte("Facing", (byte) this.direction.get3DDataValue());
-		p_213281_1_.putByte("Orientation", (byte) this.verticalOrientation.get3DDataValue());
-		p_213281_1_.putInt("Size", size);
-		super.addAdditionalSaveData(p_213281_1_);
+	protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+		output.putByte("Facing", (byte) this.getDirection().get3DDataValue());
+		output.putByte("Orientation", (byte) this.verticalOrientation.get3DDataValue());
+		output.putInt("Size", size);
+		super.addAdditionalSaveData(output);
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag p_70037_1_) {
-		if (p_70037_1_.contains("Facing", Tag.TAG_ANY_NUMERIC)) {
-			this.direction = Direction.from3DDataValue(p_70037_1_.getByte("Facing"));
-			this.verticalOrientation = Direction.from3DDataValue(p_70037_1_.getByte("Orientation"));
-			this.size = p_70037_1_.getIntOr("Size", 0);
+	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+		if (input.getInt("Size").isPresent()) {
+			this.setDirection(Direction.from3DDataValue(input.getByteOr("Facing", (byte) Direction.SOUTH.get3DDataValue())));
+			this.verticalOrientation = Direction.from3DDataValue(input.getByteOr("Orientation", (byte) Direction.DOWN.get3DDataValue()));
+			this.size = input.getIntOr("Size", 1);
 		} else {
-			this.direction = Direction.SOUTH;
+			this.setDirection(Direction.SOUTH);
 			this.verticalOrientation = Direction.DOWN;
 			this.size = 1;
 		}
-		super.readAdditionalSaveData(p_70037_1_);
-		this.updateFacingWithBoundingBox(this.direction, this.verticalOrientation);
+		super.readAdditionalSaveData(input);
+		this.updateFacingWithBoundingBox(this.getDirection(), this.verticalOrientation);
 	}
 
 	protected void updateFacingWithBoundingBox(Direction facing, Direction verticalOrientation) {
 		Objects.requireNonNull(facing);
-		this.direction = facing;
+		this.setDirection(facing);
 		this.verticalOrientation = verticalOrientation;
 		if (facing.getAxis()
 			.isHorizontal()) {
 			setXRot(0.0F);
-			setYRot(this.direction.get2DDataValue() * 90);
+			setYRot(this.getDirection().get2DDataValue() * 90);
 		} else {
 			setXRot(-90 * facing.getAxisDirection()
 				.getStep());
@@ -161,16 +161,16 @@ public class BlueprintEntity extends HangingEntity
 		double d3 = pos.z;
 		this.setPosRaw(d1, d2, d3);
 
-		Axis axis = direction.getAxis();
+		Axis axis = getDirection().getAxis();
 		if (size == 2)
-			pos = pos.add(Vec3.atLowerCornerOf(axis.isHorizontal() ? direction.getCounterClockWise()
+			pos = pos.add(Vec3.atLowerCornerOf(axis.isHorizontal() ? getDirection().getCounterClockWise()
 									.getUnitVec3i()
 									: verticalOrientation.getClockWise()
 									.getUnitVec3i())
 							.scale(0.5))
 					.add(Vec3
 							.atLowerCornerOf(axis.isHorizontal() ? Direction.UP.getUnitVec3i()
-									: direction == Direction.UP ? verticalOrientation.getUnitVec3i()
+									: getDirection() == Direction.UP ? verticalOrientation.getUnitVec3i()
 									: verticalOrientation.getOpposite()
 									.getUnitVec3i())
 							.scale(0.5));
@@ -182,7 +182,7 @@ public class BlueprintEntity extends HangingEntity
 		double d4 = (double) this.getWidth();
 		double d5 = (double) this.getHeight();
 		double d6 = (double) this.getWidth();
-		Direction.Axis direction$axis = this.direction.getAxis();
+		Direction.Axis direction$axis = this.getDirection().getAxis();
 		switch (direction$axis) {
 			case X:
 				d4 = 1.0D;
@@ -203,8 +203,8 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	protected void recalculateBoundingBox() {
-		if (this.direction != null && this.verticalOrientation != null) {
-			setBoundingBox(calculateBoundingBox(pos, direction));
+		if (this.getDirection() != null && this.verticalOrientation != null) {
+			setBoundingBox(calculateBoundingBox(pos, getDirection()));
 		}
 	}
 	@Override
@@ -220,12 +220,12 @@ public class BlueprintEntity extends HangingEntity
 
 		int i = Math.max(1, this.getWidth() / 16);
 		int j = Math.max(1, this.getHeight() / 16);
-		BlockPos blockpos = this.pos.relative(this.direction.getOpposite());
-		Direction upDirection = direction.getAxis()
+		BlockPos blockpos = this.pos.relative(this.getDirection().getOpposite());
+		Direction upDirection = getDirection().getAxis()
 			.isHorizontal() ? Direction.UP
-			: direction == Direction.UP ? verticalOrientation : verticalOrientation.getOpposite();
-		Direction newDirection = direction.getAxis()
-			.isVertical() ? verticalOrientation.getClockWise() : direction.getCounterClockWise();
+			: getDirection() == Direction.UP ? verticalOrientation : verticalOrientation.getOpposite();
+		Direction newDirection = getDirection().getAxis()
+			.isVertical() ? verticalOrientation.getClockWise() : getDirection().getCounterClockWise();
 		BlockPos.MutableBlockPos blockpos$mutable = new BlockPos.MutableBlockPos();
 
 		for (int k = 0; k < i; ++k) {
@@ -236,7 +236,7 @@ public class BlueprintEntity extends HangingEntity
 					.move(newDirection, k + i1)
 					.move(upDirection, l + j1);
 				BlockState blockstate = this.level().getBlockState(blockpos$mutable);
-				if (Block.canSupportCenter(this.level(), blockpos$mutable, this.direction))
+				if (Block.canSupportCenter(this.level(), blockpos$mutable, this.getDirection()))
 					continue;
 				if (!blockstate.isSolid() && !DiodeBlock.isDiode(blockstate)) {
 					return false;
@@ -244,7 +244,7 @@ public class BlueprintEntity extends HangingEntity
 			}
 		}
 
-		return this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY)
+		return this.level().getEntities(this, this.getBoundingBox(), e -> e instanceof HangingEntity)
 			.isEmpty();
 	}
 
@@ -285,9 +285,8 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public void dropItem(@Nullable Entity p_110128_1_) {
-		if (!level().getGameRules()
-			.getBoolean(GameRules.RULE_DOENTITYDROPS))
+	public void dropItem(net.minecraft.server.level.ServerLevel serverLevel, @Nullable Entity p_110128_1_) {
+		if (!serverLevel.getGameRules().get(GameRules.ENTITY_DROPS))
 			return;
 
 		playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
@@ -296,7 +295,7 @@ public class BlueprintEntity extends HangingEntity
 				return;
 		}
 
-		spawnAtLocation(AllItems.CRAFTING_BLUEPRINT.asStack());
+		spawnAtLocation(serverLevel, AllItems.CRAFTING_BLUEPRINT.asStack());
 	}
 
 	@Override

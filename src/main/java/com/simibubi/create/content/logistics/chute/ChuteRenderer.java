@@ -9,7 +9,6 @@ import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,8 +34,6 @@ public class ChuteRenderer extends SafeBlockEntityRenderer<ChuteBlockEntity> {
 
 	public static void renderItem(ChuteBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
 		int light, int overlay) {
-		ItemRenderer itemRenderer = Minecraft.getInstance()
-			.getItemRenderer();
 		var msr = TransformStack.of(ms);
 		ms.pushPose();
 		msr.center();
@@ -50,7 +47,7 @@ public class ChuteRenderer extends SafeBlockEntityRenderer<ChuteBlockEntity> {
 			msr.rotateXDegrees(itemPosition * 180);
 			msr.rotateYDegrees(itemPosition * 180);
 		}
-		itemRenderer.renderStatic(be.item, ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
+		com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(be.item, ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
 		ms.popPose();
 	}
 

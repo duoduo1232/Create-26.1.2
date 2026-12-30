@@ -57,7 +57,9 @@ public class ProcessingInventory extends ItemStackHandler {
 
 	@Override
 	public @NotNull CompoundTag serializeNBT(@NotNull HolderLookup.Provider registries) {
-		CompoundTag nbt = super.serializeNBT(registries);
+		net.minecraft.world.level.storage.TagValueOutput _out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(registries);
+		super.serialize(_out);
+		CompoundTag nbt = _out.buildResult();
 		nbt.putFloat("ProcessingTime", remainingTime);
 		nbt.putFloat("RecipeTime", recipeDuration);
 		nbt.putBoolean("AppliedRecipe", appliedRecipe);
@@ -69,7 +71,7 @@ public class ProcessingInventory extends ItemStackHandler {
 		remainingTime = nbt.getFloatOr("ProcessingTime", 0F);
 		recipeDuration = nbt.getFloatOr("RecipeTime", 0F);
 		appliedRecipe = nbt.getBooleanOr("AppliedRecipe", false);
-		super.deserializeNBT(registries, nbt);
+		super.deserialize(com.simibubi.create.foundation.utility.CreateValueIo.createInput(registries, nbt));
 		if (isEmpty())
 			appliedRecipe = false;
 	}

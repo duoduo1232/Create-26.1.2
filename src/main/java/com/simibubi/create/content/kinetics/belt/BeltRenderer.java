@@ -33,7 +33,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -228,7 +227,6 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 		int overlay, Direction beltFacing, Vec3i directionVec, BeltSlope slope, int verticality, boolean slopeAlongX,
 		boolean onContraption, TransportedItemStack transported, Vec3 beltStartOffset) {
 		Minecraft mc = Minecraft.getInstance();
-		ItemRenderer itemRenderer = mc.getItemRenderer();
 		MutableBlockPos mutablePos = new MutableBlockPos();
 
 		float offset = Mth.lerp(partialTicks, transported.prevBeltPosition, transported.beltPosition);
@@ -283,8 +281,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 		}
 
 		boolean renderUpright = BeltHelper.isItemUpright(transported.stack);
-		BlockStateModel bakedModel = itemRenderer.getModel(transported.stack, be.getLevel(), null, 0);
-		boolean blockItem = bakedModel.isGui3d();
+		boolean blockItem = com.simibubi.create.foundation.render.CreateItemRenderCompat.isGui3d(transported.stack, be.getLevel());
 
 		int count = 0;
 		if (be.getLevel() instanceof PonderLevel || mc.player.getEyePosition(1.0F).distanceTo(itemPos) < 16)
@@ -338,7 +335,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 				ms.scale(.5f, .5f, .5f);
 			}
 
-			itemRenderer.render(transported.stack, ItemDisplayContext.FIXED, false, ms, buffer, stackLight, overlay, bakedModel);
+			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(transported.stack, ItemDisplayContext.FIXED, stackLight, overlay, ms, buffer, be.getLevel(), 0);
 			ms.popPose();
 
 			if (!renderUpright) {

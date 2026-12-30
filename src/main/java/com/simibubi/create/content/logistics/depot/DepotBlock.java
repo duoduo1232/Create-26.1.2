@@ -49,7 +49,7 @@ public class DepotBlock extends Block implements IBE<DepotBlockEntity>, IWrencha
 	}
 
 	@Override
-	protected BlockState updateShape(BlockState _s, net.minecraft.world.level.LevelReader _lr, net.minecraft.world.level.ScheduledTickAccess _sta, BlockPos _p, Direction _d, BlockPos _np, BlockState _ns, net.minecraft.util.RandomSource _r) {
+	protected BlockState updateShape(BlockState _s, net.minecraft.world.level.LevelReader _lr, net.minecraft.world.level.ScheduledTickAccess _sta, BlockPos _p, net.minecraft.core.Direction _d, BlockPos _np, BlockState _ns, net.minecraft.util.RandomSource _r) {
 		if (_lr instanceof LevelAccessor _la) return this.updateShape(_s, _d, _ns, _la, _p, _np);
 		return _s;
 	}
@@ -107,7 +107,7 @@ public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState n
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, net.minecraft.core.Direction _d) {
 		return this.getAnalogOutputSignal(_s, _l, _p);
 	}
 

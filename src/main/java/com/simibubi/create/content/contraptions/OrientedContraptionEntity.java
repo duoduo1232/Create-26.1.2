@@ -406,8 +406,8 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		int fuel = furnaceCartAccessor.create$getFuel();
 		int fuelBefore = fuel;
-		double pushX = furnaceCart.xPush;
-		double pushZ = furnaceCart.zPush;
+		double pushX = furnaceCart.push.x;
+		double pushZ = furnaceCart.push.z;
 
 		int i = Mth.floor(furnaceCart.getX());
 		int j = Mth.floor(furnaceCart.getY());
@@ -433,8 +433,8 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		}
 
 		if (fuel != fuelBefore || pushX != 0 || pushZ != 0) {
-			furnaceCart.xPush = pushX;
-			furnaceCart.zPush = pushZ;
+			furnaceCart.push.x = pushX;
+			furnaceCart.push.z = pushZ;
 			furnaceCartAccessor.create$setFuel(fuel);
 		}
 	}

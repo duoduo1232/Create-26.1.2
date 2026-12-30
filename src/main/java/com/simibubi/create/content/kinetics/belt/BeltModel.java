@@ -32,19 +32,22 @@ public class BeltModel extends DelegateBlockStateModel {
 		super(template);
 	}
 
-	@Override
 	public TextureAtlasSprite getParticleIcon(ModelData data) {
 		if (!data.has(CASING_PROPERTY))
-			return super.getParticleIcon(data);
+			return delegate.particleMaterial().sprite();
 		CasingType type = data.get(CASING_PROPERTY);
 		if (type == CasingType.NONE || type == CasingType.BRASS)
-			return super.getParticleIcon(data);
+			return delegate.particleMaterial().sprite();
 		return AllSpriteShifts.ANDESITE_CASING.getOriginal();
 	}
 
 	@Override
 	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData extraData, RenderType renderType) {
-		List<BakedQuad> quads = super.getQuads(state, side, rand, extraData, renderType);
+		// Remove deprecated super.getQuads / getParticleIcon calls on DelegateBlockStateModel
+		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new ArrayList<>();
+		delegate.collectParts(rand, _parts);
+		List<BakedQuad> quads = new ArrayList<>();
+		for (net.minecraft.client.renderer.block.dispatch.BlockStateModelPart _p : _parts) quads.addAll(_p.getQuads(side));
 		if (!extraData.has(CASING_PROPERTY))
 			return quads;
 
@@ -71,12 +74,12 @@ public class BeltModel extends DelegateBlockStateModel {
 
 		for (int i = 0; i < quads.size(); i++) {
 			BakedQuad quad = quads.get(i);
-			TextureAtlasSprite original = quad.getSprite();
+			TextureAtlasSprite original = quad.materialInfo().sprite();
 			if (original != SPRITE_SHIFT.getOriginal())
 				continue;
 
 			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = newQuad.getVertices();
+			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(newQuad);
 
 			for (int vertex = 0; vertex < 4; vertex++) {
 				float u = BakedQuadHelper.getU(vertexData, vertex);

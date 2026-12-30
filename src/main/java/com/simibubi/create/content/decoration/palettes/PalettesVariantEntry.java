@@ -53,7 +53,7 @@ public class PalettesVariantEntry {
 			itemBuilder.tag(paletteStoneVariants.materialTag);
 
 			if (pattern.isTranslucent())
-				builder.addLayer(() -> RenderType::translucent);
+				builder.addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::translucentMovingBlock);
 			pattern.createCTBehaviour(name)
 				.ifPresent(b -> builder.onRegister(connectedTextures(b)));
 

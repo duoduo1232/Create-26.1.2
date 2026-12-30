@@ -10,7 +10,6 @@ import com.simibubi.create.foundation.model.BakedQuadHelper;
 import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
@@ -72,7 +71,7 @@ public class CopycatPanelModel extends CopycatModel {
 
 			for (int i = 0; i < size; i++) {
 				BakedQuad quad = templateQuads.get(i);
-				Direction direction = quad.getDirection();
+				Direction direction = quad.direction();
 
 				if (front && direction == facing)
 					continue;
@@ -80,7 +79,7 @@ public class CopycatPanelModel extends CopycatModel {
 					continue;
 
 				quads.add(BakedQuadHelper.cloneWithCustomGeometry(quad,
-					BakedModelHelper.cropAndMove(quad.getVertices(), quad.getSprite(), bb, normalScaledN13)));
+					BakedModelHelper.cropAndMove(com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(quad), quad.materialInfo().sprite(), bb, normalScaledN13)));
 			}
 
 		}

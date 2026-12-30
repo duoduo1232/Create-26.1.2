@@ -93,9 +93,12 @@ public enum Mods {
 		this.id = id;
 	}
 
-	@Override
 	public String getId() {
 		return id;
+	}
+
+	public Identifier asResource(String path) {
+		return Identifier.fromNamespaceAndPath(id, path);
 	}
 
 	@Override

@@ -129,7 +129,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 	private static BlockState getLogBlockState(String namespace, String wood) {
 		for (String location : LOG_LOCATIONS) {
 			Optional<BlockState> state =
-				BuiltInRegistries.BLOCK.getHolder(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(namespace, location.replace("x", wood))))
+				BuiltInRegistries.BLOCK.get(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(namespace, location.replace("x", wood))))
 					.map(Holder::value)
 					.map(Block::defaultBlockState);
 			if (state.isPresent())
@@ -140,8 +140,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 
 	private static TextureAtlasSprite getSpriteOnSide(BlockState state, Direction side) {
 		BlockStateModel model = Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(state);
+			.getModelManager().getBlockStateModelSet().get(state);
 		if (model == null)
 			return null;
 		RandomSource random = RandomSource.create();
@@ -149,14 +148,14 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 		List<BakedQuad> quads = model.getQuads(state, side, random, ModelData.EMPTY, null);
 		if (!quads.isEmpty()) {
 			return quads.get(0)
-				.getSprite();
+				.materialInfo().sprite();
 		}
 		random.setSeed(42L);
 		quads = model.getQuads(state, null, random, ModelData.EMPTY, null);
 		if (!quads.isEmpty()) {
 			for (BakedQuad quad : quads) {
-				if (quad.getDirection() == side) {
-					return quad.getSprite();
+				if (quad.direction() == side) {
+					return quad.materialInfo().sprite();
 				}
 			}
 		}

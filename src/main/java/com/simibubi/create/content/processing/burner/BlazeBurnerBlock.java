@@ -154,7 +154,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 					level.getRandom().nextFloat() * 0.4F + 0.8F);
 				if (level.isClientSide())
 					return InteractionResult.SUCCESS;
-				stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+				stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
 				level.setBlockAndUpdate(pos, AllBlocks.LIT_BLAZE_BURNER.getDefaultState());
 				return InteractionResult.SUCCESS;
 			}
@@ -241,7 +241,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, net.minecraft.core.Direction _d) {
 		return this.getAnalogOutputSignal(_s, _l, _p);
 	}
 

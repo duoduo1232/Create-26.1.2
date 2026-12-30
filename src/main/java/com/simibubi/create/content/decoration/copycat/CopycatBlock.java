@@ -9,7 +9,8 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -336,7 +337,7 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 		BlockState material = getMaterial(level, pos);
 		if (AllBlocks.COPYCAT_BASE.has(material) || player != null && player.isShiftKeyDown())
 			return new ItemStack(this);
-		return material.getCloneItemStack(target, level, pos, player);
+		return material.getCloneItemStack(level, pos, false);
 	}
 
 	@Override
@@ -375,23 +376,22 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 	//
 
 	@OnlyIn(Dist.CLIENT)
-	public static BlockColor wrappedColor() {
+	public static BlockTintSource wrappedColor() {
 		return new WrappedBlockColor();
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public static class WrappedBlockColor implements BlockColor {
-
+	public static class WrappedBlockColor implements BlockTintSource {
 		@Override
-		public int getColor(BlockState pState, @Nullable BlockAndTintGetter pLevel, @Nullable BlockPos pPos,
-							int pTintIndex) {
-			if (pLevel == null || pPos == null)
-				return GrassColor.get(0.5D, 1.0D);
-			return Minecraft.getInstance()
-				.getBlockColors()
-				.getColor(getMaterial(pLevel, pPos), pLevel, pPos, pTintIndex);
+		public int color(BlockState state) {
+			return GrassColor.get(0.5D, 1.0D);
 		}
 
+		@Override
+		public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+			BlockState mat = getMaterial(level, pos);
+			return Minecraft.getInstance().getBlockColors().getColor(mat, level, pos, 0);
+		}
 	}
 
 }

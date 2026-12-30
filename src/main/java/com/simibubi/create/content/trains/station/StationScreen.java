@@ -78,7 +78,7 @@ public class StationScreen extends AbstractStationScreen {
 		nameBox.setTextColor(0x592424);
 		nameBox.setValue(station.name);
 		nameBox.setFocused(false);
-		nameBox.mouseClicked(0, 0, 0);
+		nameBox.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
 		nameBox.setResponder(onTextChanged);
 		nameBox.setX(nameBoxX(nameBox.getValue(), nameBox));
 		addRenderableWidget(nameBox);
@@ -125,7 +125,7 @@ public class StationScreen extends AbstractStationScreen {
 		trainNameBox.setMaxLength(35);
 		trainNameBox.setTextColor(0xC6C6C6);
 		trainNameBox.setFocused(false);
-		trainNameBox.mouseClicked(0, 0, 0);
+		trainNameBox.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
 		trainNameBox.setResponder(onTextChanged);
 		trainNameBox.active = false;
 
@@ -303,14 +303,12 @@ public class StationScreen extends AbstractStationScreen {
 
 		List<Carriage> carriages = train.carriages;
 		for (int i = carriages.size() - 1; i > 0; i--) {
-			RenderSystem.setShaderColor(1, 1, 1, Math.min(1f,
-				Math.min((position + offset - 10) / 30f, (background.getWidth() - 40 - position - offset) / 30f)));
+			// shader alpha handled by icon renderer in 26.1.2
 			Carriage carriage = carriages.get(blockEntity.trainBackwards ? carriages.size() - i - 1 : i);
 			offset += icon.render(carriage.bogeySpacing, graphics, x + offset, y + 20) + 1;
 		}
 
-		RenderSystem.setShaderColor(1, 1, 1,
-			Math.min(1f, Math.min((position + offset - 10) / 30f, (background.getWidth() - 40 - position - offset) / 30f)));
+		// shader alpha handled by icon renderer in 26.1.2
 		offset += icon.render(TrainIconType.ENGINE, graphics, x + offset, y + 20);
 		ms.popMatrix();
 
@@ -358,6 +356,10 @@ public class StationScreen extends AbstractStationScreen {
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
 		if (!nameBox.isFocused() && pMouseY > guiTop && pMouseY < guiTop + 14 && pMouseX > guiLeft
 			&& pMouseX < guiLeft + background.getWidth()) {
@@ -373,10 +375,14 @@ public class StationScreen extends AbstractStationScreen {
 			setFocused(trainNameBox);
 			return true;
 		}
-		return super.mouseClicked(pMouseX, pMouseY, pButton);
+		return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		boolean hitEnter = getFocused() instanceof EditBox
 			&& (pKeyCode == InputConstants.KEY_RETURN || pKeyCode == InputConstants.KEY_NUMPADENTER);
@@ -393,7 +399,7 @@ public class StationScreen extends AbstractStationScreen {
 			return true;
 		}
 
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 
 	private void syncTrainNameAndColor() {

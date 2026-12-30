@@ -160,7 +160,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		tag.put("Categories", com.simibubi.create.foundation.utility.CreateNbtHelper.writeItemList(categories, registries));
 		tag.put("HiddenCategories", NBTHelper.writeCompoundList(hiddenCategoriesByPlayer.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
-			c.putUUID("Id", e.getKey());
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(c, "Id", e.getKey());
 			c.putIntArray("Indices", e.getValue());
 			return c;
 		}));
@@ -253,7 +253,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 			summary.add(receivedPayments.getStackInSlot(i));
 		for (BigItemStack entry : summary.getStacksByCount())
 			CreateLang.builder()
-				.text(Component.translatable(entry.stack.getDescriptionId())
+				.text(Component.translatable(entry.stack.getItem().getDescriptionId())
 					.getString() + " x" + entry.count)
 				.style(ChatFormatting.GREEN)
 				.forGoggles(tooltip);

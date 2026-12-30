@@ -1,5 +1,7 @@
 package com.simibubi.create.content.processing.basin;
 
+
+import com.simibubi.create.foundation.utility.CreateNbtHelper;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -175,7 +177,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		ListTag disabledList = compound.getListOrEmpty("DisabledSpoutput");
 		disabledList.forEach(d -> disabledSpoutputs.add(Direction.valueOf(((StringTag) d).getAsString())));
 		spoutputBuffer = com.simibubi.create.foundation.utility.CreateNbtHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
-		spoutputFluidBuffer = NBTHelper.readCompoundList(compound.getListOrEmpty("FluidOverflow"), tag -> FluidStack.parseOptional(registries, tag));
+		spoutputFluidBuffer = NBTHelper.readCompoundList(compound.getListOrEmpty("FluidOverflow"), tag -> CreateNbtHelper.parseOptionalFluid(registries, tag));
 
 		if (!clientPacket)
 			return;
@@ -184,7 +186,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			c -> visualizedOutputItems.add(IntAttached.with(OUTPUT_ANIMATION_TIME, com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, c))));
 		NBTHelper.iterateCompoundList(compound.getListOrEmpty("VisualizedFluids"),
 			c -> visualizedOutputFluids
-				.add(IntAttached.with(OUTPUT_ANIMATION_TIME, FluidStack.parseOptional(registries, c))));
+				.add(IntAttached.with(OUTPUT_ANIMATION_TIME, CreateNbtHelper.parseOptionalFluid(registries, c))));
 	}
 
 	@Override
@@ -762,7 +764,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			if (stackInSlot.isEmpty())
 				continue;
 			CreateLang.text("")
-				.add(Component.translatable(stackInSlot.getDescriptionId())
+				.add(Component.translatable(stackInSlot.getItem().getDescriptionId())
 					.withStyle(ChatFormatting.GRAY))
 				.add(CreateLang.text(" x" + stackInSlot.getCount())
 					.style(ChatFormatting.GREEN))

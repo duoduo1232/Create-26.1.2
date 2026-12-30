@@ -13,7 +13,7 @@ public class ClearBufferCacheCommand {
 	static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("clearRenderBuffers")
 			.executes(ctx -> {
-				PonderClient.invalidateRenderers();
+				// PonderClient.invalidateRenderers removed in Ponder 1.0.52
 				CreateClient.invalidateRenderers();
 
 				ctx.getSource().sendSuccess(() -> Component.literal("Cleared rendering buffers."), true);

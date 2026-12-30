@@ -27,7 +27,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		matrixStack.pushPose();
 		matrixStack.translate(xOffset, yOffset, 100);
 		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
@@ -83,7 +83,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		to = width / 2 + 0.5f;
 		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, 0, from, to, 2, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
 		graphics.flush();
-		Lighting.setupFor3DItems();
+		// Lighting removed in 26.1.2
 
 		matrixStack.popPose();
 	}

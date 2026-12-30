@@ -32,7 +32,7 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 	}
 
 	private static MechanicalCraftingRecipe fromShaped(ShapedRecipe recipe, boolean acceptMirrored) {
-		return new MechanicalCraftingRecipe(recipe.getGroup(), recipe.category(), ((ShapedRecipeAccessor) recipe).create$getPattern(), com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, null), acceptMirrored);
+		return new MechanicalCraftingRecipe(recipe.group(), recipe.category(), ((ShapedRecipeAccessor) recipe).create$getPattern(), com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, null), acceptMirrored);
 	}
 
 	@Override

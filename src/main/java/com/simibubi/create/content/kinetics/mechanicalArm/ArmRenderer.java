@@ -18,7 +18,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
@@ -44,11 +43,7 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 		if (usingFlywheel && !hasItem)
 			return;
 
-		ItemRenderer itemRenderer = Minecraft.getInstance()
-			.getItemRenderer();
-
-		BlockStateModel bakedModel = itemRenderer.getModel(item, be.getLevel(), null, 0);
-		boolean isBlockItem = hasItem && (item.getItem() instanceof BlockItem) && bakedModel.isGui3d();
+		boolean isBlockItem = hasItem && (item.getItem() instanceof BlockItem) && com.simibubi.create.foundation.render.CreateItemRenderCompat.isGui3d(item, be.getLevel());
 
 		VertexConsumer builder = buffer.getBuffer(be.goggles ? RenderTypes.cutoutMovingBlock() : RenderTypes.solidMovingBlock());
 		BlockState blockState = be.getBlockState();
@@ -103,7 +98,7 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 				.mul(msLocal.last()
 					.pose());
 
-			itemRenderer.render(item, ItemDisplayContext.FIXED, false, ms, buffer, light, overlay, bakedModel);
+			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(item, ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
 			ms.popPose();
 		}
 

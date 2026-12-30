@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+
+import com.simibubi.create.foundation.recipe.CreateRecipeCompat;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -42,7 +44,7 @@ public class DeployerApplicationRecipe extends ItemApplicationRecipe implements 
 				.require(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(sandpaperRecipe.value())
 						.get(0))
 						.require(AllItemTags.SANDPAPER.tag)
-						.output(sandpaperRecipe.value().getResultItem(Minecraft.getInstance().level.registryAccess()))
+						.output(CreateRecipeCompat.getResultItem(sandpaperRecipe.value(), Minecraft.getInstance().level.registryAccess()))
 						.build();
 
 		return new RecipeHolder<>(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id), recipe);

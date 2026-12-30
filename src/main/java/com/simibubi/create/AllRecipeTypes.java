@@ -75,8 +75,8 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	MECHANICAL_CRAFTING(() -> new RecipeSerializer<>(MechanicalCraftingRecipe.Serializer.CODEC, MechanicalCraftingRecipe.Serializer.STREAM_CODEC)),
 	SEQUENCED_ASSEMBLY(() -> SequencedAssemblyRecipeSerializer.asRecipeSerializer()),
 
-	TOOLBOX_DYEING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(() -> new ToolboxDyeingRecipe()), net.minecraft.network.codec.StreamCodec.unit(new ToolboxDyeingRecipe())), () -> RecipeType.CRAFTING, false),
-	ITEM_COPYING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(() -> new ItemCopyingRecipe()), net.minecraft.network.codec.StreamCodec.unit(new ItemCopyingRecipe())), () -> RecipeType.CRAFTING, false);
+	TOOLBOX_DYEING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(() -> new ToolboxDyeingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)), net.minecraft.network.codec.StreamCodec.unit(new ToolboxDyeingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC))), () -> RecipeType.CRAFTING, false),
+	ITEM_COPYING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(() -> new ItemCopyingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC)), net.minecraft.network.codec.StreamCodec.unit(new ItemCopyingRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC))), () -> RecipeType.CRAFTING, false);
 
 	public static final Predicate<RecipeHolder<?>> CAN_BE_AUTOMATED = r -> !r.id()
 			.getPath()

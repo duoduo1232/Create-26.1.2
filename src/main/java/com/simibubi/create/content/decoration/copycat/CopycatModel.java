@@ -24,7 +24,6 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.client.model.QuadTransformers;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.model.data.ModelData.Builder;
 import net.neoforged.neoforge.model.data.ModelProperty;
@@ -87,7 +86,6 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 		}
 	}
 
-	@Override
 	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand) {
 		return getCroppedQuads(state, side, rand, getMaterial(ModelData.EMPTY), ModelData.EMPTY,
 			RenderTypes.cutoutMovingBlock());
@@ -112,12 +110,6 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 		ModelData wrappedData = data.get(WRAPPED_DATA_PROPERTY);
 		if (wrappedData == null)
 			wrappedData = ModelData.EMPTY;
-		if (renderType != null && !Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(material)
-			.getRenderTypes(material, rand, wrappedData)
-			.contains(renderType))
-			return super.getQuads(state, side, rand, data, renderType);
 
 		List<BakedQuad> croppedQuads = getCroppedQuads(state, side, rand, material, wrappedData, renderType);
 
@@ -138,7 +130,7 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 		// Currently, it seems like there's no way to have different levels of emissivity in vanilla, if that changes,
 		// then this will need to aswell
 		if (Boolean.TRUE.equals(data.get(IS_EMISSIVE_PROPERTY)))
-			QuadTransformers.settingMaxEmissivity().processInPlace(croppedQuads);
+			// emissivity handled by BlockStateModel materialFlags in 26.1.2
 
 		return croppedQuads;
 	}
@@ -152,12 +144,7 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 	@Override
 	public TextureAtlasSprite getParticleIcon(ModelData data) {
 		BlockState material = getMaterial(data);
-
-		ModelData wrappedData = data.get(WRAPPED_DATA_PROPERTY);
-		if (wrappedData == null)
-			wrappedData = ModelData.EMPTY;
-
-		return getModelOf(material).getParticleIcon(wrappedData);
+		return getModelOf(material).particleMaterial().sprite();
 	}
 
 	@NotNull
@@ -168,8 +155,7 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 
 	public static BlockStateModel getModelOf(BlockState state) {
 		return Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(state);
+			.getModelManager().getBlockStateModelSet().get(state);
 	}
 
 	private static class OcclusionData {

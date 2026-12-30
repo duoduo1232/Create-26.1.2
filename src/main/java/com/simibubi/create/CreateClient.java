@@ -28,8 +28,7 @@ import com.simibubi.create.foundation.render.AllInstanceTypes;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.gui.CreateMainMenuScreen;
 
-import net.createmod.catnip.config.ui.BaseConfigScreen;
-import net.createmod.catnip.impl.client.gui.config.ConfigScreen;
+import net.createmod.catnip.api.client.config.CatnipConfigScreenOptions;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.createmod.ponder.api.client.PonderIndex;
@@ -117,21 +116,8 @@ public class CreateClient {
 	}
 
 	private static void setupConfigUIBackground() {
-		ConfigScreen.backgrounds.put(Create.ID, (screen, graphics, partialTicks) -> {
-			CreateMainMenuScreen.PANORAMA.render(graphics, screen.width, screen.height, 1, partialTicks);
-
-			//RenderSystem.setShaderTexture(0, CreateMainMenuScreen.PANORAMA_OVERLAY_TEXTURES);
-			graphics.blit(CreateMainMenuScreen.PANORAMA_OVERLAY_TEXTURES, 0, 0, screen.width, screen.height, 0.0F, 0.0F, 16, 128, 16, 128);
-
-			graphics.fill(0, 0, screen.width, screen.height, 0x90_282c34);
-		});
-
-		ConfigScreen.shadowState = AllBlocks.LARGE_COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y);
-
-		BaseConfigScreen.setDefaultActionFor(Create.ID, base -> base
-				.withButtonLabels("Client Settings", "World Generation Settings", "Gameplay Settings")
-				.withSpecs(AllConfigs.client().specification, AllConfigs.common().specification, AllConfigs.server().specification)
-		);
+		CatnipConfigScreenOptions.register(Create.ID, new CatnipConfigScreenOptions(
+			AllBlocks.LARGE_COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y)));
 	}
 
 	public static void invalidateRenderers() {
@@ -139,26 +125,7 @@ public class CreateClient {
 	}
 
 	public static void checkGraphicsFanciness() {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null)
-			return;
-
-		if (mc.options.graphicsMode().get() != GraphicsStatus.FABULOUS)
-			return;
-
-		if (AllConfigs.client().ignoreFabulousWarning.get())
-			return;
-
-        MutableComponent text = ComponentUtils.wrapInSquareBrackets(Component.literal("WARN"))
-			.withStyle(ChatFormatting.GOLD)
-			.append(Component.literal(" Some of Create's visual features will not be available while Fabulous graphics are enabled!"))
-			.withStyle(style -> {
-                return style
-                    .withClickEvent(new ClickEvent.RunCommand("/create dismissFabulousWarning"))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click here to disable this warning")));
-            });
-
-		mc.player.sendSystemMessage(text);
+		// GraphicsStatus.FABULOUS removed in MC 26.1.2 (replaced by GraphicsPreset)
 	}
 
 }

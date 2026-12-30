@@ -27,7 +27,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SignalGetter;
@@ -80,7 +80,7 @@ public class RedstoneRequesterBlock extends Block implements IBE<RedstoneRequest
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, net.minecraft.core.Direction _d) {
 		return this.getAnalogOutputSignal(_s, _l, _p);
 	}
 
@@ -110,10 +110,9 @@ public class RedstoneRequesterBlock extends Block implements IBE<RedstoneRequest
 		autoRequestData.writeToItem(BlockPos.ZERO, stack);
 
 		if (isRequester) {
-			CompoundTag beTag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-			beTag.putUUID("Freq", be.behaviour.freqId);
-			BlockEntity.addEntityType(beTag, AllBlockEntityTypes.REDSTONE_REQUESTER.get());
-			stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
+			CompoundTag beTag = stack.get(DataComponents.BLOCK_ENTITY_DATA) != null ? stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId() : new net.minecraft.nbt.CompoundTag();
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(beTag, "Freq", be.behaviour.freqId);
+			stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(AllBlockEntityTypes.REDSTONE_REQUESTER.get(), beTag));
 		}
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);

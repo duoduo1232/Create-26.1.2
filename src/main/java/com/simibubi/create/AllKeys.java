@@ -107,14 +107,12 @@ public enum AllKeys {
 			return false;
 
 		return InputConstants.isKeyDown(Minecraft.getInstance()
-			.getWindow()
-			.getWindow(), key);
+			.getWindow().handle(), key);
 	}
 
 	public static boolean isMouseButtonDown(int button) {
 		return GLFW.glfwGetMouseButton(Minecraft.getInstance()
-			.getWindow()
-			.getWindow(), button) == 1;
+			.getWindow().handle(), button) == 1;
 	}
 
 	public static boolean ctrlDown() {

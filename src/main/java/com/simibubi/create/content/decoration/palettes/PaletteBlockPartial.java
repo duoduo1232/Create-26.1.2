@@ -10,8 +10,6 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.entry.BlockEntry;
-import com.tterrag.registrate.util.nullness.NonnullType;
-
 import net.createmod.catnip.api.lang.Lang;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;

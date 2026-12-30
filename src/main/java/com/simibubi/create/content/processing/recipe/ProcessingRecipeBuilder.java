@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.google.common.base.Joiner;
 import com.simibubi.create.Create;
-import com.simibubi.create.api.data.recipe.DatagenMod;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe.Factory;
 import com.simibubi.create.foundation.data.SimpleDatagenIngredient;
 import com.simibubi.create.foundation.fluid.FluidHelper;

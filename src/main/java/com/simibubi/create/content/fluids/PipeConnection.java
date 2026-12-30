@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids;
 
+
+import com.simibubi.create.foundation.utility.CreateNbtHelper;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -240,7 +242,7 @@ public class PipeConnection {
 	}
 
 	public void deserializeNBT(CompoundTag tag, HolderLookup.Provider registries, BlockPos blockEntityPos, boolean clientPacket) {
-		CompoundTag connectionData = tag.getCompound(side.getName());
+		CompoundTag connectionData = tag.getCompoundOrEmpty(side.getName());
 
 		if (connectionData.contains("Pressure")) {
 			ListTag pressureData = connectionData.getListOrEmpty("Pressure");
@@ -255,7 +257,7 @@ public class PipeConnection {
 		if (connectionData.contains("Flow")) {
 			CompoundTag flowData = connectionData.getCompoundOrEmpty("Flow");
 
-			FluidStack fluid = FluidStack.parseOptional(registries, flowData.getCompound("Fluid"));
+			FluidStack fluid = CreateNbtHelper.parseOptionalFluid(registries, flowData.getCompoundOrEmpty("Fluid"));
 			boolean inbound = flowData.getBooleanOr("In", false);
 			if (flow.isEmpty()) {
 				flow = Optional.of(new Flow(inbound, fluid));
@@ -269,7 +271,7 @@ public class PipeConnection {
 			flow.complete = !flowData.contains("Progress");
 
 			if (!flow.complete)
-				flow.progress.readNBT(flowData.getCompound("Progress"), clientPacket);
+				flow.progress.readNBT(flowData.getCompoundOrEmpty("Progress"), clientPacket);
 			else {
 				if (flow.progress.getValue() == 0)
 					flow.progress.startWithValue(1);

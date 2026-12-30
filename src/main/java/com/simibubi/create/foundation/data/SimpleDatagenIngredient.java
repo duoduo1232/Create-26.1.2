@@ -11,7 +11,6 @@ import org.jetbrains.annotations.ApiStatus.Internal;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.api.data.recipe.DatagenMod;
 import com.simibubi.create.foundation.data.recipe.Mods;
 
 import net.minecraft.resources.Identifier;

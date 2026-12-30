@@ -1,5 +1,7 @@
 package com.simibubi.create.compat.jei;
 
+
+import com.simibubi.create.foundation.recipe.CreateRecipeCompat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -122,7 +124,7 @@ public class StockKeeperTransferHandler implements IUniversalRecipeTransferHandl
 		if (!doTransfer)
 			return null;
 
-		ItemStack result = recipe.getResultItem(player.level().registryAccess());
+		ItemStack result = CreateRecipeCompat.getResultItem(recipe, player.level().registryAccess());
 		if (result.isEmpty())
 			return new RecipeTransferErrorTooltip(CreateLang.translate("gui.stock_keeper.recipe_result_empty").component());
 

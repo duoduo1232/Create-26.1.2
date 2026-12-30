@@ -483,9 +483,9 @@ public class Carriage {
 			Map<UUID, Integer> mapping = contraption.getSeatMapping();
 			for (Entity passenger : entity.getPassengers())
 				if (mapping.containsKey(passenger.getUUID())) {
-					CompoundTag data = new CompoundTag();
-					if (passenger.saveAsPassenger(data))
-						passengerMap.put(mapping.get(passenger.getUUID()), data);
+					var out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(registries);
+					if (passenger.saveAsPassenger(out))
+						passengerMap.put(mapping.get(passenger.getUUID()), out.buildResult());
 				}
 		}
 
@@ -507,10 +507,11 @@ public class Carriage {
 	}
 
 	private void serialize(Entity entity) {
-		serialisedEntity = new CompoundTag();
-		entity.saveAsPassenger(serialisedEntity);
+		var out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(entity.level().registryAccess());
+		entity.saveAsPassenger(out);
+		serialisedEntity = out.buildResult();
 		serialisedEntity.remove("Passengers");
-		serialisedEntity.getCompound("Contraption")
+		serialisedEntity.getCompoundOrEmpty("Contraption")
 			.remove("Passengers");
 	}
 
@@ -862,7 +863,7 @@ public class Carriage {
 					Integer seat = mapping.get(passenger.getUUID());
 
 					if (passenger instanceof ServerPlayer sp) {
-						dismountPlayer(sp.serverLevel(), sp, seat, portal);
+						dismountPlayer(sp.level(), sp, seat, portal);
 						continue;
 					}
 

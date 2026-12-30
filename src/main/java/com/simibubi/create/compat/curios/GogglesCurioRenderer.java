@@ -61,8 +61,7 @@ public class GogglesCurioRenderer implements ICurioRenderer {
 
 		// Render
 		Minecraft mc = Minecraft.getInstance();
-		mc.getItemRenderer()
-			.renderStatic(stack, ItemDisplayContext.HEAD, light, OverlayTexture.NO_OVERLAY, matrixStack,
+		com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(stack, ItemDisplayContext.HEAD, light, OverlayTexture.NO_OVERLAY, matrixStack,
 				renderTypeBuffer, mc.level, 0);
 		matrixStack.popPose();
 	}

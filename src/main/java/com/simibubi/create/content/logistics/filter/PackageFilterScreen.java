@@ -72,8 +72,12 @@ public class PackageFilterScreen extends AbstractFilterScreen<PackageFilterMenu>
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		return super.mouseClicked(pMouseX, pMouseY, pButton);
+		return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 	}
 
 	@Override
@@ -84,15 +88,23 @@ public class PackageFilterScreen extends AbstractFilterScreen<PackageFilterMenu>
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		if (pKeyCode == GLFW.GLFW_KEY_ENTER)
 			setFocused(null);
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 
 	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent _ev) {
+		return this.charTyped((char) _ev.codepoint(), 0);
+	}
+
 	public boolean charTyped(char pCodePoint, int pModifiers) {
-		return super.charTyped(pCodePoint, pModifiers);
+		return super.charTyped(new net.minecraft.client.input.CharacterEvent(pCodePoint));
 	}
 
 	@Override

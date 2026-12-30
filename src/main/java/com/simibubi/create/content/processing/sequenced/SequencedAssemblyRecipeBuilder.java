@@ -102,9 +102,8 @@ public class SequencedAssemblyRecipeBuilder {
 	public void build(RecipeOutput consumer) {
 		RecipeHolder<SequencedAssemblyRecipe> holder = build();
 
-		Identifier id = Identifier.fromNamespaceAndPath(holder.id().getNamespace(),
-				AllRecipeTypes.SEQUENCED_ASSEMBLY.getId().getPath() + "/" + holder.id().getPath());
-
-		consumer.accept(id, holder.value(), null, recipeConditions.toArray(new ICondition[0]));
+		Identifier id = Identifier.fromNamespaceAndPath(holder.id().identifier().getNamespace(),
+				AllRecipeTypes.SEQUENCED_ASSEMBLY.getId().getPath() + "/" + holder.id().identifier().getPath());
+		consumer.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id), holder.value(), null, recipeConditions.toArray(new ICondition[0]));
 	}
 }

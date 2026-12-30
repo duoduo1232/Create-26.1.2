@@ -15,7 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -52,20 +52,19 @@ public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 	public static ItemStack fixCtrlCopiedStack(ItemStack stack) {
 		// Salvage frequency data from one of the panel slots
 		if (isTuned(stack) && networkFromStack(stack) == null) {
-			CompoundTag bet = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+			CompoundTag bet = stack.get(DataComponents.BLOCK_ENTITY_DATA) != null ? stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId() : new net.minecraft.nbt.CompoundTag();
 			UUID frequency = UUID.randomUUID();
 
 			for (PanelSlot slot : PanelSlot.values()) {
-				CompoundTag panelTag = bet.getCompound(CreateLang.asId(slot.name()));
+				CompoundTag panelTag = bet.getCompoundOrEmpty(CreateLang.asId(slot.name()));
 				if (panelTag.hasUUID("Freq"))
 					frequency = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(panelTag, "Freq");
 			}
 
 			bet = new CompoundTag();
-			bet.putUUID("Freq", frequency);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(bet, "Freq", frequency);
 
-			BlockEntity.addEntityType(bet, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType());
-			stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(bet));
+			stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType(), bet));
 		}
 
 		return stack;

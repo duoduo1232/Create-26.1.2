@@ -1,6 +1,7 @@
 package com.simibubi.create.foundation.model;
 
-import java.util.Arrays;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -9,6 +10,9 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+/**
+ * MC 26.1.2 port of Create's BakedQuad helper matching the new {@link BakedQuad} record layout.
+ */
 public final class BakedQuadHelper {
 
 	public static final VertexFormat FORMAT = DefaultVertexFormat.BLOCK;
@@ -26,19 +30,61 @@ public final class BakedQuadHelper {
 	private BakedQuadHelper() {}
 
 	public static BakedQuad clone(BakedQuad quad) {
-		return new BakedQuad(Arrays.copyOf(quad.getVertices(), quad.getVertices().length),
-			quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade());
+		return new BakedQuad(
+			new Vector3f(quad.position0()),
+			new Vector3f(quad.position1()),
+			new Vector3f(quad.position2()),
+			new Vector3f(quad.position3()),
+			quad.packedUV0(),
+			quad.packedUV1(),
+			quad.packedUV2(),
+			quad.packedUV3(),
+			quad.direction(),
+			quad.materialInfo(),
+			quad.bakedNormals(),
+			quad.bakedColors()
+		);
 	}
 
 	public static BakedQuad cloneWithCustomGeometry(BakedQuad quad, int[] vertexData) {
-		return new BakedQuad(vertexData, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade());
+		Vector3fc p0 = new Vector3f(Float.intBitsToFloat(vertexData[X_OFFSET]), Float.intBitsToFloat(vertexData[Y_OFFSET]), Float.intBitsToFloat(vertexData[Z_OFFSET]));
+		Vector3fc p1 = new Vector3f(Float.intBitsToFloat(vertexData[VERTEX_STRIDE + X_OFFSET]), Float.intBitsToFloat(vertexData[VERTEX_STRIDE + Y_OFFSET]), Float.intBitsToFloat(vertexData[VERTEX_STRIDE + Z_OFFSET]));
+		Vector3fc p2 = new Vector3f(Float.intBitsToFloat(vertexData[2 * VERTEX_STRIDE + X_OFFSET]), Float.intBitsToFloat(vertexData[2 * VERTEX_STRIDE + Y_OFFSET]), Float.intBitsToFloat(vertexData[2 * VERTEX_STRIDE + Z_OFFSET]));
+		Vector3fc p3 = new Vector3f(Float.intBitsToFloat(vertexData[3 * VERTEX_STRIDE + X_OFFSET]), Float.intBitsToFloat(vertexData[3 * VERTEX_STRIDE + Y_OFFSET]), Float.intBitsToFloat(vertexData[3 * VERTEX_STRIDE + Z_OFFSET]));
+		return new BakedQuad(
+			p0, p1, p2, p3,
+			packUV(getU(vertexData, 0), getV(vertexData, 0)),
+			packUV(getU(vertexData, 1), getV(vertexData, 1)),
+			packUV(getU(vertexData, 2), getV(vertexData, 2)),
+			packUV(getU(vertexData, 3), getV(vertexData, 3)),
+			quad.direction(),
+			quad.materialInfo(),
+			quad.bakedNormals(),
+			quad.bakedColors()
+		);
+	}
+
+	public static int[] toVertices(BakedQuad quad) {
+		int[] data = new int[4 * VERTEX_STRIDE];
+		for (int i = 0; i < 4; i++) {
+			Vector3fc pos = quad.position(i);
+			setXYZ(data, i, new Vec3(pos.x(), pos.y(), pos.z()));
+			long uv = quad.packedUV(i);
+			setU(data, i, Float.intBitsToFloat((int) (uv >>> 32)));
+			setV(data, i, Float.intBitsToFloat((int) uv));
+		}
+		return data;
+	}
+
+	private static long packUV(float u, float v) {
+		return ((long) Float.floatToRawIntBits(u) << 32) | (Float.floatToRawIntBits(v) & 0xFFFFFFFFL);
 	}
 
 	public static Vec3 getXYZ(int[] vertexData, int vertex) {
 		float x = Float.intBitsToFloat(vertexData[vertex * VERTEX_STRIDE + X_OFFSET]);
-        float y = Float.intBitsToFloat(vertexData[vertex * VERTEX_STRIDE + Y_OFFSET]);
-        float z = Float.intBitsToFloat(vertexData[vertex * VERTEX_STRIDE + Z_OFFSET]);
-        return new Vec3(x, y, z);
+		float y = Float.intBitsToFloat(vertexData[vertex * VERTEX_STRIDE + Y_OFFSET]);
+		float z = Float.intBitsToFloat(vertexData[vertex * VERTEX_STRIDE + Z_OFFSET]);
+		return new Vec3(x, y, z);
 	}
 
 	public static void setXYZ(int[] vertexData, int vertex, Vec3 xyz) {
@@ -78,5 +124,4 @@ public final class BakedQuadHelper {
 	public static void setV(int[] vertexData, int vertex, float v) {
 		vertexData[vertex * VERTEX_STRIDE + V_OFFSET] = Float.floatToRawIntBits(v);
 	}
-
 }

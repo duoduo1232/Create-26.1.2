@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.zapper;
 
+
+import com.simibubi.create.foundation.utility.CreateValueIo;
 import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
@@ -84,8 +86,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 				});
 				context.getPlayer()
 					.getCooldowns()
-					.addCooldown(context.getItemInHand()
-						.getItem(), 10);
+					.addCooldown(context.getItemInHand(), 10);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -219,7 +220,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 				data.putInt("x", pos.getX());
 				data.putInt("y", pos.getY());
 				data.putInt("z", pos.getZ());
-				blockEntity.loadWithComponents(data, world.registryAccess());
+				blockEntity.loadWithComponents(CreateValueIo.createInput(world.registryAccess(), data));
 			}
 		}
 	}

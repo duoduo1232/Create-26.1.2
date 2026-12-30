@@ -12,22 +12,8 @@ public class CustomRenderedItemModel extends DelegateBlockStateModel {
 		super(originalModel);
 	}
 
-	@Override
-	public boolean isCustomRenderer() {
-		return true;
-	}
-
-	@Override
-	public BlockStateModel applyTransform(ItemDisplayContext cameraItemDisplayContext, PoseStack mat,
-		boolean leftHand) {
-		// Super call returns originalModel, but we want to return this, else BEWLR
-		// won't be used.
-		super.applyTransform(cameraItemDisplayContext, mat, leftHand);
-		return this;
-	}
-
 	public BlockStateModel getOriginalModel() {
-		return originalModel;
+		return delegate;
 	}
 
 }

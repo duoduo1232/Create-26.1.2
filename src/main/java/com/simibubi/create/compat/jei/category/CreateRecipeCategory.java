@@ -169,7 +169,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		int amount = ingredient.amount();
 		return builder.addSlot(RecipeIngredientRole.INPUT, x, y)
 			.setBackground(getRenderedSlot(), -1, -1)
-			.addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(ingredient.getFluids()))
+			.addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(ingredient.ingredient().fluids().stream().map(h -> new net.neoforged.neoforge.fluids.FluidStack(h.value(), ingredient.amount())).toArray(net.neoforged.neoforge.fluids.FluidStack[]::new)))
 			.setFluidRenderer(amount, false, 16, 16) // make fluid take up the full slot
 			.addTooltipCallback(CreateRecipeCategory::addPotionTooltip);
 	}

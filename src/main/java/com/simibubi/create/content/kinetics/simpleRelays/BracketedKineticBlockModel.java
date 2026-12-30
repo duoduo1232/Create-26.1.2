@@ -53,7 +53,11 @@ public class BracketedKineticBlockModel extends DelegateBlockStateModel {
 			}
 			return Collections.emptyList();
 		}
-		return super.getQuads(state, side, rand, data, renderType);
+		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new java.util.ArrayList<>();
+		delegate.collectParts(rand, _parts);
+		List<BakedQuad> _quads = new java.util.ArrayList<>();
+		for (net.minecraft.client.renderer.block.dispatch.BlockStateModelPart _p : _parts) _quads.addAll(_p.getQuads(side));
+		return _quads;
 	}
 
 	private static class BracketedModelData {
@@ -62,8 +66,7 @@ public class BracketedKineticBlockModel extends DelegateBlockStateModel {
 		public void putBracket(BlockState state) {
 			if (state != null) {
 				this.bracket = Minecraft.getInstance()
-					.getBlockRenderer()
-					.getBlockModel(state);
+					.getModelManager().getBlockStateModelSet().get(state);
 			}
 		}
 

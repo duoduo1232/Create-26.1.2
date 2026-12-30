@@ -37,14 +37,7 @@ public class OpenCreateMenuButton extends Button {
 
 	@Override
 	public void renderString(GuiGraphicsExtractor graphics, Font pFont, int pColor) {
-		ItemStack icon = AllItems.GOGGLES.asStack();
-		BlockStateModel bakedmodel = Minecraft.getInstance()
-			.getItemRenderer()
-			.getModel(icon, Minecraft.getInstance().level, Minecraft.getInstance().player, 0);
-		if (bakedmodel == null)
-			return;
-		
-		graphics.item(icon, getX() + 2, getY() + 2);
+		graphics.item(AllItems.GOGGLES.asStack(), getX() + 2, getY() + 2);
 	}
 
 	public static void click(Button b) {

@@ -63,7 +63,7 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 					if (world.isClientSide())
 						CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.toggleBindMode(ctx.getClickedPos()));
 					player.getCooldowns()
-						.addCooldown(this, 2);
+						.addCooldown(new net.minecraft.world.item.ItemStack(this), 2);
 					return InteractionResult.SUCCESS;
 				}
 
@@ -80,7 +80,7 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 			}
 		}
 
-		return use(world, player, ctx.getHand()).getResult();
+		return use(world, player, ctx.getHand());
 	}
 
 	@Override
@@ -99,7 +99,7 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 			if (world.isClientSide())
 				CatnipServices.PLATFORM.executeOnClientOnly(() -> this::toggleActive);
 			player.getCooldowns()
-				.addCooldown(this, 2);
+				.addCooldown(new net.minecraft.world.item.ItemStack(this), 2);
 		}
 
 		return InteractionResult.PASS;

@@ -82,7 +82,7 @@ public class SchematicEditScreen extends com.simibubi.create.foundation.gui.Crea
 			widget.setBordered(false);
 			widget.setTextColor(0xFFFFFF);
 			widget.setFocused(false);
-			widget.mouseClicked(0, 0, 0);
+			widget.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
 			widget.setFilter(s -> {
 				if (s.isEmpty() || s.equals("-"))
 					return true;
@@ -123,6 +123,10 @@ public class SchematicEditScreen extends com.simibubi.create.foundation.gui.Crea
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int code, int p_keyPressed_2_, int p_keyPressed_3_) {
 		if (isPaste(code)) {
 			String coords = minecraft.keyboardHandler.getClipboard();
@@ -148,7 +152,7 @@ public class SchematicEditScreen extends com.simibubi.create.foundation.gui.Crea
 			}
 		}
 
-		return super.keyPressed(code, p_keyPressed_2_, p_keyPressed_3_);
+		return super.keyPressed(new net.minecraft.client.input.KeyEvent(code, p_keyPressed_2_, p_keyPressed_3_));
 	}
 
 	@Override

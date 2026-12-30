@@ -71,7 +71,7 @@ public class CartAssemblerScenes {
 			.placeNearTarget();
 		scene.idle(80);
 
-		ElementLink<MinecartElement> cart = scene.special().createCart(util.vector().topOf(2, 0, 4), 90, Minecart::new);
+		ElementLink<MinecartElement> cart = scene.special().createCart(util.vector().topOf(2, 0, 4), 90, (w, x, y, z) -> { Minecart c = new Minecart(net.minecraft.world.entity.EntityType.MINECART, w); c.setPos(x, y, z); return c; });
 		scene.world().showSection(util.select().position(assemblerPos.above()), Direction.DOWN);
 		scene.idle(10);
 		scene.special().moveCart(cart, util.vector().of(0, 0, -2), 20);
@@ -209,7 +209,7 @@ public class CartAssemblerScenes {
 		scene.idle(10);
 
 		ElementLink<MinecartElement> cart =
-			scene.special().createCart(util.vector().topOf(util.grid().at(4, 0, 3)), 0, Minecart::new);
+			scene.special().createCart(util.vector().topOf(util.grid().at(4, 0, 3)), 0, (w, x, y, z) -> { Minecart c = new Minecart(net.minecraft.world.entity.EntityType.MINECART, w); c.setPos(x, y, z); return c; });
 		scene.idle(20);
 		scene.special().moveCart(cart, util.vector().of(-1, 0, 0), 10);
 		scene.idle(10);
@@ -268,7 +268,7 @@ public class CartAssemblerScenes {
 		scene.idle(70);
 
 		contraption = scene.world().showIndependentSection(util.select().fromTo(3, 2, 3, 2, 2, 3), Direction.DOWN);
-		cart = scene.special().createCart(util.vector().topOf(util.grid().at(4, 0, 3)), 0, Minecart::new);
+		cart = scene.special().createCart(util.vector().topOf(util.grid().at(4, 0, 3)), 0, (w, x, y, z) -> { Minecart c = new Minecart(net.minecraft.world.entity.EntityType.MINECART, w); c.setPos(x, y, z); return c; });
 		scene.idle(10);
 		scene.special().moveCart(cart, util.vector().of(-1, 0, 0), 10);
 		scene.idle(10);
@@ -326,9 +326,9 @@ public class CartAssemblerScenes {
 		scene.world().showSection(util.select().fromTo(2, 1, 3, 2, 1, 2), Direction.SOUTH);
 		scene.idle(5);
 		ElementLink<MinecartElement> cart =
-			scene.special().createCart(util.vector().topOf(assembler1.below()), 0, Minecart::new);
+			scene.special().createCart(util.vector().topOf(assembler1.below()), 0, (w, x, y, z) -> { Minecart c = new Minecart(net.minecraft.world.entity.EntityType.MINECART, w); c.setPos(x, y, z); return c; });
 		ElementLink<MinecartElement> cart2 =
-			scene.special().createCart(util.vector().topOf(assembler2.below()), 0, MinecartChest::new);
+			scene.special().createCart(util.vector().topOf(assembler2.below()), 0, (w, x, y, z) -> { MinecartChest c = new MinecartChest(net.minecraft.world.entity.EntityType.CHEST_MINECART, w); c.setPos(x, y, z); return c; });
 		scene.idle(15);
 		scene.world().setBlock(assembler1, AllBlocks.CART_ASSEMBLER.getDefaultState()
 			.setValue(CartAssemblerBlock.RAIL_SHAPE, RailShape.EAST_WEST)
@@ -444,7 +444,7 @@ public class CartAssemblerScenes {
 		scene.idle(70);
 
 		ElementLink<MinecartElement> cart = scene.special().createCart(util.vector().topOf(assembler.east(2)
-			.below()), 0, Minecart::new);
+			.below()), 0, (w, x, y, z) -> { Minecart c = new Minecart(net.minecraft.world.entity.EntityType.MINECART, w); c.setPos(x, y, z); return c; });
 		ElementLink<WorldSectionElement> anchor =
 			scene.world().showIndependentSection(util.select().position(assembler.south()), Direction.DOWN);
 		ElementLink<WorldSectionElement> contraption =
@@ -477,7 +477,7 @@ public class CartAssemblerScenes {
 
 		scene.world().hideIndependentSection(anchor, Direction.DOWN);
 		cart = scene.special().createCart(util.vector().topOf(assembler.east(2)
-			.below()), 0, Minecart::new);
+			.below()), 0, (w, x, y, z) -> { Minecart c = new Minecart(net.minecraft.world.entity.EntityType.MINECART, w); c.setPos(x, y, z); return c; });
 		anchor = scene.world().showIndependentSection(util.select().position(assembler.south()), Direction.DOWN);
 		contraption = scene.world().showIndependentSection(util.select().position(assembler.south()
 			.above()), Direction.DOWN);
@@ -505,7 +505,7 @@ public class CartAssemblerScenes {
 		scene.idle(20);
 
 		cart = scene.special().createCart(util.vector().topOf(assembler.east(2)
-			.below()), 0, MinecartFurnace::new);
+			.below()), 0, (w, x, y, z) -> { MinecartFurnace c = new MinecartFurnace(net.minecraft.world.entity.EntityType.FURNACE_MINECART, w); c.setPos(x, y, z); return c; });
 		scene.idle(10);
 		scene.overlay().showText(50)
 			.attachKeyFrame()

@@ -137,7 +137,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (stuckEntity != null) {
 			if (getY() < stuckEntity.getY() - 0.1) {
 				pop(position());
-				kill();
+				if (level() instanceof net.minecraft.server.level.ServerLevel sl) kill(sl); else discard();
 			} else {
 				stuckFallSpeed += 0.007 * type.gravityMultiplier();
 				stuckOffset = stuckOffset.add(0, -stuckFallSpeed, 0);
@@ -230,7 +230,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 
 		if (!(target instanceof LivingEntity livingentity)) {
 			playHitSound(level(), position());
-			kill();
+			if (level() instanceof net.minecraft.server.level.ServerLevel sl) kill(sl); else discard();
 			return;
 		}
 
@@ -252,7 +252,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (livingentity != owner && livingentity instanceof Player && owner instanceof ServerPlayer
 			&& !this.isSilent()) {
 			((ServerPlayer) owner).connection
-				.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
+				.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND, 0.0F));
 		}
 
 		if (onServer && owner instanceof ServerPlayer serverplayerentity) {
@@ -264,14 +264,14 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (type.sticky() && target.isAlive()) {
 			setStuckEntity(target);
 		} else {
-			kill();
+			if (level() instanceof net.minecraft.server.level.ServerLevel sl) kill(sl); else discard();
 		}
 
 	}
 
 	private void recoverItem() {
-		if (!stack.isEmpty())
-			spawnAtLocation(stack.copyWithCount(1));
+		if (!stack.isEmpty() && level() instanceof net.minecraft.server.level.ServerLevel sl)
+			spawnAtLocation(sl, stack.copyWithCount(1));
 	}
 
 	public static void playHitSound(Level world, Vec3 location) {
@@ -289,23 +289,23 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (!type.onBlockHit(level(), stack, ray) && !level().isClientSide()) {
 			if (random.nextDouble() <= recoveryChance) {
 				recoverItem();
-			} else {
-				spawnAtLocation(getProjectileType().dropStack());
+			} else if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+				spawnAtLocation(sl, getProjectileType().dropStack());
 			}
 		}
 
 		super.onHitBlock(ray);
-		kill();
+		if (level() instanceof net.minecraft.server.level.ServerLevel sl) kill(sl); else discard();
 	}
 
 	@Override
-	public boolean hurt(@NotNull DamageSource source, float amt) {
+	public boolean hurtServer(@NotNull net.minecraft.server.level.ServerLevel serverLevel, @NotNull DamageSource source, float amt) {
 		if (source.is(DamageTypeTags.IS_FIRE))
 			return false;
-		if (this.isInvulnerableTo(source))
+		if (this.isInvulnerableToBase(source))
 			return false;
 		pop(position());
-		kill();
+		kill(serverLevel);
 		return true;
 	}
 
@@ -333,14 +333,15 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 
 	@Override
 	public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
-		CompoundTag compound = new CompoundTag();
-		addAdditionalSaveData(compound);
-		buffer.writeNbt(compound);
+		net.minecraft.world.level.storage.TagValueOutput out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(registryAccess());
+		addAdditionalSaveData(out);
+		buffer.writeNbt(out.buildResult());
 	}
 
 	@Override
 	public void readSpawnData(RegistryFriendlyByteBuf additionalData) {
-		readAdditionalSaveData(additionalData.readNbt());
+		CompoundTag tag = additionalData.readNbt();
+		if (tag != null) readAdditionalSaveData(com.simibubi.create.foundation.utility.CreateValueIo.createInput(registryAccess(), tag));
 	}
 
 }

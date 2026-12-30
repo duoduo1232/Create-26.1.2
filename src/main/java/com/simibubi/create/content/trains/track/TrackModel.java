@@ -32,7 +32,10 @@ public class TrackModel extends DelegateBlockStateModel {
 	@Override
 	public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
 											 @NotNull RandomSource rand, @NotNull ModelData extraData, @Nullable RenderType renderType) {
-		List<BakedQuad> templateQuads = super.getQuads(state, side, rand, extraData, renderType);
+		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new ArrayList<>();
+		delegate.collectParts(rand, _parts);
+		List<BakedQuad> templateQuads = new ArrayList<>();
+		for (net.minecraft.client.renderer.block.dispatch.BlockStateModelPart _p : _parts) templateQuads.addAll(_p.getQuads(side));
 		if (templateQuads.isEmpty())
 			return templateQuads;
 		if (!extraData.has(TrackBlockEntityTilt.ASCENDING_PROPERTY))
@@ -71,7 +74,7 @@ public class TrackModel extends DelegateBlockStateModel {
 		List<BakedQuad> quads = new ArrayList<>();
 		for (BakedQuad templateQuad : templateQuads) {
 			BakedQuad quad = BakedQuadHelper.clone(templateQuad);
-			int[] vertexData = quad.getVertices();
+			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(quad);
 			for (int j = 0; j < 4; j++)
 				BakedQuadHelper.setXYZ(vertexData, j, transform.apply(BakedQuadHelper.getXYZ(vertexData, j)));
 			quads.add(quad);

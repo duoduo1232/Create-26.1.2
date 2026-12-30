@@ -1,5 +1,9 @@
 package com.simibubi.create.content.contraptions;
 
+
+
+import com.simibubi.create.foundation.utility.CreateValueIo;
+import com.simibubi.create.foundation.utility.CreateNbtHelper;
 import static com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.isExtensionPole;
 import static com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.isPistonHead;
 
@@ -779,11 +783,11 @@ public abstract class Contraption {
 
 		seatMapping.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Passengers"),
-			c -> seatMapping.put(NbtUtils.loadUUID(NBTHelper.getINBT(c, "Id")), c.getInt("Seat")));
+			c -> seatMapping.put(CreateNbtHelper.loadUUID(NBTHelper.getINBT(c, "Id")), c.getInt("Seat")));
 
 		stabilizedSubContraptions.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("SubContraptions"),
-			c -> stabilizedSubContraptions.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"), BlockFace.fromNBT(c.getCompound("Location"))));
+			c -> stabilizedSubContraptions.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"), BlockFace.fromNBT(c.getCompoundOrEmpty("Location"))));
 
 		interactors.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Interactors"), c -> {
@@ -867,7 +871,7 @@ public abstract class Contraption {
 		}));
 		nbt.put("Passengers", NBTHelper.writeCompoundList(getSeatMapping().entrySet(), e -> {
 			CompoundTag tag = new CompoundTag();
-			tag.put("Id", NbtUtils.createUUID(e.getKey()));
+			tag.put("Id", CreateNbtHelper.createUUID(e.getKey()));
 			tag.putInt("Seat", e.getValue());
 			return tag;
 		}));
@@ -995,13 +999,13 @@ public abstract class Contraption {
 															 HashMapPalette<BlockState> palette) {
 		return new StructureBlockInfo(BlockPos.of(blockListEntry.getLongOr("Pos", 0L)),
 			Objects.requireNonNull(palette.valueFor(blockListEntry.getIntOr("State", 0))),
-			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
+			blockListEntry.contains("Data") ? blockListEntry.getCompoundOrEmpty("Data") : null);
 	}
 
 	private static StructureBlockInfo legacyReadStructureBlockInfo(CompoundTag blockListEntry, HolderGetter<Block> holderGetter) {
 		return new StructureBlockInfo(NBTHelper.readBlockPos(blockListEntry, "Pos"),
 			NbtUtils.readBlockState(holderGetter, blockListEntry.getCompoundOrEmpty("Block")),
-			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
+			blockListEntry.contains("Data") ? blockListEntry.getCompoundOrEmpty("Data") : null);
 	}
 
 	public void removeBlocksFromWorld(Level world, BlockPos offset) {
@@ -1188,7 +1192,7 @@ public abstract class Contraption {
 						}
 					}
 
-					blockEntity.loadWithComponents(tag, world.registryAccess());
+					blockEntity.loadWithComponents(CreateValueIo.createInput(world.registryAccess(), tag));
 				}
 
 				storage.unmount(world, block, targetPos, blockEntity);

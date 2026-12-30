@@ -81,8 +81,7 @@ public class ValueSettingsScreen extends com.simibubi.create.foundation.gui.Crea
 	private void setCursor(Vec2 coordinateOfValue) {
 		double guiScale = minecraft.getWindow()
 			.getGuiScale();
-		GLFW.glfwSetCursorPos(minecraft.getWindow()
-			.getWindow(), coordinateOfValue.x * guiScale, coordinateOfValue.y * guiScale);
+		GLFW.glfwSetCursorPos(minecraft.getWindow().handle(), coordinateOfValue.x * guiScale, coordinateOfValue.y * guiScale);
 	}
 
 	public ValueSettings getClosestCoordinate(int mouseX, int mouseY) {
@@ -267,7 +266,7 @@ public class ValueSettingsScreen extends com.simibubi.create.foundation.gui.Crea
 	@Override
 	public void renderBackground(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
 		int a = ((int) (0x50 * Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f))) << 24;
-		graphics.fillGradient(0, 0, this.width, this.height, 0x101010 | a);
+		graphics.fillGradient(0, 0, this.width, this.height, 0x101010 | a, 0x101010 | a);
 	}
 
 	@Override
@@ -290,6 +289,10 @@ public class ValueSettingsScreen extends com.simibubi.create.foundation.gui.Crea
 	}
 
 	@Override
+	public boolean keyReleased(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyReleased(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
 		if (minecraft.options.keyUse.matches(pKeyCode, pScanCode)) {
 			Window window = minecraft.getWindow();
@@ -298,7 +301,7 @@ public class ValueSettingsScreen extends com.simibubi.create.foundation.gui.Crea
 			saveAndClose(x, y);
 			return true;
 		}
-		return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+		return super.keyReleased(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 
 	@Override

@@ -76,9 +76,7 @@ public class EjectorRenderer extends ShaftRenderer<EjectorBlockEntity> {
 				msr.rotateXDegrees(time * 40);
 			}
 			msr.translateBack(itemRotOffset);
-			Minecraft.getInstance()
-				.getItemRenderer()
-				.renderStatic(intAttached.getValue(), ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
+			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(intAttached.getValue(), ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
 			ms.popPose();
 		}
 

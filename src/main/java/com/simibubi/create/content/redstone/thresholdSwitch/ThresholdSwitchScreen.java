@@ -126,6 +126,10 @@ public class ThresholdSwitchScreen extends com.simibubi.create.foundation.gui.Cr
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double mouseX, double mouseY, int pButton) {
 		int itemX = guiLeft + 13;
 		int itemY = guiTop + 80;
@@ -133,7 +137,7 @@ public class ThresholdSwitchScreen extends com.simibubi.create.foundation.gui.Cr
 			ScreenOpener.open(new PonderTagScreen(AllCreatePonderTags.THRESHOLD_SWITCH_TARGETS));
 			return true;
 		}
-		return super.mouseClicked(mouseX, mouseY, pButton);
+		return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 	}
 
 	@Override

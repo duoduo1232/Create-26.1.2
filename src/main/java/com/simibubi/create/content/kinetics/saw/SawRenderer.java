@@ -27,7 +27,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -140,11 +139,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 			ItemStack stack = be.inventory.getStackInSlot(i);
 			if (stack.isEmpty())
 				continue;
-
-			ItemRenderer itemRenderer = Minecraft.getInstance()
-				.getItemRenderer();
-			BlockStateModel modelWithOverrides = itemRenderer.getModel(stack, be.getLevel(), null, 0);
-			boolean blockItem = modelWithOverrides.isGui3d();
+			boolean blockItem = com.simibubi.create.foundation.render.CreateItemRenderCompat.isGui3d(stack, be.getLevel());
 
 			ms.pushPose();
 			ms.translate(0, blockItem ? .925f : 13f / 16f, 0);
@@ -165,7 +160,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 			if (!box)
 				ms.mulPose(Axis.XP.rotationDegrees(90));
 
-			itemRenderer.render(stack, ItemDisplayContext.FIXED, false, ms, buffer, light, overlay, modelWithOverrides);
+			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
 			renderedI++;
 
 			ms.popPose();

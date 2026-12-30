@@ -10,7 +10,7 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.config.ui.BaseConfigScreen;
+import net.createmod.catnip.impl.client.gui.config.RootConfigScreen;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.client.gui.AbstractSimiScreen;
 import net.createmod.catnip.api.client.gui.ScreenOpener;
@@ -29,7 +29,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.CubeMap;
-import net.minecraft.client.renderer.PanoramaRenderer;
+import net.minecraft.client.renderer.Panorama;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -41,7 +41,7 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 		new CubeMap(Create.asResource("textures/gui/title/background/panorama"));
 	public static final Identifier PANORAMA_OVERLAY_TEXTURES =
 		Identifier.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
-	public static final PanoramaRenderer PANORAMA = new PanoramaRenderer(PANORAMA_RESOURCES);
+	public static final Panorama PANORAMA = new Panorama();
 
 	private static final Component CURSEFORGE_TOOLTIP;
 
@@ -63,7 +63,7 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 	protected final Screen parent;
 	protected boolean returnOnClose;
 
-	private PanoramaRenderer vanillaPanorama;
+	private Panorama vanillaPanorama;
 	private long firstRenderTime;
 	private Button gettingStarted;
 
@@ -71,9 +71,9 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 		this.parent = parent;
 		returnOnClose = true;
 		if (parent instanceof TitleScreen)
-			vanillaPanorama = Screen.PANORAMA;
+			vanillaPanorama = PANORAMA;
 		else
-			vanillaPanorama = new PanoramaRenderer(TitleScreen.CUBE_MAP);
+			vanillaPanorama = PANORAMA;
 	}
 
 	@Override
@@ -91,11 +91,10 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 
 		if (parent instanceof TitleScreen) {
 			if (alpha < 1)
-				vanillaPanorama.render(graphics, this.width, this.height, 1, elapsedPartials);
-			PANORAMA.render(graphics, this.width, this.height, 1, elapsedPartials);
-			RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-				GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-			graphics.blit(PANORAMA_OVERLAY_TEXTURES, 0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
+				vanillaPanorama.extractRenderState(graphics, this.width, this.height, false);
+			PANORAMA.extractRenderState(graphics, this.width, this.height, false);
+			// blend handled by RenderPipelines.GUI_TEXTURED
+			graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PANORAMA_OVERLAY_TEXTURES, 0, 0, 0.0F, 0.0F, this.width, this.height, 16, 128);
 		}
 
 		org.joml.Matrix3x2fStack ms = graphics.pose();
@@ -104,9 +103,8 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 			ms.pushMatrix();
 			ms.translate(width / 2, 60);
 			ms.scale(24 * side, 24 * side);
-			ms.translate(-1.75 * ((alpha * alpha) / 2f + .5f), .25f, 0);
-			TransformStack.of(ms)
-				.rotateXDegrees(45);
+			ms.translate((float) (-1.75 * ((alpha * alpha) / 2f + .5f)), .25f);
+			// 2D Matrix3x2fStack cannot rotateX
 			GuiGameElement.of(AllBlocks.LARGE_COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / 32f * side, 0)
 				.submit(graphics);
@@ -155,7 +153,7 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.return"), $ -> linkTo(parent))
 			.bounds(center - 100, yStart + 92, bLongWidth, bHeight)
 			.build());
-		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> linkTo(new BaseConfigScreen(this, Create.ID)))
+		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> linkTo(RootConfigScreen.forMod(Create.ID, this).orElse(this)))
 			.bounds(center - 100, yStart + 24 + -16, bLongWidth, bHeight)
 			.build());
 
@@ -185,7 +183,7 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 	@Override
 	protected void renderWindowForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		super.renderWindowForeground(graphics, mouseX, mouseY, partialTicks);
-		renderables.forEach(w -> w.render(graphics, mouseX, mouseY, partialTicks));
+		renderables.forEach(w -> w.extractRenderState(graphics, mouseX, mouseY, partialTicks));
 
 		if (parent instanceof TitleScreen) {
 			if (mouseX < gettingStarted.getX() || mouseX > gettingStarted.getX() + 98)
@@ -230,8 +228,8 @@ public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.Cre
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
-			super.extractWidgetRenderState(graphics, pMouseX, pMouseY, pt);
+		protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
+			extractDefaultSprite(graphics);
 			org.joml.Matrix3x2fStack pPoseStack = graphics.pose();
 			pPoseStack.pushMatrix();
 			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2);

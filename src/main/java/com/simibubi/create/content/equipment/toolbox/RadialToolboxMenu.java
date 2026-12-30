@@ -214,7 +214,7 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 		Color color = BACKGROUND_COLOR
 				.scaleAlpha(Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f));
 
-		pGuiGraphicsExtractor.fillGradient(0, 0, this.width, this.height, color.getRGB());
+		pGuiGraphicsExtractor.fillGradient(0, 0, this.width, this.height, color.getRGB(), color.getRGB());
 	}
 
 	@Override
@@ -303,6 +303,10 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double x, double y, int button) {
 		int selected = scrollMode ? scrollSlot : hoveredSlot;
 
@@ -348,10 +352,14 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 			}
 		}
 
-		return super.mouseClicked(x, y, button);
+		return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(button, 0)), false);
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int code, int scanCode, int modifiers) {
 		KeyMapping[] hotbarBinds = minecraft.options.keyHotbarSlots;
 		for (int i = 0; i < hotbarBinds.length && i < 8; i++) {
@@ -376,10 +384,14 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 			}
 		}
 
-		return super.keyPressed(code, scanCode, modifiers);
+		return super.keyPressed(new net.minecraft.client.input.KeyEvent(code, scanCode, modifiers));
 	}
 
 	@Override
+	public boolean keyReleased(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyReleased(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyReleased(int code, int scanCode, int modifiers) {
 		InputConstants.Key mouseKey = InputConstants.getKey(code, scanCode);
 		if (AllKeys.TOOLBELT.getKeybind()
@@ -387,7 +399,7 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 			onClose();
 			return true;
 		}
-		return super.keyReleased(code, scanCode, modifiers);
+		return super.keyReleased(new net.minecraft.client.input.KeyEvent(code, scanCode, modifiers));
 	}
 
 	public static enum State {

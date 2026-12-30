@@ -2,7 +2,6 @@ package com.simibubi.create.content.contraptions.actors.harvester;
 
 import com.simibubi.create.compat.Mods;
 
-import com.simibubi.create.compat.farmersdelight.FarmersDelightCompat;
 
 import net.minecraft.world.level.block.MushroomBlock;
 

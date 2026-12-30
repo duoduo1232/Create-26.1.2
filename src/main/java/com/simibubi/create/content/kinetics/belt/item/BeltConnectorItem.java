@@ -40,10 +40,7 @@ public class BeltConnectorItem extends BlockItem {
 		super(AllBlocks.BELT.get(), properties);
 	}
 
-	@Override
-	public String getDescriptionId() {
-		return getOrCreateDescriptionId();
-	}
+	// getDescriptionId() is final in MC 26.1.2; configured via Item.Properties
 
 	@NotNull
 	@Override
@@ -93,14 +90,14 @@ public class BeltConnectorItem extends BlockItem {
 				.isEmpty()) {
 				heldStack.remove(AllDataComponents.BELT_FIRST_SHAFT);
 				playerEntity.getCooldowns()
-					.addCooldown(this, 5);
+					.addCooldown(new net.minecraft.world.item.ItemStack(this), 5);
 			}
 			return InteractionResult.SUCCESS;
 		}
 
 		heldStack.set(AllDataComponents.BELT_FIRST_SHAFT, pos);
 		playerEntity.getCooldowns()
-			.addCooldown(this, 5);
+			.addCooldown(new net.minecraft.world.item.ItemStack(this), 5);
 		return InteractionResult.SUCCESS;
 	}
 

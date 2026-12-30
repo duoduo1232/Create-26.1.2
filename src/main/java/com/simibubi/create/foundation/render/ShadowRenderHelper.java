@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ShadowRenderHelper {
 
 	private static final RenderType SHADOW_LAYER =
-		RenderType.entityNoOutline(Identifier.withDefaultNamespace("textures/misc/shadow.png"));
+		net.minecraft.client.renderer.rendertype.RenderTypes.entityShadow(Identifier.withDefaultNamespace("textures/misc/shadow.png"));
 
 	public static void renderShadow(PoseStack matrixStack, MultiBufferSource buffer, float opacity, float radius) {
 		PoseStack.Pose entry = matrixStack.last();
@@ -67,7 +67,7 @@ public class ShadowRenderHelper {
 			if (blockstate.isCollisionShapeFullBlock(world, blockpos)) {
 				VoxelShape voxelshape = blockstate.getShape(world, pos.below());
 				if (!voxelshape.isEmpty()) {
-					float brightness = LightCoordsUtil.getBrightness(world.dimensionType(), world.getMaxLocalRawBrightness(pos));
+					float brightness = world.dimensionType().ambientLight() + (1.0f - world.dimensionType().ambientLight()) * (world.getMaxLocalRawBrightness(pos) / 15.0f);
 					float f = (float) ((opacity - (y - pos.getY()) / 2.0D) * 0.5D * brightness);
 					if (f >= 0.0F) {
 						if (f > 1.0F) {

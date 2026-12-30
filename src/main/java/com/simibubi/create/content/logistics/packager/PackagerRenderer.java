@@ -67,9 +67,7 @@ public class PackagerRenderer extends SmartBlockEntityRenderer<PackagerBlockEnti
 				.rotateYDegrees(facing.toYRot())
 				.translate(0, 2 / 16f, 0)
 				.scale(1.49f, 1.49f, 1.49f);
-			Minecraft.getInstance()
-				.getItemRenderer()
-				.renderStatic(null, renderedBox, ItemDisplayContext.FIXED, false, ms, buffer, be.getLevel(), light,
+			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(null, renderedBox, ItemDisplayContext.FIXED, false, ms, buffer, be.getLevel(), light,
 					overlay, 0);
 			ms.popPose();
 		}

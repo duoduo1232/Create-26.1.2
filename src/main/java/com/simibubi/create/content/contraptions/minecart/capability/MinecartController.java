@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.minecart.capability;
 
+
+import com.simibubi.create.foundation.utility.CreateNbtHelper;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -403,16 +405,16 @@ public class MinecartController implements ValueIOSerializable {
 
 		CompoundTag serialize() {
 			CompoundTag nbt = new CompoundTag();
-			nbt.put("Main", NbtUtils.createUUID(mainCartID));
-			nbt.put("Connected", NbtUtils.createUUID(connectedCartID));
+			nbt.put("Main", CreateNbtHelper.createUUID(mainCartID));
+			nbt.put("Connected", CreateNbtHelper.createUUID(connectedCartID));
 			nbt.putFloat("Length", length);
 			nbt.putBoolean("Contraption", contraption);
 			return nbt;
 		}
 
 		static CouplingData read(CompoundTag nbt) {
-			UUID mainCartID = NbtUtils.loadUUID(NBTHelper.getINBT(nbt, "Main"));
-			UUID connectedCartID = NbtUtils.loadUUID(NBTHelper.getINBT(nbt, "Connected"));
+			UUID mainCartID = CreateNbtHelper.loadUUID(NBTHelper.getINBT(nbt, "Main"));
+			UUID connectedCartID = CreateNbtHelper.loadUUID(NBTHelper.getINBT(nbt, "Connected"));
 			float length = nbt.getFloatOr("Length", 0F);
 			boolean contraption = nbt.getBooleanOr("Contraption", false);
 			return new CouplingData(mainCartID, connectedCartID, length, contraption);

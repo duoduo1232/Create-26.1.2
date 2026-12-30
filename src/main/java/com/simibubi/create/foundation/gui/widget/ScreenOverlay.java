@@ -14,9 +14,8 @@ public class ScreenOverlay extends CompositeWidget {
 
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		graphics.pose().pushPose();
-		graphics.pose().translate(0, 0, this.zOffset);
+		graphics.pose().pushMatrix();
 		super.render(graphics, mouseX, mouseY, partialTicks);
-		graphics.pose().popPose();
+		graphics.pose().popMatrix();
 	}
 }

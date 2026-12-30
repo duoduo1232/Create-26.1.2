@@ -55,7 +55,7 @@ public abstract class ProcessingViaFanCategory<T extends Recipe<?>> extends Crea
 	public void draw(T recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 		renderWidgets(graphics, recipe, mouseX, mouseY);
 
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		matrixStack.pushPose();
 		translateFan(matrixStack);

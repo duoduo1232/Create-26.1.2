@@ -23,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -46,7 +46,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 
 	@Nullable
 	public static UUID networkFromStack(ItemStack pStack) {
-		CompoundTag tag = pStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = pStack.get(DataComponents.BLOCK_ENTITY_DATA) != null ? pStack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId() : new net.minecraft.nbt.CompoundTag();
 		if (!com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))
 			return null;
 		return com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Freq");
@@ -57,7 +57,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 								@NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
 		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
 
-		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = stack.get(DataComponents.BLOCK_ENTITY_DATA) != null ? stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId() : new net.minecraft.nbt.CompoundTag();
 		if (!com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))
 			return;
 
@@ -122,13 +122,12 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	}
 
 	public static void assignFrequency(ItemStack stack, Player player, UUID frequency) {
-		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = stack.get(DataComponents.BLOCK_ENTITY_DATA) != null ? stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId() : new net.minecraft.nbt.CompoundTag();
 		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Freq", frequency);
 
 		player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.tuned"));
 
-		BlockEntity.addEntityType(tag, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType());
-		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+		stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType(), tag));
 	}
 
 }

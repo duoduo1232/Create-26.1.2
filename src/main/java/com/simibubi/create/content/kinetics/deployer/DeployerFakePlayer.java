@@ -173,33 +173,15 @@ public class DeployerFakePlayer extends FakePlayer {
 
 		@Override
 		public UUID getId() {
-			return owner == null ? super.getId() : owner;
+			return owner == null ? super.id() : owner;
 		}
 
 		@Override
 		public String getName() {
 			if (owner == null)
-				return super.getName();
+				return super.name();
 			String lastKnownUsername = UsernameCache.getLastKnownUsername(owner);
-			return lastKnownUsername == null ? super.getName() : lastKnownUsername;
-		}
-
-		@Override
-		public boolean equals(final Object o) {
-			if (this == o)
-				return true;
-			if (!(o instanceof GameProfile otherProfile))
-				return false;
-			return Objects.equals(getId(), otherProfile.getId()) && Objects.equals(getName(), otherProfile.getName());
-		}
-
-		@Override
-		public int hashCode() {
-			UUID id = getId();
-			String name = getName();
-			int result = id == null ? 0 : id.hashCode();
-			result = 31 * result + (name == null ? 0 : name.hashCode());
-			return result;
+			return lastKnownUsername == null ? super.name() : lastKnownUsername;
 		}
 	}
 }

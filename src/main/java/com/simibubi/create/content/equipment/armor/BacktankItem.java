@@ -97,10 +97,7 @@ public class BacktankItem extends BaseArmorItem {
 			this.actualItem = actualItem;
 		}
 
-		@Override
-		public String getDescriptionId() {
-			return this.getOrCreateDescriptionId();
-		}
+		// getDescriptionId() is final in MC 26.1.2; configured via Item.Properties
 
 		public Item getActualItem() {
 			return actualItem.get();

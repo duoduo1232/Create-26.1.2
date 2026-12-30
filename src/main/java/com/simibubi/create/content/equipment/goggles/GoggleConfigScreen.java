@@ -68,6 +68,10 @@ public class GoggleConfigScreen extends com.simibubi.create.foundation.gui.Creat
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double x, double y, int button) {
 		updateOffset(x, y);
 

@@ -48,7 +48,7 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 
 		Font fontRenderer = Minecraft.getInstance().font;
-		FontSet fontSet = fontRenderer.getFontSet(Style.DEFAULT_FONT);
+		FontSet fontSet = fontRenderer.getFontSet(net.minecraft.network.chat.FontDescription.DEFAULT);
 
 		float scale = 1 / 32f;
 

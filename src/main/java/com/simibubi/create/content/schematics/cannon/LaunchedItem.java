@@ -222,7 +222,7 @@ public abstract class LaunchedItem {
 		public CompoundTag serializeNBT(HolderLookup.Provider registries) {
 			CompoundTag serializeNBT = super.serializeNBT(registries);
 			if (entity != null)
-				serializeNBT.put("Entity", entity.serializeNBT(registries));
+				serializeNBT.put("Entity", com.simibubi.create.foundation.utility.CreateValueIo.serialize(entity, registries));
 			return serializeNBT;
 		}
 

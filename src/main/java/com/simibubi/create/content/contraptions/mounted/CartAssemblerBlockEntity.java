@@ -164,11 +164,12 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 		entity.startRiding(cart);
 
 		if (cart instanceof MinecartFurnace) {
-			CompoundTag nbt = new CompoundTag();
-			if (cart.save(nbt)) {
+			var out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(world.registryAccess());
+			if (cart.save(out)) {
+				CompoundTag nbt = out.buildResult();
 				nbt.putDouble("PushZ", 0);
 				nbt.putDouble("PushX", 0);
-				cart.load(nbt);
+				cart.load(com.simibubi.create.foundation.utility.CreateValueIo.createInput(world.registryAccess(), nbt));
 			}
 		}
 
@@ -221,11 +222,12 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 	protected void disassembleCart(AbstractMinecart cart) {
 		cart.ejectPassengers();
 		if (cart instanceof MinecartFurnace) {
-			CompoundTag nbt = new CompoundTag();
-			cart.saveAsPassenger(nbt);
+			var out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(cart.level().registryAccess());
+			cart.saveAsPassenger(out);
+			CompoundTag nbt = out.buildResult();
 			nbt.putDouble("PushZ", cart.getDeltaMovement().x);
 			nbt.putDouble("PushX", cart.getDeltaMovement().z);
-			cart.load(nbt);
+			cart.load(com.simibubi.create.foundation.utility.CreateValueIo.createInput(cart.level().registryAccess(), nbt));
 		}
 	}
 

@@ -79,8 +79,7 @@ public class ValveHandleBlock extends HandCrankBlock {
 	}
 
 public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-		if (!(pNewState.getBlock() instanceof ValveHandleBlock))
-			super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
+		// Handled by MC 26.1.2 affectNeighborsAfterRemoval
 	}
 
 	public boolean clicked(Level level, BlockPos pos, BlockState blockState, Player player, InteractionHand hand) {

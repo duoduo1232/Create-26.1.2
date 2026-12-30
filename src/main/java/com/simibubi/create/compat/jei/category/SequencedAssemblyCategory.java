@@ -89,7 +89,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 				for (SizedFluidIngredient fluidIngredient : sequencedRecipe.getRecipe()
 					.getFluidIngredients())
 					builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
-						.addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(fluidIngredient.getFluids()));
+						.addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(fluidIngredient.ingredient().fluids().stream().map(h -> new net.neoforged.neoforge.fluids.FluidStack(h.value(), fluidIngredient.amount())).toArray(net.neoforged.neoforge.fluids.FluidStack[]::new)));
 			}
 		}
 	}

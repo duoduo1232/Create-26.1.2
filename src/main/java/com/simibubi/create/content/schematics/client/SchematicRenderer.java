@@ -16,7 +16,6 @@ import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.client.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -77,7 +76,10 @@ public class SchematicRenderer {
 	protected void redraw() {
 		bufferCache.clear();
 
-		for (RenderType layer : RenderType.chunkBufferLayers()) {
+		for (RenderType layer : List.of(
+			net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock(),
+			net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock(),
+			net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock())) {
 			CreateSuperByteBuffer buffer = drawLayer(layer);
 			if (!buffer.isEmpty())
 				bufferCache.put(layer, buffer);
@@ -85,11 +87,10 @@ public class SchematicRenderer {
 	}
 
 	protected CreateSuperByteBuffer drawLayer(RenderType layer) {
-		BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
-		ModelBlockRenderer renderer = dispatcher.getModelRenderer();
+		var modelSet = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+		ModelBlockRenderer renderer = new ModelBlockRenderer(true, true, Minecraft.getInstance().getBlockColors());
 		ThreadLocalObjects objects = THREAD_LOCAL_OBJECTS.get();
 
-		PoseStack poseStack = objects.poseStack;
 		RandomSource random = objects.random;
 		BlockPos.MutableBlockPos mutableBlockPos = objects.mutableBlockPos;
 		SchematicLevel renderWorld = schematic;
@@ -99,43 +100,33 @@ public class SchematicRenderer {
 		sbbBuilder.begin();
 
 		renderWorld.renderMode = true;
-		ModelBlockRenderer.enableCaching();
 		for (BlockPos localPos : BlockPos.betweenClosed(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
 			BlockPos pos = mutableBlockPos.setWithOffset(localPos, anchor);
 			BlockState state = renderWorld.getBlockState(pos);
 
 			if (state.getRenderShape() == RenderShape.MODEL) {
-				BlockStateModel model = dispatcher.getBlockModel(state);
-				BlockEntity blockEntity = renderWorld.getBlockEntity(localPos);
-				ModelData modelData = blockEntity != null ? blockEntity.getModelData() : ModelData.EMPTY;
-				modelData = model.getModelData(renderWorld, pos, state, modelData);
+				BlockStateModel model = modelSet.get(state);
 				long seed = state.getSeed(pos);
 				random.setSeed(seed);
-				if (model.getRenderTypes(state, random, modelData).contains(layer)) {
-					poseStack.pushPose();
-					poseStack.translate(localPos.getX(), localPos.getY(), localPos.getZ());
-
-					renderer.tesselateBlock(renderWorld, model, state, pos, poseStack, sbbBuilder, true,
-						random, seed, OverlayTexture.NO_OVERLAY, modelData, layer);
-
-					poseStack.popPose();
+				if (layer == net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()) {
+					renderer.tesselateBlock(
+						(x, y, z, quad, qi) -> sbbBuilder.putBlockBakedQuad(x + localPos.getX(), y + localPos.getY(), z + localPos.getZ(), quad, qi),
+						0, 0, 0, renderWorld, pos, state, model, seed);
 				}
 			}
 		}
-		ModelBlockRenderer.clearCache();
 		renderWorld.renderMode = false;
 
-		return sbbBuilder.end();
+		return CreateSuperByteBuffer.wrap(sbbBuilder.end());
 	}
 
 	private static int getLayerCount() {
-		return RenderType.chunkBufferLayers()
-			.size();
+		return 3;
 	}
 
 	private static class ThreadLocalObjects {
 		public final PoseStack poseStack = new PoseStack();
-		public final RandomSource random = RandomSource.createNewThreadLocalInstance();
+		public final RandomSource random = RandomSource.createThreadSafe();
 		public final BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 		public final ShadedBlockSbbBuilder sbbBuilder = ShadedBlockSbbBuilder.create();
 	}

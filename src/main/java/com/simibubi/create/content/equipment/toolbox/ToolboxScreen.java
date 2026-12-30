@@ -91,7 +91,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 		renderToolbox(graphics, x + BG.getWidth() + 50, y + BG.getHeight() + 12, partialTicks);
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		hoveredToolboxSlot = null;
 		for (int compartment = 0; compartment < 8; compartment++) {
@@ -116,16 +116,14 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 			if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
 				hoveredToolboxSlot = slot;
-				RenderSystem.colorMask(true, true, true, false);
-				int slotColor = this.getSlotColor(baseIndex);
-				graphics.fillGradient(i, j, i + 16, j + 16, slotColor);
-				RenderSystem.colorMask(true, true, true, true);
+				int slotColor = 0x80FFFFFF;
+				graphics.fillGradient(i, j, i + 16, j + 16, slotColor, slotColor);
 			}
 		}
 	}
 
 	private void renderToolbox(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
-        PoseStack ms = graphics.pose();
+        PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		TransformStack.of(ms)
 			.pushPose()
 			.translate(x, y, 100)

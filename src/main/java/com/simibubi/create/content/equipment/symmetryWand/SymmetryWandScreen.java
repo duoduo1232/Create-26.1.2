@@ -138,7 +138,7 @@ public class SymmetryWandScreen extends com.simibubi.create.foundation.gui.Creat
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		PoseStack ms = graphics.pose();
+		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		ms.pushPose();
 		ms.translate(x + 26, y + 39, 20);

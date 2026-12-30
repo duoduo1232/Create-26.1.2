@@ -58,8 +58,6 @@ public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState n
 			if (AllBlocks.CRUSHING_WHEEL_CONTROLLER.has(worldIn.getBlockState(pos.relative(d))))
 				worldIn.removeBlock(pos.relative(d), isMoving);
 		}
-
-		super.onRemove(state, worldIn, pos, newState, isMoving);
 	}
 
 	public void updateControllers(BlockState state, Level world, BlockPos pos, Direction side) {

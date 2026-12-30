@@ -154,7 +154,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 				entity.stopRiding();
 			}
 		}
-		passenger.startRiding(this, true);
+		passenger.startRiding(this, true, true);
 		if (passenger instanceof TamableAnimal ta)
 			ta.setInSittingPose(true);
 		if (level().isClientSide())
@@ -710,7 +710,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	@Override
 	public void kill() {
 		ejectPassengers();
-		super.kill();
+		if (level() instanceof net.minecraft.server.level.ServerLevel _sl) super.kill(_sl);
 	}
 
 	@Override
@@ -811,7 +811,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	@Override
-	public boolean hurt(DamageSource source, float amount) {
+	public boolean hurtServer(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, float amount) {
 		return false;
 	}
 

@@ -186,9 +186,7 @@ public class SchematicannonRenderer extends SafeBlockEntityRenderer<Schematicann
 				// Render the item
 				float scale = 1.2f;
 				ms.scale(scale, scale, scale);
-				Minecraft.getInstance()
-					.getItemRenderer()
-					.renderStatic(launched.stack, ItemDisplayContext.GROUND, light, overlay, ms, buffer, blockEntity.getLevel(), 0);
+				com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(launched.stack, ItemDisplayContext.GROUND, light, overlay, ms, buffer, blockEntity.getLevel(), 0);
 			}
 
 			ms.popPose();

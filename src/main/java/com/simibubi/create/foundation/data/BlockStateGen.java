@@ -28,8 +28,6 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
-import com.tterrag.registrate.util.nullness.NonnullType;
-
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.Pointing;
 import net.minecraft.core.Direction;

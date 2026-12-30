@@ -143,21 +143,21 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 	protected void addAdditionalSaveData(CompoundTag tag) {
 	}
 
-	public static class Render extends EntityRenderer<SeatEntity> {
+	public static class Render extends EntityRenderer<SeatEntity, net.minecraft.client.renderer.entity.state.EntityRenderState> {
 
 		public Render(EntityRendererProvider.Context context) {
 			super(context);
 		}
 
 		@Override
-		public boolean shouldRender(SeatEntity seatEntity, Frustum frustum, double p_225626_3_, double p_225626_5_,
-			double p_225626_7_) {
-			return false;
+		public net.minecraft.client.renderer.entity.state.EntityRenderState createRenderState() {
+			return new net.minecraft.client.renderer.entity.state.EntityRenderState();
 		}
 
 		@Override
-		public Identifier getTextureLocation(SeatEntity seatEntity) {
-			return null;
+		public boolean shouldRender(SeatEntity seatEntity, Frustum frustum, double p_225626_3_, double p_225626_5_,
+			double p_225626_7_) {
+			return false;
 		}
 	}
 

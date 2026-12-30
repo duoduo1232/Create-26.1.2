@@ -47,7 +47,6 @@ public void onRemove(BlockState state, Level world, BlockPos pos, BlockState new
 				(state.getValue(WATERLOGGED) != newState.getValue(WATERLOGGED));
 		if (state != newState && !isMoving && !wasWaterLogged)
 			removeBracket(world, pos, true).ifPresent(stack -> Block.popResource(world, pos, stack));
-		super.onRemove(state, world, pos, newState, isMoving);
 	}
 
 	@Override

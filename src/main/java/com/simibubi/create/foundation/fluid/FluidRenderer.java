@@ -33,14 +33,13 @@ public class FluidRenderer {
 	public static void renderFluidStream(FluidStack fluidStack, Direction direction, float radius, float progress,
 		boolean inbound, VertexConsumer builder, PoseStack ms, int light) {
 		Fluid fluid = fluidStack.getFluid();
-		IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid);
 		FluidType fluidAttributes = fluid.getFluidType();
-		Function<Identifier, TextureAtlasSprite> spriteAtlas = Minecraft.getInstance()
-			.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
-		TextureAtlasSprite flowTexture = spriteAtlas.apply(clientFluid.getFlowingTexture(fluidStack));
-		TextureAtlasSprite stillTexture = spriteAtlas.apply(clientFluid.getStillTexture(fluidStack));
+		net.minecraft.client.renderer.block.FluidModel fluidModel = Minecraft.getInstance()
+			.getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+		TextureAtlasSprite flowTexture = fluidModel.flowingMaterial().sprite();
+		TextureAtlasSprite stillTexture = fluidModel.stillMaterial().sprite();
 
-		int color = clientFluid.getTintColor(fluidStack);
+		int color = fluidModel.fluidTintSource() != null ? fluidModel.fluidTintSource().colorAsStack(fluidStack) : 0xFFFFFFFF;
 		int blockLightIn = (light >> 4) & 0xF;
 		int luminosity = Math.max(blockLightIn, fluidAttributes.getLightLevel(fluidStack));
 		light = (light & 0xF00000) | luminosity << 4;

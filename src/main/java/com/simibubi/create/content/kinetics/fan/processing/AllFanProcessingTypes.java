@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.fan.processing;
 
+
+import com.simibubi.create.foundation.recipe.CreateRecipeCompat;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -131,7 +133,7 @@ public class AllFanProcessingTypes {
 			if (blastingRecipe.isPresent())
 				return true;
 
-			return !stack.has(DataComponents.FIRE_RESISTANT);
+			return !stack.has(DataComponents.DAMAGE_RESISTANT);
 		}
 
 		@Override
@@ -150,10 +152,9 @@ public class AllFanProcessingTypes {
 
 			if (smeltingRecipe.isPresent()) {
 				RegistryAccess registryAccess = level.registryAccess();
-				if (smokingRecipe.isEmpty() || !ItemStack.isSameItem(smokingRecipe.get().value()
-						.getResultItem(registryAccess),
-					smeltingRecipe.get().value()
-						.getResultItem(registryAccess))) {
+				if (smokingRecipe.isEmpty() || !ItemStack.isSameItem(
+					CreateRecipeCompat.getResultItem(smokingRecipe.get().value(), registryAccess),
+					CreateRecipeCompat.getResultItem(smeltingRecipe.get().value(), registryAccess))) {
 					return RecipeApplier.applyRecipeOn(level, stack, smeltingRecipe.get().value(), false);
 				}
 			}
@@ -270,7 +271,7 @@ public class AllFanProcessingTypes {
 
 			if (entity instanceof LivingEntity livingEntity) {
 				livingEntity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, false, false));
-				livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1, false, false));
+				livingEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 1, false, false));
 			}
 			if (entity instanceof Horse horse) {
 				int progress = horse.getPersistentData()

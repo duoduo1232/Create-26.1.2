@@ -342,11 +342,15 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 	}
 
 	@Override
+	public net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes() {
+		return level.environmentAttributes();
+	}
+
+	@Override
 	public net.minecraft.world.level.CardinalLighting cardinalLighting() {
 		return net.minecraft.world.level.CardinalLighting.DEFAULT;
 	}
 
-	@Override
 	public int getBlockTint(BlockPos pos, net.minecraft.world.level.ColorResolver colorResolver) {
 		return 0xFFFFFF;
 	}
@@ -397,7 +401,6 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 		return true;
 	}
 
-	@Override
 	public boolean isAreaLoaded(BlockPos center, int range) {
 		return true;
 	}
@@ -475,7 +478,6 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 
 	// Intentionally copied from LevelHeightAccessor. Lithium overrides these methods so we need to, too.
 
-	@Override
 	public int getMaxBuildHeight() {
 		return this.getMinY() + this.getHeight();
 	}
@@ -485,14 +487,12 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 		return this.getMaxSection() - this.getMinSection();
 	}
 
-	@Override
 	public int getMinSection() {
 		return SectionPos.blockToSectionCoord(this.getMinY());
 	}
 
-	@Override
 	public int getMaxSection() {
-		return SectionPos.blockToSectionCoord(this.getMaxBuildHeight() - 1) + 1;
+		return (SectionPos.blockToSectionCoord(this.getMaxY() + 1) - 1) + 1;
 	}
 
 	@Override
@@ -502,7 +502,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 
 	@Override
 	public boolean isOutsideBuildHeight(int y) {
-		return y < this.getMinY() || y >= this.getMaxBuildHeight();
+		return y < this.getMinY() || y >= (this.getMaxY() + 1);
 	}
 
 	@Override

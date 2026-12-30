@@ -113,7 +113,7 @@ public class ElevatorContactScreen extends com.simibubi.create.foundation.gui.Cr
 		editBox.setBordered(false);
 		editBox.setMaxLength(chars);
 		editBox.setFocused(false);
-		editBox.mouseClicked(0, 0, 0);
+		editBox.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
 		addRenderableWidget(editBox);
 		return editBox;
 	}
@@ -138,8 +138,12 @@ public class ElevatorContactScreen extends com.simibubi.create.foundation.gui.Cr
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		boolean consumed = super.mouseClicked(pMouseX, pMouseY, pButton);
+		boolean consumed = super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 
 		if (!shortNameInput.isFocused()) {
 			int length = shortNameInput.getValue()
@@ -149,7 +153,7 @@ public class ElevatorContactScreen extends com.simibubi.create.foundation.gui.Cr
 		}
 
 		if (shortNameInput.isHoveredOrFocused())
-			longNameInput.mouseClicked(0, 0, 0);
+			longNameInput.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
 
 		if (!consumed && pMouseX > guiLeft + 22 && pMouseY > guiTop + 24 && pMouseX < guiLeft + 50
 			&& pMouseY < guiTop + 40) {
@@ -162,8 +166,12 @@ public class ElevatorContactScreen extends com.simibubi.create.foundation.gui.Cr
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int keyCode, int p_keyPressed_2_, int p_keyPressed_3_) {
-		if (super.keyPressed(keyCode, p_keyPressed_2_, p_keyPressed_3_))
+		if (super.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, p_keyPressed_2_, p_keyPressed_3_)))
 			return true;
 		if (keyCode == GLFW.GLFW_KEY_ENTER) {
 			confirm();

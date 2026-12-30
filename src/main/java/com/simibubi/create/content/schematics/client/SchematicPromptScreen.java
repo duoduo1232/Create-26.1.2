@@ -93,6 +93,10 @@ public class SchematicPromptScreen extends com.simibubi.create.foundation.gui.Cr
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int keyCode, int p_keyPressed_2_, int p_keyPressed_3_) {
 		if (keyCode == GLFW.GLFW_KEY_ENTER) {
 			confirm(false);

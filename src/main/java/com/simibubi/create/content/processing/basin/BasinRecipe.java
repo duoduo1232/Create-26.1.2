@@ -41,7 +41,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 		if (filter == null)
 			return false;
 
-		boolean filterTest = filter.test(recipe.getResultItem(basin.getLevel()
+		boolean filterTest = filter.test(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, basin.getLevel()
 			.registryAccess()));
 		if (recipe instanceof BasinRecipe basinRecipe) {
 			if (basinRecipe.getRollableResults()
@@ -157,7 +157,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 							recipeOutputItems.add(stack);
 
 				} else {
-					recipeOutputItems.add(recipe.getResultItem(basin.getLevel()
+					recipeOutputItems.add(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, basin.getLevel()
 						.registryAccess()));
 
 					if (recipe instanceof CraftingRecipe craftingRecipe) {
@@ -198,7 +198,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 	public static RecipeHolder<BasinRecipe> convertShapeless(RecipeHolder<?> recipe) {
 		BasinRecipe basinRecipe =
 			new Builder<>(BasinRecipe::new, recipe.id()).withItemIngredients(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe.value()))
-				.withSingleItemOutput(recipe.value().getResultItem(Minecraft.getInstance().level.registryAccess()))
+				.withSingleItemOutput(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe.value(), Minecraft.getInstance().level.registryAccess()))
 				.build();
 		return new RecipeHolder<>(recipe.id(), basinRecipe);
 	}

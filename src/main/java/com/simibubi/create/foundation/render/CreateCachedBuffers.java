@@ -26,6 +26,10 @@ public final class CreateCachedBuffers {
 		return CreateSuperByteBuffer.wrap(CachedBuffers.block(toRender));
 	}
 
+	public static CreateSuperByteBuffer block(SuperByteBufferCache.Compartment<BlockState> key, BlockState toRender) {
+		return CreateSuperByteBuffer.wrap(CachedBuffers.block(key, toRender));
+	}
+
 	public static CreateSuperByteBuffer partial(PartialModel partial, BlockState referenceState) {
 		return CreateSuperByteBuffer.wrap(CachedBuffers.blockStateModel(partial.get(), referenceState));
 	}

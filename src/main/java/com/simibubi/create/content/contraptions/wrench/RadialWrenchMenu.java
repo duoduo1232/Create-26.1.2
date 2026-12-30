@@ -14,7 +14,6 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -237,7 +236,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 		if (sectors < 2)
 			return;
 
-		PoseStack poseStack = graphics.pose();
+		PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null)
 			return;
@@ -315,7 +314,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 	}
 
 	private void renderDirectionIndicator(GuiGraphicsExtractor graphics, double theta) {
-		PoseStack poseStack = graphics.pose();
+		PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 
 		float r = 0.8f;
 		float g = 0.8f;
@@ -378,20 +377,28 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 		Color color = BACKGROUND_COLOR
 			.scaleAlpha(Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f));
 
-		guiGraphics.fillGradient(0, 0, this.width, this.height, color.getRGB());
+		guiGraphics.fillGradient(0, 0, this.width, this.height, color.getRGB(), color.getRGB());
 	}
 
 	@Override
+	public boolean keyReleased(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyReleased(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyReleased(int code, int scanCode, int modifiers) {
 		InputConstants.Key mouseKey = InputConstants.getKey(code, scanCode);
 		if (AllKeys.ROTATE_MENU.getKeybind().isActiveAndMatches(mouseKey)) {
 			submitChange();
 			return true;
 		}
-		return super.keyReleased(code, scanCode, modifiers);
+		return super.keyReleased(new net.minecraft.client.input.KeyEvent(code, scanCode, modifiers));
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
 		if (pButton == InputConstants.MOUSE_BUTTON_LEFT) {
 			submitChange();
@@ -401,7 +408,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 			return true;
 		}
 
-		return super.mouseClicked(pMouseX, pMouseY, pButton);
+		return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 	}
 
 	@Override

@@ -239,7 +239,7 @@ public class MaterialChecklist {
 		int stacks = amount / stackSize;
 		int remainder = amount % stackSize;
         MutableComponent tc = Component.empty();
-		tc.append(Component.translatable(item.getDescriptionId())
+		tc.append(Component.translatable(item.getItem().getDescriptionId())
 			.setStyle(Style.EMPTY
 				.withHoverEvent(new HoverEvent.ShowItem(item))));
 

@@ -127,8 +127,6 @@ public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState n
 				ConnectedInputHandler.toggleConnection(worldIn, pos, otherPos);
 			}
 		}
-
-		super.onRemove(state, worldIn, pos, newState, isMoving);
 	}
 
 	public static Pointing pointingFromFacing(Direction pointingFace, Direction blockFacing) {

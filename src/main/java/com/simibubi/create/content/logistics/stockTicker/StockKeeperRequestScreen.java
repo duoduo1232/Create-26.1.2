@@ -360,7 +360,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				}
 
 				if (tagSearch) {
-					if (stack.getTags()
+					if (stack.tags()
 						.anyMatch(key -> key.location()
 							.toString()
 							.contains(value)))
@@ -462,7 +462,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 	@Override
 	public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-		PoseStack ms = guiGraphics.pose();
+		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(guiGraphics);
 		ms.pushPose();
 		ms.translate(0, 0, -300);
 		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
@@ -474,7 +474,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		if (this != minecraft.screen)
 			return; // stencil buffer does not cooperate with ponders gui fade out
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		float currentScroll = itemScroll.getValue(partialTicks);
 		Couple<Integer> hoveredSlot = getHoveredSlot(mouseX, mouseY);
 
@@ -511,7 +511,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				.getYsize() - 1) * 25);
 			int entityX = x - 35 - entitySizeOffset;
 			int entityY = y + windowHeight - 47 - entitySizeOffsetY;
-			InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, entityX - 100, entityY - 100, entityX + 100,
+			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, entityX - 100, entityY - 100, entityX + 100,
 				entityY + 100, 50, 0, mouseX, Mth.clamp(mouseY, entityY - 50, entityY + 10), keeper);
 			ms.popPose();
 		}
@@ -532,18 +532,19 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			boolean drawGoggles = keeperBE.goggles;
 			PartialModel drawHat = AllPartialModels.LOGISTICS_HAT;
 			int hashCode = keeperBE.hashCode();
-			Lighting.setupForEntityInInventory();
+			// Lighting removed in 26.1.2
 
-			VertexConsumer cutout = graphics.bufferSource().getBuffer(RenderTypes.cutoutMovingBlock());
+			var _bs = minecraft.renderBuffers().bufferSource();
+			VertexConsumer cutout = _bs.getBuffer(RenderTypes.cutoutMovingBlock());
 			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
 				.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
 				.light(LightCoordsUtil.FULL_BRIGHT)
 				.renderInto(ms, cutout);
 
-			BlazeBurnerRenderer.renderShared(ms, null, graphics.bufferSource(), minecraft.level,
+			BlazeBurnerRenderer.renderShared(ms, null, _bs, minecraft.level,
 				keeperBE.getBlockState(), heatLevel, animation, horizontalAngle, canDrawFlame, drawGoggles, drawHat,
 				hashCode);
-			Lighting.setupFor3DItems();
+			// Lighting removed in 26.1.2
 			ms.popPose();
 		}
 
@@ -644,7 +645,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		// Search bar
 		AllGuiTextures.STOCK_KEEPER_REQUEST_SEARCH.render(graphics, x + 42, searchBox.getY() - 5);
-		searchBox.render(graphics, mouseX, mouseY, partialTicks);
+		searchBox.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 		if (searchBox.getValue()
 			.isBlank() && !searchBox.isFocused())
 			graphics.text(font, searchBox.getMessage(),
@@ -734,8 +735,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			ms.pushPose();
 			ms.translate(0, (currentScroll * rowHeight) / totalH * (windowH - 2), 0);
 			AllGuiTextures pad = AllGuiTextures.STOCK_KEEPER_REQUEST_SCROLL_PAD;
-			graphics.blit(pad.location, barX, barY, pad.getWidth(), barSize, pad.getStartX(), pad.getStartY(),
-				pad.getWidth(), pad.getHeight(), 256, 256);
+			graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pad.location, barX, barY, pad.getStartX(), pad.getStartY(),
+				pad.getWidth(), barSize, pad.getWidth(), pad.getHeight(), 256, 256);
 			AllGuiTextures.STOCK_KEEPER_REQUEST_SCROLL_TOP.render(graphics, barX, barY);
 			if (barSize > 16)
 				AllGuiTextures.STOCK_KEEPER_REQUEST_SCROLL_MID.render(graphics, barX, barY + barSize / 2 - 4);
@@ -795,7 +796,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 						.copy()));
 				graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
 			} else
-				graphics.renderTooltip(font, entry.stack, mouseX, mouseY);
+				graphics.setTooltipForNextFrame(font, entry.stack, mouseX, mouseY);
 		}
 
 		if (currentScroll < 1 && mouseY > besideSearchButtonY && mouseY <= besideSearchButtonY + 15) {
@@ -870,7 +871,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		boolean craftable = entry instanceof CraftableBigItemStack;
-		PoseStack ms = graphics.pose();
+		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 		ms.pushPose();
 
 		float scaleFromHover = 1;
@@ -884,7 +885,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		ms.translate(-18 / 2.0, -18 / 2.0, 0);
 		if (customCount != 0 || craftable)
 			GuiGameElement.of(stackWithCount)
-				.render(graphics);
+				.submit(graphics);
 		ms.popPose();
 
 		ms.pushPose();
@@ -935,7 +936,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 					xOffset = 84;
 					break;
 			}
-			graphics.blit(NUMBERS.location, 14 + x, 10, 0, NUMBERS.getStartX() + xOffset, NUMBERS.getStartY(),
+			graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, NUMBERS.location, 14 + x, 10, NUMBERS.getStartX() + xOffset, NUMBERS.getStartY(),
 				spriteWidth, NUMBERS.getHeight(), 256, 256);
 			x += spriteWidth - 1;
 		}
@@ -1092,6 +1093,10 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
 		boolean lmb = pButton == GLFW.GLFW_MOUSE_BUTTON_LEFT;
 		boolean rmb = pButton == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
@@ -1107,14 +1112,14 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		if (addressBox.isFocused()) {
-			boolean result = addressBox.mouseClicked(pMouseX, pMouseY, pButton);
+			boolean result = addressBox.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 			if (addressBox.isHovered() || result)
 				return result;
 			addressBox.setFocused(false);
 		}
 		if (searchBox.isFocused()) {
 			if (searchBox.isHovered())
-				return searchBox.mouseClicked(pMouseX, pMouseY, pButton);
+				return searchBox.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 			searchBox.setFocused(false);
 		}
 
@@ -1191,7 +1196,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		if (hoveredSlot == noneHovered || !lmb && !rmb)
-			return super.mouseClicked(pMouseX, pMouseY, pButton);
+			return super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false);
 
 		// Items
 		boolean orderClicked = hoveredSlot.getFirst() == -1;
@@ -1361,20 +1366,25 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		if (minecraft.isWindowActive()) {
 			double forceX = (barX + 2) / scaleX;
 			double forceY = Mth.clamp(pMouseY, minY, maxY) / scaleY;
-			GLFW.glfwSetCursorPos(window.getWindow(), forceX, forceY);
+			GLFW.glfwSetCursorPos(window.handle(), forceX, forceY);
 		}
 
 		return true;
 	}
 
 	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent _ev) {
+		return this.charTyped((char) _ev.codepoint(), 0);
+	}
+
 	public boolean charTyped(char pCodePoint, int pModifiers) {
 		if (ignoreTextInput)
 			return false;
-		if (addressBox.isFocused() && addressBox.charTyped(pCodePoint, pModifiers))
+		net.minecraft.client.input.CharacterEvent _cev = new net.minecraft.client.input.CharacterEvent(pCodePoint);
+		if (addressBox.isFocused() && addressBox.charTyped(_cev))
 			return true;
 		String s = searchBox.getValue();
-		if (!searchBox.charTyped(pCodePoint, pModifiers))
+		if (!searchBox.charTyped(_cev))
 			return false;
 		if (!Objects.equals(s, searchBox.getValue())) {
 			refreshSearchNextTick = true;
@@ -1385,6 +1395,10 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		ignoreTextInput = false;
 		if (!addressBox.isFocused() && !searchBox.isFocused() && minecraft.options.keyChat.matches(pKeyCode, pScanCode)) {
@@ -1409,7 +1423,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		String s = searchBox.getValue();
 		if (!searchBox.keyPressed(pKeyCode, pScanCode, pModifiers)) {
 			return searchBox.isFocused() && searchBox.isVisible() && pKeyCode != 256
-				|| super.keyPressed(pKeyCode, pScanCode, pModifiers);
+				|| super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 		}
 		if (!Objects.equals(s, searchBox.getValue())) {
 			refreshSearchNextTick = true;
@@ -1509,9 +1523,13 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
+	public boolean keyReleased(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyReleased(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
 		ignoreTextInput = false;
-		return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+		return super.keyReleased(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 
 	@Override

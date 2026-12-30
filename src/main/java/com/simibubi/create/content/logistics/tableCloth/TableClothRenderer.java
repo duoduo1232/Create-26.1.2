@@ -59,15 +59,12 @@ public class TableClothRenderer extends SmartBlockEntityRenderer<TableClothBlock
 				ms.mulPose(Axis.YP.rotationDegrees(-i * (360f / stacks.size()) - 45f));
 			}
 
-			BlockStateModel bakedModel = Minecraft.getInstance()
-				.getItemRenderer()
-				.getModel(entry, null, null, 0);
-			boolean blockItem = bakedModel.isGui3d();
+			boolean blockItem = com.simibubi.create.foundation.render.CreateItemRenderCompat.isGui3d(entry, blockEntity.getLevel());
 			if (!blockItem)
 				TransformStack.of(ms)
 					.rotate(-rotationInRadians + Mth.PI, Direction.UP);
 
-			DepotRenderer.item(ms, buffer, light, OverlayTexture.NO_OVERLAY, entry, 0,
+			DepotRenderer.renderItem(ms, buffer, light, OverlayTexture.NO_OVERLAY, entry, 0,
 				null, Vec3.atCenterOf(blockEntity.getBlockPos()), true);
 			ms.popPose();
 		}

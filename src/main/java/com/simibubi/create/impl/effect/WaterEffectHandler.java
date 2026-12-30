@@ -29,7 +29,7 @@ public class WaterEffectHandler implements OpenPipeEffectHandler {
 		BlockPos.betweenClosedStream(area).forEach(pos -> dowseFire(level, pos));
 	}
 
-	// Adapted from ThrownPotion
+	// Adapted from AbstractThrownPotion
 	private static void dowseFire(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		if (state.is(BlockTags.FIRE)) {

@@ -48,6 +48,10 @@ public class AddressEditBox extends EditBox {
 	}
 
 	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
+		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
+	}
+
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		if (destinationSuggestions.keyPressed(pKeyCode, pScanCode, pModifiers))
 			return true;
@@ -57,7 +61,7 @@ public class AddressEditBox extends EditBox {
 			mouseClicked(0, 0, 0);
 			return true;
 		}
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 
 	@Override
@@ -68,6 +72,10 @@ public class AddressEditBox extends EditBox {
 	}
 
 	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
+		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
+	}
+
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
 		if (pButton == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
 			if (isMouseOver(pMouseX, pMouseY)) {
@@ -77,7 +85,7 @@ public class AddressEditBox extends EditBox {
 		}
 
 		boolean wasFocused = isFocused();
-		if (super.mouseClicked(pMouseX, pMouseY, pButton)) {
+		if (super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false)) {
 			if (!wasFocused) {
 				setHighlightPos(0);
 				setCursorPosition(getValue().length());

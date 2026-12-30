@@ -31,12 +31,16 @@ public class CarriageContraptionEntityRenderer extends ContraptionEntityRenderer
 	}
 
 	@Override
-	public void render(CarriageContraptionEntity entity, float yaw, float partialTicks, PoseStack ms,
-		MultiBufferSource buffers, int overlay) {
+	public void submit(ContraptionEntityRenderer.State state, PoseStack ms, net.minecraft.client.renderer.SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+		if (!(state.entity instanceof CarriageContraptionEntity entity))
+			return;
 		if (!entity.validForRender || entity.firstPositionUpdate)
 			return;
 
-		super.render(entity, yaw, partialTicks, ms, buffers, overlay);
+		super.submit(state, ms, collector, camera);
+		float partialTicks = state.partialTicks;
+		net.minecraft.client.renderer.MultiBufferSource buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+		int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
 		Carriage carriage = entity.getCarriage();
 		if (carriage == null)

@@ -34,7 +34,7 @@ public class LogisticallyLinkedClientHandler {
 			|| !LogisticallyLinkedBlockItem.isTuned(mainHandItem))
 			return;
 
-		CompoundTag tag = mainHandItem.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = mainHandItem.get(DataComponents.BLOCK_ENTITY_DATA) != null ? mainHandItem.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId() : new net.minecraft.nbt.CompoundTag();
 		if (!com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))
 			return;
 

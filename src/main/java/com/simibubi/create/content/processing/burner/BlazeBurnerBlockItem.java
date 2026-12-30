@@ -16,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.random.WeightedEntry.Wrapper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -59,10 +58,7 @@ public class BlazeBurnerBlockItem extends BlockItem {
 		this.capturedBlaze = capturedBlaze;
 	}
 
-	@Override
-	public String getDescriptionId() {
-		return hasCapturedBlaze() ? super.getDescriptionId() : "item.create." + RegisteredObjectsHelper.getKeyOrThrow(this).getPath();
-	}
+	// getDescriptionId() is final in MC 26.1.2; configured via Item.Properties
 
 	@Override
 	public InteractionResult useOn(UseOnContext context) {

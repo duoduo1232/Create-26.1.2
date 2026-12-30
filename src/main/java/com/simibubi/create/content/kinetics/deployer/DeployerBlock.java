@@ -96,7 +96,6 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
 public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!isMoving && !state.is(newState.getBlock()))
 			withBlockEntityDo(worldIn, pos, DeployerBlockEntity::discardPlayer);
-		super.onRemove(state, worldIn, pos, newState, isMoving);
 	}
 
 	@Override

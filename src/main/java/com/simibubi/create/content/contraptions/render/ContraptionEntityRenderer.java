@@ -21,24 +21,25 @@ import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-import net.neoforged.neoforge.model.data.ModelData;
+import java.util.List;
 
-public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> extends EntityRenderer<C> {
+public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> extends EntityRenderer<C, ContraptionEntityRenderer.State> {
 	public static final SuperByteBufferCache.Compartment<Pair<Contraption, RenderType>> CONTRAPTION = new SuperByteBufferCache.Compartment<>();
 	private static final ThreadLocal<ThreadLocalObjects> THREAD_LOCAL_OBJECTS = ThreadLocal.withInitial(ThreadLocalObjects::new);
 
@@ -46,16 +47,27 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		super(context);
 	}
 
+	@Override
+	public State createRenderState() {
+		return new State();
+	}
+
+	@Override
+	public void extractRenderState(C entity, State state, float partialTicks) {
+		super.extractRenderState(entity, state, partialTicks);
+		state.entity = entity;
+		state.partialTicks = partialTicks;
+	}
+
 	public static CreateSuperByteBuffer getBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType renderType) {
 		return SuperByteBufferCache.getInstance().get(CONTRAPTION, Pair.of(contraption, renderType), () -> buildStructureBuffer(contraption, renderWorld, renderType));
 	}
 
 	private static CreateSuperByteBuffer buildStructureBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType layer) {
-		BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
-		ModelBlockRenderer renderer = dispatcher.getModelRenderer();
+		var modelSet = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+		ModelBlockRenderer renderer = new ModelBlockRenderer(true, true, Minecraft.getInstance().getBlockColors());
 		ThreadLocalObjects objects = THREAD_LOCAL_OBJECTS.get();
 
-		PoseStack poseStack = objects.poseStack;
 		RandomSource random = objects.random;
 		var clientContraption = contraption.getOrCreateClientContraptionLazy();
 		RenderedBlocks blocks = clientContraption.getRenderedBlocks();
@@ -63,31 +75,21 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		ShadedBlockSbbBuilder sbbBuilder = objects.sbbBuilder;
 		sbbBuilder.begin();
 
-		ModelBlockRenderer.enableCaching();
 		for (BlockPos pos : blocks.positions()) {
 			BlockState state = blocks.lookup().apply(pos);
 			if (state.getRenderShape() == RenderShape.MODEL) {
-				BlockStateModel model = dispatcher.getBlockModel(state);
-				ModelData modelData = renderWorld.getModelData(pos);
-				modelData = model.getModelData(renderWorld, pos, state, modelData);
+				BlockStateModel model = modelSet.get(state);
 				long randomSeed = state.getSeed(pos);
 				random.setSeed(randomSeed);
-				if (model.getRenderTypes(state, random, modelData).contains(layer)) {
-					poseStack.pushPose();
-					poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-					renderer.tesselateBlock(renderWorld, model, state, pos, poseStack, sbbBuilder, true, random, randomSeed, OverlayTexture.NO_OVERLAY, modelData, layer);
-					poseStack.popPose();
+				if (layer == RenderTypes.cutoutMovingBlock()) {
+					renderer.tesselateBlock(
+						(x, y, z, quad, qi) -> sbbBuilder.putBlockBakedQuad(x + pos.getX(), y + pos.getY(), z + pos.getZ(), quad, qi),
+						0, 0, 0, renderWorld, pos, state, model, randomSeed);
 				}
 			}
 		}
-		ModelBlockRenderer.clearCache();
 
-		return sbbBuilder.end();
-	}
-
-	@Override
-	public Identifier getTextureLocation(C entity) {
-		return null;
+		return CreateSuperByteBuffer.wrap(sbbBuilder.end());
 	}
 
 	@Override
@@ -104,9 +106,13 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 	}
 
 	@Override
-	public void render(C entity, float yaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffers,
-		int overlay) {
-		super.render(entity, yaw, partialTicks, poseStack, buffers, overlay);
+	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submit(state, poseStack, collector, camera);
+		if (state.entity == null)
+			return;
+		@SuppressWarnings("unchecked")
+		C entity = (C) state.entity;
+		float partialTicks = state.partialTicks;
 
 		Contraption contraption = entity.getContraption();
 		if (contraption == null) {
@@ -119,8 +125,12 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		ContraptionMatrices matrices = clientContraption.getMatrices();
 		matrices.setup(poseStack, entity);
 
+		MultiBufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
 		if (!VisualizationManager.supportsVisualization(level)) {
-			for (RenderType renderType : RenderType.chunkBufferLayers()) {
+			for (RenderType renderType : List.of(
+				RenderTypes.solidMovingBlock(),
+				RenderTypes.cutoutMovingBlock(),
+				RenderTypes.translucentMovingBlock())) {
 				CreateSuperByteBuffer sbb = getBuffer(contraption, renderWorld, renderType);
 				if (!sbb.isEmpty()) {
 					VertexConsumer vc = buffers.getBuffer(renderType);
@@ -141,6 +151,11 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		renderActors(level, renderWorld, contraption, matrices, buffers);
 
 		matrices.clear();
+	}
+
+	public static class State extends EntityRenderState {
+		public AbstractContraptionEntity entity;
+		public float partialTicks;
 	}
 
 	private static void renderActors(Level level, VirtualRenderWorld renderWorld, Contraption c,
@@ -170,7 +185,7 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 
 	private static class ThreadLocalObjects {
 		public final PoseStack poseStack = new PoseStack();
-		public final RandomSource random = RandomSource.createNewThreadLocalInstance();
+		public final RandomSource random = RandomSource.createThreadSafe();
 		public final ShadedBlockSbbBuilder sbbBuilder = ShadedBlockSbbBuilder.create();
 	}
 }

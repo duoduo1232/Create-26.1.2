@@ -323,7 +323,7 @@ public class FrogAndConveyorScenes {
 		@Override
 		protected void renderLast(PonderLevel world, MultiBufferSource buffer, GuiGraphicsExtractor graphics, float fade,
 								  float pt) {
-			PoseStack poseStack = graphics.pose();
+			PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
 			EntityRenderDispatcher entityrenderermanager = Minecraft.getInstance()
 				.getEntityRenderDispatcher();
 
@@ -357,13 +357,8 @@ public class FrogAndConveyorScenes {
 			poseStack.mulPose(Axis.ZP.rotationDegrees(90));
 			poseStack.scale(1.5f, 1.5f, 1.5f);
 			poseStack.translate(-0.1, 0.2, -0.6);
-			BlockStateModel bakedmodel = Minecraft.getInstance()
-				.getItemRenderer()
-				.getModel(wrench.getItem(), world, null, 0);
-			Minecraft.getInstance()
-				.getItemRenderer()
-				.render(wrench.getItem(), ItemDisplayContext.GROUND, false, poseStack, buffer,
-					lightCoordsFromFade(fade), OverlayTexture.NO_OVERLAY, bakedmodel);
+			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(wrench.getItem(), ItemDisplayContext.GROUND,
+				lightCoordsFromFade(fade), OverlayTexture.NO_OVERLAY, poseStack, buffer, world, 0);
 			poseStack.popPose();
 
 			entity.flapSpeed = 2;
