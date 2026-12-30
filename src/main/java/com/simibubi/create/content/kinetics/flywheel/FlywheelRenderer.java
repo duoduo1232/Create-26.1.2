@@ -7,7 +7,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -39,7 +39,7 @@ public class FlywheelRenderer extends KineticBlockEntityRenderer<FlywheelBlockEn
 
 	private void renderFlywheel(FlywheelBlockEntity be, PoseStack ms, int light, BlockState blockState, float angle,
 		VertexConsumer vb) {
-		SuperByteBuffer wheel = CachedBuffers.block(blockState);
+		CreateSuperByteBuffer wheel = com.simibubi.create.foundation.render.CreateCachedBuffers.block(blockState);
 		kineticRotationTransform(wheel, be, getRotationAxisOf(be), AngleHelper.rad(angle), light);
 		wheel.renderInto(ms, vb);
 	}

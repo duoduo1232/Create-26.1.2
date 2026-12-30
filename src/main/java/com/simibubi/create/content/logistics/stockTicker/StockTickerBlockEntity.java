@@ -82,10 +82,10 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
-			AllBlockEntityTypes.STOCK_TICKER.get(),
-			(be, context) -> be.receivedPayments
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.STOCK_TICKER.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.receivedPayments)
+	);
 
 		// [26.1.2-port] CC:Tweaked peripheral capability disabled
 	}
@@ -157,7 +157,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		super.write(tag, registries, clientPacket);
 		tag.putString("PreviousAddress", previouslyUsedAddress);
 		tag.put("ReceivedPayments", receivedPayments.serializeNBT(registries));
-		tag.put("Categories", NBTHelper.writeItemList(categories, registries));
+		tag.put("Categories", com.simibubi.create.foundation.utility.CreateNbtHelper.writeItemList(categories, registries));
 		tag.put("HiddenCategories", NBTHelper.writeCompoundList(hiddenCategoriesByPlayer.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
 			c.putUUID("Id", e.getKey());
@@ -174,12 +174,12 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		super.read(tag, registries, clientPacket);
 		previouslyUsedAddress = tag.getStringOr("PreviousAddress", "");
 		receivedPayments.deserializeNBT(registries, tag.getCompoundOrEmpty("ReceivedPayments"));
-		categories = NBTHelper.readItemList(tag.getListOrEmpty("Categories"), registries);
+		categories = com.simibubi.create.foundation.utility.CreateNbtHelper.readItemList(tag.getListOrEmpty("Categories"), registries);
 		categories.removeIf(stack -> !stack.isEmpty() && !(stack.getItem() instanceof FilterItem));
 		hiddenCategoriesByPlayer.clear();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("HiddenCategories"),
-			c -> hiddenCategoriesByPlayer.put(c.getUUID("Id"), IntStream.of(c.getIntArray("Indices"))
+			c -> hiddenCategoriesByPlayer.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"), IntStream.of(c.getIntArray("Indices"))
 				.boxed()
 				.toList()));
 

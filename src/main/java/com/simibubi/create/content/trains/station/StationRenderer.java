@@ -14,7 +14,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.Transform;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -99,8 +99,8 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 				}
 
 			if (valid != -1) {
-				int lightColor = LevelRenderer.getLightColor(level, currentPos);
-				SuperByteBuffer sbb = CachedBuffers.partial(assemblyOverlay, trackState);
+				int lightColor = LevelRenderer.getLightCoords(level, currentPos);
+				CreateSuperByteBuffer sbb = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(assemblyOverlay, trackState);
 				sbb.color(valid);
 				sbb.light(lightColor);
 				sbb.renderInto(ms, vb);
@@ -116,7 +116,7 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 								  MultiBufferSource buffer, int light, int overlay) {
 		if (!be.resolveFlagAngle())
 			return;
-		SuperByteBuffer flagBB = CachedBuffers.partial(flag, be.getBlockState());
+		CreateSuperByteBuffer flagBB = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(flag, be.getBlockState());
 		transformFlag(flagBB, be, partialTicks, be.flagYRot, be.flagFlipped);
 		flagBB.translate(0.5f / 16, 0, 0)
 			.rotateYDegrees(be.flagFlipped ? 0 : 180)
@@ -142,7 +142,6 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 			.rotateXDegrees((flipped ? 1 : -1) * (progress * 90 + 270));
 	}
 
-	@Override
 	public boolean shouldRenderOffScreen(StationBlockEntity pBlockEntity) {
 		return true;
 	}

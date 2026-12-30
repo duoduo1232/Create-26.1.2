@@ -29,7 +29,7 @@ public class ConversionRecipe extends StandardProcessingRecipe<RecipeWrapper> {
 			.withItemIngredients(Ingredient.of(from))
 			.withSingleItemOutput(to)
 			.build();
-		return new RecipeHolder<>(recipeId, recipe);
+		return new RecipeHolder<>(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, recipeId), recipe);
 	}
 
 	public ConversionRecipe(ProcessingRecipeParams params) {

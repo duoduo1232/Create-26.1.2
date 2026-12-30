@@ -26,8 +26,11 @@ public class SmartChuteBlock extends AbstractChuteBlock {
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
 	@Override
-	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
-		boolean isMoving) {
+	protected void neighborChanged(BlockState _s, Level _l, BlockPos _p, Block _b, @org.jetbrains.annotations.Nullable net.minecraft.world.level.redstone.Orientation _o, boolean _m) {
+		this.neighborChanged(_s, _l, _p, _b, _p, _m);
+	}
+
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 		if (level.isClientSide())
 			return;

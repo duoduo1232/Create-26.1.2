@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-public abstract class ZapperScreen extends AbstractSimiScreen {
+public abstract class ZapperScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	protected final Component patternSection = CreateLang.translateDirect("gui.terrainzapper.patternSection");
 
@@ -101,7 +101,7 @@ public abstract class ZapperScreen extends AbstractSimiScreen {
 	}
 
 	protected void drawOnBackground(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.drawString(font, title, x + (background.getWidth() - font.width(title)) / 2, y + 4, 0x54214F, false);
+		graphics.text(font, title, x + (background.getWidth() - font.width(title)) / 2, y + 4, 0x54214F, false);
 	}
 
 	@Override
@@ -121,7 +121,7 @@ public abstract class ZapperScreen extends AbstractSimiScreen {
 		GuiGameElement.of(zapper)
 			.scale(4)
 			.at(x + background.getWidth(), y + background.getHeight() - 48, -200)
-			.render(graphics);
+			.submit(graphics);
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
@@ -135,7 +135,7 @@ public abstract class ZapperScreen extends AbstractSimiScreen {
 		BlockState state = zapper.getOrDefault(AllDataComponents.SHAPER_BLOCK_USED, Blocks.AIR.defaultBlockState());;
 
 		GuiGameElement.of(state)
-			.render(graphics);
+			.submit(graphics);
 		ms.popPose();
 	}
 

@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -35,7 +35,7 @@ public class AnalogLeverRenderer extends SafeBlockEntityRenderer<AnalogLeverBloc
 		VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
 
 		// Handle
-		SuperByteBuffer handle = CachedBuffers.partial(AllPartialModels.ANALOG_LEVER_HANDLE, leverState);
+		CreateSuperByteBuffer handle = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.ANALOG_LEVER_HANDLE, leverState);
 		float angle = (float) ((state / 15) * 90 / 180 * Math.PI);
 		transform(handle, leverState).translate(1 / 2f, 1 / 16f, 1 / 2f)
 				.rotate(angle, Direction.EAST)
@@ -45,13 +45,13 @@ public class AnalogLeverRenderer extends SafeBlockEntityRenderer<AnalogLeverBloc
 
 		// Indicator
 		int color = Color.mixColors(0x2C0300, 0xCD0000, state / 15f);
-		SuperByteBuffer indicator = transform(CachedBuffers.partial(AllPartialModels.ANALOG_LEVER_INDICATOR, leverState), leverState);
+		CreateSuperByteBuffer indicator = transform(com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.ANALOG_LEVER_INDICATOR, leverState), leverState);
 		indicator.light(light)
 				.color(color)
 				.renderInto(ms, vb);
 	}
 
-	private SuperByteBuffer transform(SuperByteBuffer buffer, BlockState leverState) {
+	private CreateSuperByteBuffer transform(CreateSuperByteBuffer buffer, BlockState leverState) {
 		AttachFace face = leverState.getValue(AnalogLeverBlock.FACE);
 		float rX = face == AttachFace.FLOOR ? 0 : face == AttachFace.WALL ? 90 : 180;
 		float rY = AngleHelper.horizontalAngle(leverState.getValue(AnalogLeverBlock.FACING));

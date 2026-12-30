@@ -73,7 +73,12 @@ public class ValveHandleBlock extends HandCrankBlock {
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
+	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
+		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
+		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
+	}
+
+public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
 		if (!(pNewState.getBlock() instanceof ValveHandleBlock))
 			super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
 	}

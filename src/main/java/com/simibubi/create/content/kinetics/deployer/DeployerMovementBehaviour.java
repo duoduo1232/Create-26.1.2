@@ -183,7 +183,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 
 		Pair<BlockPos, Float> blockBreakingProgress = player.blockBreakingProgress;
 		if (blockBreakingProgress != null) {
-			int timer = context.data.getInt("Timer");
+			int timer = context.data.getIntOr("Timer", 0);
 			if (timer < 20) {
 				timer++;
 				context.data.putInt("Timer", timer);
@@ -250,13 +250,13 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 		Inventory inv = player.getInventory();
 		FilterItemStack filter = context.getFilterFromBE();
 
-		for (List<ItemStack> list : Arrays.asList(inv.armor, inv.offhand, inv.items)) {
+		for (List<ItemStack> list : Arrays.asList(inv.armor, inv.offhand, inv.getNonEquipmentItems())) {
 			for (int i = 0; i < list.size(); ++i) {
 				ItemStack itemstack = list.get(i);
 				if (itemstack.isEmpty())
 					continue;
 
-				if (list == inv.items && i == inv.selected && filter.test(context.world, itemstack))
+				if (list == inv.getNonEquipmentItems() && i == inv.getSelectedSlot() && filter.test(context.world, itemstack))
 					continue;
 
 				collectOrDropItem(context, itemstack);
@@ -270,7 +270,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 		DeployerFakePlayer player = getPlayer(context);
 		if (player == null)
 			return;
-		context.data.put("HeldItem", player.getMainHandItem().saveOptional(context.world.registryAccess()));
+		context.data.put("HeldItem", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(player.getMainHandItem(), context.world.registryAccess()));
 	}
 
 	private DeployerFakePlayer getPlayer(MovementContext context) {
@@ -282,7 +282,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 				.load(context.blockEntityData.getListOrEmpty("Inventory"));
 			if (context.data.contains("HeldItem"))
 				deployerFakePlayer.setItemInHand(InteractionHand.MAIN_HAND,
-					com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(context.world.registryAccess(), context.data.getCompound("HeldItem")));
+					com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(context.world.registryAccess(), context.data.getCompoundOrEmpty("HeldItem")));
 			context.blockEntityData.remove("Inventory");
 			context.temporaryData = deployerFakePlayer;
 		}

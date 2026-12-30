@@ -144,8 +144,12 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 	}
 
 	@Override
-	public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState,
-								  LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos) {
+	protected BlockState updateShape(BlockState _s, net.minecraft.world.level.LevelReader _lr, net.minecraft.world.level.ScheduledTickAccess _sta, BlockPos _p, Direction _d, BlockPos _np, BlockState _ns, net.minecraft.util.RandomSource _r) {
+		if (_lr instanceof LevelAccessor _la) return this.updateShape(_s, _d, _ns, _la, _p, _np);
+		return _s;
+	}
+
+	public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos) {
 		if (pDirection == Direction.DOWN && pNeighborState.getBlock() != this)
 			withBlockEntityDo(pLevel, pCurrentPos, FluidTankBlockEntity::updateBoilerTemperature);
 		return pState;
@@ -165,7 +169,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 		if (be == null)
 			return InteractionResult.FAIL;
 
-		IFluidHandler tankCapability = level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
+		IFluidHandler tankCapability = com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, be.getBlockPos(), null);
 		if (tankCapability == null)
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		FluidStack prevFluidInTank = tankCapability.getFluidInTank(0)
@@ -257,7 +261,12 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
+		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
+		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
+	}
+
+public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (state.hasBlockEntity() && (state.getBlock() != newState.getBlock() || !newState.hasBlockEntity())) {
 			BlockEntity be = world.getBlockEntity(pos);
 			if (!(be instanceof FluidTankBlockEntity tankBE))
@@ -347,6 +356,10 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 	}
 
 	@Override
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+		return this.getAnalogOutputSignal(_s, _l, _p);
+	}
+
 	public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
 		return getBlockEntityOptional(worldIn, pos).map(FluidTankBlockEntity::getControllerBE)
 			.map(be -> ComparatorUtil.fractionToRedstoneLevel(be.getFillState()))

@@ -16,9 +16,8 @@ public record BlueprintAssignCompleteRecipePacket(Identifier recipeId) implement
 	@Override
 	public void handle(ServerPlayer player) {
 		if (player.containerMenu instanceof BlueprintMenu c) {
-			player.level()
-					.getRecipeManager()
-					.byKey(recipeId)
+			com.simibubi.create.foundation.recipe.CreateRecipeCompat
+					.byKey(player.level(), recipeId)
 					.ifPresent(r -> BlueprintItem.assignCompleteRecipe(c.player.level(), c.ghostInventory, r.value()));
 		}
 	}

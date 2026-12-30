@@ -10,24 +10,24 @@ public class AnimatedMillstone extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = graphics.pose();
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 0);
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset, yOffset);
 		AllGuiTextures.JEI_SHADOW.render(graphics, -16, 13);
-		matrixStack.translate(-2, 18, 0);
+		matrixStack.translate(-2, 18);
 		int scale = 22;
 
 		blockElement(AllPartialModels.MILLSTONE_COG)
 			.rotateBlock(22.5, getCurrentAngle() * 2, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		blockElement(AllBlocks.MILLSTONE.getDefaultState())
 			.rotateBlock(22.5, 22.5, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

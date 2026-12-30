@@ -75,10 +75,10 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
-			AllBlockEntityTypes.CRUSHING_WHEEL_CONTROLLER.get(),
-			(be, context) -> be.inventory
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.CRUSHING_WHEEL_CONTROLLER.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.inventory)
+	);
 	}
 
 	@Override
@@ -291,7 +291,7 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 			particleData = new BlockParticleOption(ParticleTypes.BLOCK, ((BlockItem) stack.getItem()).getBlock()
 				.defaultBlockState());
 		else
-			particleData = new ItemParticleOption(ParticleTypes.ITEM, stack);
+			particleData = new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack));
 
 		RandomSource r = level.getRandom();
 		for (int i = 0; i < 4; i++)
@@ -314,8 +314,8 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 					ItemHelper.addToList(stack, list);
 				}
 			}
-			if (input.hasCraftingRemainingItem()) {
-				ItemHelper.addToList(input.getCraftingRemainingItem(), list);
+			if (com.simibubi.create.foundation.utility.CreateNbtHelper.hasCraftingRemainder(input)) {
+				ItemHelper.addToList(com.simibubi.create.foundation.utility.CreateNbtHelper.getCraftingRemainder(input), list);
 			}
 			for (int slot = 0; slot < list.size() && slot + 1 < inventory.getSlots(); slot++)
 				inventory.setStackInSlot(slot + 1, list.get(slot));

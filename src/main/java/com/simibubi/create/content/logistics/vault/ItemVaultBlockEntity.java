@@ -68,15 +68,15 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.ITEM_VAULT.get(),
-				(be, context) -> {
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.ITEM_VAULT.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> {
 					be.initCapability();
 					if (be.itemCapability == null)
 						return null;
 					return be.itemCapability.getCapability();
-				}
-		);
+				})
+	);
 	}
 
 	@Override

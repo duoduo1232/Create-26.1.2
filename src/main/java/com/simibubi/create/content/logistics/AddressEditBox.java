@@ -102,19 +102,19 @@ public class AddressEditBox extends EditBox {
 
 	@Override
 	public void renderWidget(GuiGraphicsExtractor pGuiGraphicsExtractor, int pMouseX, int pMouseY, float pPartialTick) {
-		super.renderWidget(pGuiGraphicsExtractor, pMouseX, pMouseY, pPartialTick);
-		PoseStack matrixStack = pGuiGraphicsExtractor.pose();
-		matrixStack.pushPose();
-		matrixStack.translate(0, 0, 500);
+		super.extractWidgetRenderState(pGuiGraphicsExtractor, pMouseX, pMouseY, pPartialTick);
+		org.joml.Matrix3x2fStack matrixStack = pGuiGraphicsExtractor.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(0, 0);
 		destinationSuggestions.render(pGuiGraphicsExtractor, pMouseX, pMouseY);
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 
 		if (!destinationSuggestions.isEmpty())
 			return;
 
 		int itemX = getX() + width + 4;
 		int itemY = getY() - 4;
-		pGuiGraphicsExtractor.renderItem(AllBlocks.CLIPBOARD.asStack(), itemX, itemY);
+		pGuiGraphicsExtractor.item(AllBlocks.CLIPBOARD.asStack(), itemX, itemY);
 		if (pMouseX >= itemX && pMouseX < itemX + 16 && pMouseY >= itemY && pMouseY < itemY + 16) {
 			List<Component> promiseTip = List.of();
 			promiseTip = List.of(CreateLang.translate("gui.address_box.clipboard_tip")
@@ -132,7 +132,7 @@ public class AddressEditBox extends EditBox {
 				CreateLang.translate("gui.address_box.clipboard_tip_4")
 					.style(ChatFormatting.DARK_GRAY)
 					.component());
-			pGuiGraphicsExtractor.renderComponentTooltip(Minecraft.getInstance().font, promiseTip, pMouseX, pMouseY);
+			pGuiGraphicsExtractor.setComponentTooltipForNextFrame(Minecraft.getInstance().font, promiseTip, pMouseX, pMouseY);
 		}
 	}
 

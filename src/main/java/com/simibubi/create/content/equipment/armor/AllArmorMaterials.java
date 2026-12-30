@@ -1,85 +1,70 @@
 package com.simibubi.create.content.equipment.armor;
 
 import java.util.EnumMap;
-import java.util.List;
-import java.util.function.Supplier;
 
-import com.simibubi.create.AllItems;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.Create;
 
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 import org.jetbrains.annotations.ApiStatus.Internal;
 
 public class AllArmorMaterials {
-	private static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Create.ID);
+	private static final TagKey<Item> CARDBOARD_REPAIR = TagKey.create(Registries.ITEM, Create.asResource("cardboard"));
 
-	public static final Holder<ArmorMaterial> COPPER = register(
-				"copper",
-				new int[] { 2, 4, 3, 1, 4 },
-				7,
-				AllSoundEvents.COPPER_ARMOR_EQUIP.getMainEventHolder(),
-				0.0F,
-				0.0F,
-				() -> Ingredient.of(Items.COPPER_INGOT)
-			);
-
-	public static final Holder<ArmorMaterial> CARDBOARD = register(
-				"cardboard",
-				new int[] { 1, 1, 1, 1, 2 },
-				4,
-				SoundEvents.ARMOR_EQUIP_LEATHER,
-				0.0F,
-				0.0F,
-				() -> Ingredient.of(AllItems.CARDBOARD)
+	public static final ArmorMaterial COPPER = create(
+		"copper",
+		15,
+		new int[] { 2, 4, 3, 1, 4 },
+		7,
+		AllSoundEvents.COPPER_ARMOR_EQUIP.getMainEventHolder(),
+		0.0F,
+		0.0F,
+		ItemTags.COPPER_TOOL_MATERIALS
 	);
 
-	private static Holder<ArmorMaterial> register(
-			String name,
-			int[] defense,
-			int enchantmentValue,
-			Holder<SoundEvent> equipSound,
-			float toughness,
-			float knockbackResistance,
-			Supplier<Ingredient> repairIngredient
-	) {
-		List<ArmorMaterial.Layer> list = List.of(new ArmorMaterial.Layer(Create.asResource(name)));
-		return register(name, defense, enchantmentValue, equipSound, toughness, knockbackResistance, repairIngredient, list);
-	}
+	public static final ArmorMaterial CARDBOARD = create(
+		"cardboard",
+		5,
+		new int[] { 1, 1, 1, 1, 2 },
+		4,
+		SoundEvents.ARMOR_EQUIP_LEATHER,
+		0.0F,
+		0.0F,
+		CARDBOARD_REPAIR
+	);
 
-	private static Holder<ArmorMaterial> register(
-			String name,
-			int[] defense,
-			int enchantmentValue,
-			Holder<SoundEvent> equipSound,
-			float toughness,
-			float knockbackResistance,
-			Supplier<Ingredient> repairIngridient,
-			List<ArmorMaterial.Layer> layers
+	private static ArmorMaterial create(
+		String name,
+		int durability,
+		int[] defense,
+		int enchantmentValue,
+		net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> equipSound,
+		float toughness,
+		float knockbackResistance,
+		TagKey<Item> repairIngredient
 	) {
-		EnumMap<ArmorItem.Type, Integer> enummap = new EnumMap<>(ArmorItem.Type.class);
-
-		for (ArmorItem.Type armoritem$type : ArmorItem.Type.values()) {
-			enummap.put(armoritem$type, defense[armoritem$type.ordinal()]);
+		EnumMap<ArmorType, Integer> map = new EnumMap<>(ArmorType.class);
+		ArmorType[] values = ArmorType.values();
+		for (int i = 0; i < values.length && i < defense.length; i++) {
+			map.put(values[i], defense[i]);
 		}
-
-		return ARMOR_MATERIALS.register(name,
-				() -> new ArmorMaterial(enummap, enchantmentValue, equipSound, repairIngridient, layers, toughness, knockbackResistance)
-		);
+		ResourceKey<EquipmentAsset> assetKey = ResourceKey.create(EquipmentAssets.ROOT_ID, Create.asResource(name));
+		return new ArmorMaterial(durability, map, enchantmentValue, equipSound, toughness, knockbackResistance, repairIngredient, assetKey);
 	}
 
 	@Internal
 	public static void register(IEventBus eventBus) {
-		ARMOR_MATERIALS.register(eventBus);
+		// ArmorMaterial is no longer a registered object in MC 26.1.2.
 	}
 }

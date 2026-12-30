@@ -31,7 +31,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
-public class RadialToolboxMenu extends AbstractSimiScreen {
+public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	private State state;
 	private int ticksOpen;
@@ -77,9 +77,9 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 		if (renderCenterSlot && distance <= 150)
 			hoveredSlot = UNEQUIP;
 
-		PoseStack ms = graphics.pose();
-		ms.pushPose();
-		ms.translate(width / 2, height / 2, 0);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(width / 2, height / 2);
 		Component tip = null;
 
 		if (state == State.DETACH) {
@@ -88,50 +88,50 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 			if (hoveredX > -20 && hoveredX < 20 && hoveredY > -80 && hoveredY < -20)
 				hoveredSlot = UNEQUIP;
 
-			ms.pushPose();
+			ms.pushMatrix();
 			AllGuiTextures.TOOLBELT_INACTIVE_SLOT.render(graphics, -12, -12);
 			GuiGameElement.of(AllBlocks.TOOLBOXES.get(DyeColor.BROWN)
 				.asStack())
 				.at(-9, -9)
-				.render(graphics);
+				.submit(graphics);
 
-			ms.translate(0, -40 + (10 * (1 - fade) * (1 - fade)), 0);
+			ms.translate(0, -40 + (10 * (1 - fade) * (1 - fade)));
 			AllGuiTextures.TOOLBELT_SLOT.render(graphics, -12, -12);
-			ms.translate(-0.5, 0.5, 0);
+			ms.translate(-0.5, 0.5);
 			AllIcons.I_DISABLE.render(graphics, -9, -9);
-			ms.translate(0.5, -0.5, 0);
+			ms.translate(0.5, -0.5);
 			if (!scrollMode && hoveredSlot == UNEQUIP) {
 				AllGuiTextures.TOOLBELT_SLOT_HIGHLIGHT.render(graphics, -13, -13);
 				tip = CreateLang.translateDirect("toolbox.detach")
 					.withStyle(ChatFormatting.GOLD);
 			}
-			ms.popPose();
+			ms.popMatrix();
 
 		} else {
 
 			if (hoveredX > 60 && hoveredX < 100 && hoveredY > -20 && hoveredY < 20)
 				hoveredSlot = DEPOSIT;
 
-			ms.pushPose();
-			ms.translate(80 + (-5 * (1 - fade) * (1 - fade)), 0, 0);
+			ms.pushMatrix();
+			ms.translate(80 + (-5 * (1 - fade) * (1 - fade)), 0);
 			AllGuiTextures.TOOLBELT_SLOT.render(graphics, -12, -12);
-			ms.translate(-0.5, 0.5, 0);
+			ms.translate(-0.5, 0.5);
 			AllIcons.I_TOOLBOX.render(graphics, -9, -9);
-			ms.translate(0.5, -0.5, 0);
+			ms.translate(0.5, -0.5);
 			if (!scrollMode && hoveredSlot == DEPOSIT) {
 				AllGuiTextures.TOOLBELT_SLOT_HIGHLIGHT.render(graphics, -13, -13);
 				tip = CreateLang.translateDirect(state == State.SELECT_BOX ? "toolbox.depositAll" : "toolbox.depositBox")
 					.withStyle(ChatFormatting.GOLD);
 			}
-			ms.popPose();
+			ms.popMatrix();
 
 			for (int slot = 0; slot < 8; slot++) {
-				ms.pushPose();
+				ms.pushMatrix();
 				TransformStack.of(ms)
 					.rotateZDegrees(slot * 45 - 45)
 					.translate(0, -40 + (10 * (1 - fade) * (1 - fade)), 0)
 					.rotateZDegrees(-slot * 45 + 45);
-				ms.translate(-12, -12, 0);
+				ms.translate(-12, -12);
 
 				if (state == State.SELECT_ITEM || state == State.SELECT_ITEM_UNEQUIP) {
 					ToolboxInventory inv = selectedBox.inventory;
@@ -145,7 +145,7 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 							.render(graphics, 0, 0);
 						GuiGameElement.of(stackInSlot)
 							.at(3, 3)
-							.render(graphics);
+							.submit(graphics);
 
 						if (slot == (scrollMode ? scrollSlot : hoveredSlot) && !empty) {
 							AllGuiTextures.TOOLBELT_SLOT_HIGHLIGHT.render(graphics, -1, -1);
@@ -162,7 +162,7 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 						GuiGameElement.of(AllBlocks.TOOLBOXES.get(toolboxBlockEntity.getColor())
 							.asStack())
 							.at(3, 3)
-							.render(graphics);
+							.submit(graphics);
 
 						if (slot == (scrollMode ? scrollSlot : hoveredSlot)) {
 							AllGuiTextures.TOOLBELT_SLOT_HIGHLIGHT.render(graphics, -1, -1);
@@ -173,11 +173,11 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 
 				}
 
-				ms.popPose();
+				ms.popMatrix();
 			}
 
 			if (renderCenterSlot) {
-				ms.pushPose();
+				ms.pushMatrix();
 				AllGuiTextures.TOOLBELT_SLOT.render(graphics, -12, -12);
 				(scrollMode ? AllIcons.I_REFRESH : AllIcons.I_FLIP).render(graphics, -9, -9);
 				if (!scrollMode && UNEQUIP == hoveredSlot) {
@@ -186,10 +186,10 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 						.getHoverName())
 						.withStyle(ChatFormatting.GOLD);
 				}
-				ms.popPose();
+				ms.popMatrix();
 			}
 		}
-		ms.popPose();
+		ms.popMatrix();
 
 		if (tip != null) {
 			int i1 = (int) (fade * 255.0F);
@@ -197,16 +197,13 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 				i1 = 255;
 
 			if (i1 > 8) {
-				ms.pushPose();
+				ms.pushMatrix();
 				ms.translate((float) (width / 2), (float) (height - 68), 0.0F);
-				RenderSystem.enableBlend();
-				RenderSystem.defaultBlendFunc();
 				int k1 = 16777215;
 				int k = i1 << 24 & -16777216;
 				int l = font.width(tip);
-				graphics.drawString(font, tip, Math.round(-l / 2f), -4, k1 | k, false);
-				RenderSystem.disableBlend();
-				ms.popPose();
+				graphics.text(font, tip, Math.round(-l / 2f), -4, k1 | k, false);
+				ms.popMatrix();
 			}
 		}
 
@@ -217,7 +214,7 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
 		Color color = BACKGROUND_COLOR
 				.scaleAlpha(Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f));
 
-		pGuiGraphicsExtractor.fillGradient(0, 0, this.width, this.height, color.getRGB(), color.getRGB());
+		pGuiGraphicsExtractor.fillGradient(0, 0, this.width, this.height, color.getRGB());
 	}
 
 	@Override

@@ -34,7 +34,7 @@ public class StationMarker {
 	public static StationMarker load(CompoundTag tag, HolderLookup.Provider registries) {
 		BlockPos source = NBTHelper.readBlockPos(tag, "source");
 		BlockPos target = NBTHelper.readBlockPos(tag, "target");
-		Component name = Component.Serializer.fromJson(tag.getStringOr("name", ""), registries);
+		Component name = com.simibubi.create.foundation.utility.CreateComponentSerializer.fromJson(tag.getStringOr("name", ""), registries);
 		if (name == null) name = CommonComponents.EMPTY;
 
 		return new StationMarker(source, target, name);
@@ -56,7 +56,7 @@ public class StationMarker {
 		CompoundTag tag = new CompoundTag();
 		tag.put("source", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(source));
 		tag.put("target", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(target));
-		tag.putString("name", Component.Serializer.toJson(name, registries));
+		tag.putString("name", com.simibubi.create.foundation.utility.CreateComponentSerializer.toJson(name, registries));
 
 		return tag;
 	}

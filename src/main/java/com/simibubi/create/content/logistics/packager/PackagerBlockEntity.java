@@ -115,10 +115,10 @@ public class PackagerBlockEntity extends SmartBlockEntity implements Clearable {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
-			AllBlockEntityTypes.PACKAGER.get(),
-			(be, context) -> be.inventory
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.PACKAGER.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.inventory)
+	);
 
 		// [26.1.2-port] CC:Tweaked peripheral capability disabled
 	}

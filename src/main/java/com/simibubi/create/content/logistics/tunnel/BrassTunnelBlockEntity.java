@@ -97,10 +97,10 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.BRASS_TUNNEL.get(),
-				(be, context) -> be.tunnelCapability
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.BRASS_TUNNEL.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.tunnelCapability)
+	);
 	}
 
 	@Override
@@ -752,7 +752,7 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 		if (beltCapability == null) {
 			BlockEntity blockEntity = level.getBlockEntity(worldPosition.below());
 			if (blockEntity != null)
-				beltCapability = level.getCapability(Capabilities.ItemHandler.BLOCK, blockEntity.getBlockPos(), null);
+				beltCapability = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, blockEntity.getBlockPos(), null);
 		}
 		return beltCapability;
 	}

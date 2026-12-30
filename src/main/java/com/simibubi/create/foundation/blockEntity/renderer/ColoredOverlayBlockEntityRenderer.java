@@ -4,7 +4,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -21,15 +21,15 @@ public abstract class ColoredOverlayBlockEntityRenderer<T extends BlockEntity> e
 
 		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
 
-		SuperByteBuffer render = render(getOverlayBuffer(be), getColor(be, partialTicks), light);
+		CreateSuperByteBuffer render = render(getOverlayBuffer(be), getColor(be, partialTicks), light);
 		render.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 	}
 
 	protected abstract int getColor(T be, float partialTicks);
 
-	protected abstract SuperByteBuffer getOverlayBuffer(T be);
+	protected abstract CreateSuperByteBuffer getOverlayBuffer(T be);
 
-	public static SuperByteBuffer render(SuperByteBuffer buffer, int color, int light) {
+	public static CreateSuperByteBuffer render(CreateSuperByteBuffer buffer, int color, int light) {
 		return buffer.color(color).light(light);
 	}
 

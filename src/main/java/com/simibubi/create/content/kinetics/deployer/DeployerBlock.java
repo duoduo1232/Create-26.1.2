@@ -88,7 +88,12 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
+		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
+		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
+	}
+
+public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!isMoving && !state.is(newState.getBlock()))
 			withBlockEntityDo(worldIn, pos, DeployerBlockEntity::discardPlayer);
 		super.onRemove(state, worldIn, pos, newState, isMoving);
@@ -98,7 +103,7 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		ItemStack heldByPlayer = stack.copy();
 
-		IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
+		IPlacementHelper placementHelper = PlacementHelpers.get().get(placementHelperId);
 		if (!player.isShiftKeyDown() && player.mayBuild()) {
 			if (placementHelper.matchesItem(heldByPlayer) && placementHelper.getOffset(player, level, state, pos, hitResult)
 				.placeInWorld(level, (BlockItem) heldByPlayer.getItem(), player, hand, hitResult)
@@ -151,8 +156,11 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, BlockPos p_220069_5_,
-								boolean p_220069_6_) {
+	protected void neighborChanged(BlockState _s, Level _l, BlockPos _p, Block _b, @org.jetbrains.annotations.Nullable net.minecraft.world.level.redstone.Orientation _o, boolean _m) {
+		this.neighborChanged(_s, _l, _p, _b, _p, _m);
+	}
+
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, BlockPos p_220069_5_, boolean p_220069_6_) {
 		withBlockEntityDo(world, pos, DeployerBlockEntity::redstoneUpdate);
 	}
 

@@ -82,14 +82,14 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
-				AllBlockEntityTypes.FLUID_TANK.get(),
-				(be, context) -> {
+		Capabilities.Fluid.BLOCK,
+		AllBlockEntityTypes.FLUID_TANK.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptFluid((be, context) -> {
 					if (be.fluidCapability == null)
 						be.refreshCapability();
 					return be.fluidCapability;
-				}
-		);
+				})
+	);
 	}
 
 	protected SmartFluidTank createInventory() {
@@ -404,7 +404,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		if (controllerBE.boiler.addToGoggleTooltip(tooltip, isPlayerSneaking, controllerBE.getTotalTankSize()))
 			return true;
 		return containedFluidTooltip(tooltip, isPlayerSneaking,
-			level.getCapability(Capabilities.FluidHandler.BLOCK, controllerBE.getBlockPos(), null));
+			com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, controllerBE.getBlockPos(), null));
 	}
 
 	@Override

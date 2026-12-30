@@ -51,11 +51,15 @@ public class EncasedShaftBlock extends AbstractEncasedShaftBlock
 	}
 
 	@Override
+	protected ItemStack getCloneItemStack(LevelReader _l, BlockPos _p, BlockState _s, boolean _d) {
+		return this.getCloneItemStack(_s, null, _l, _p, null);
+	}
+
 	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
 		if (target instanceof BlockHitResult)
 			return ((BlockHitResult) target).getDirection()
 				.getAxis() == getRotationAxis(state) ? AllBlocks.SHAFT.asStack() : getCasing().asItem().getDefaultInstance();
-		return super.getCloneItemStack(state, target, level, pos, player);
+		return super.getCloneItemStack(level, pos, state, false);
 	}
 
 	@Override

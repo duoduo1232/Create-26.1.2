@@ -109,7 +109,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		partialTicks = AnimationTickHolder.getPartialTicksUI();
 
-		super.render(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
 		renderForeground(graphics, mouseX, mouseY, partialTicks);
 	}
@@ -131,7 +131,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 					continue;
 				int ttx = simiWidget.lockedTooltipX == -1 ? mouseX : simiWidget.lockedTooltipX + simiWidget.getX();
 				int tty = simiWidget.lockedTooltipY == -1 ? mouseY : simiWidget.lockedTooltipY + simiWidget.getY();
-				graphics.renderComponentTooltip(font, tooltip, ttx, tty);
+				graphics.setComponentTooltipForNextFrame(font, tooltip, ttx, tty);
 			}
 		}
 	}
@@ -142,7 +142,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 
 	public void renderPlayerInventory(GuiGraphicsExtractor graphics, int x, int y) {
 		AllGuiTextures.PLAYER_INVENTORY.render(graphics, x, y);
-		graphics.drawString(font, playerInventoryTitle, x + 8, y + 6, 0x404040, false);
+		graphics.text(font, playerInventoryTitle, x + 8, y + 6, 0x404040, false);
 	}
 
 	@Override

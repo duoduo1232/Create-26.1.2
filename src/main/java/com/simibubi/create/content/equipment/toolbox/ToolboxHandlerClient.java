@@ -119,7 +119,7 @@ public class ToolboxHandlerClient {
 		toolboxes.sort(Comparator.comparing(ToolboxBlockEntity::getUniqueId));
 
 		CompoundTag compound = player.getPersistentData()
-			.getCompound("CreateToolboxData");
+			.getCompoundOrEmpty("CreateToolboxData");
 
 		String slotKey = String.valueOf(player.getInventory().getSelectedSlot());
 		boolean equipped = compound.contains(slotKey);
@@ -135,7 +135,7 @@ public class ToolboxHandlerClient {
 					RadialToolboxMenu screen = new RadialToolboxMenu(toolboxes,
 						RadialToolboxMenu.State.SELECT_ITEM_UNEQUIP, (ToolboxBlockEntity) blockEntity);
 					screen.prevSlot(compound.getCompoundOrEmpty(slotKey)
-						.getInt("Slot"));
+						.getIntOr("Slot", 0));
 					ScreenOpener.open(screen);
 					return;
 				}
@@ -163,7 +163,6 @@ public class ToolboxHandlerClient {
 
 		int x = width / 2 - 90;
 		int y = height - 23;
-		RenderSystem.enableDepthTest();
 
 		Player player = mc.player;
 		CompoundTag persistentData = player.getPersistentData();
@@ -171,13 +170,13 @@ public class ToolboxHandlerClient {
 			return;
 
 		CompoundTag compound = player.getPersistentData()
-			.getCompound("CreateToolboxData");
+			.getCompoundOrEmpty("CreateToolboxData");
 
 		if (compound.isEmpty())
 			return;
 
-		PoseStack poseStack = guiGraphics.pose();
-		poseStack.pushPose();
+		org.joml.Matrix3x2fStack poseStack = guiGraphics.pose();
+		poseStack.pushMatrix();
 		for (int slot = 0; slot < 9; slot++) {
 			String key = String.valueOf(slot);
 			if (!compound.contains(key))
@@ -191,7 +190,7 @@ public class ToolboxHandlerClient {
 				: selected ? TOOLBELT_SELECTED_OFF : TOOLBELT_HOTBAR_OFF;
 			texture.render(guiGraphics, x + 20 * slot - offset, y + offset);
 		}
-		poseStack.popPose();
+		poseStack.popMatrix();
 	}
 
 }

@@ -7,7 +7,7 @@ import com.simibubi.create.content.contraptions.pulley.AbstractPulleyRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction.Axis;
 
@@ -31,13 +31,13 @@ public class HosePulleyRenderer extends AbstractPulleyRenderer<HosePulleyBlockEn
 	}
 
 	@Override
-	protected SuperByteBuffer renderRope(HosePulleyBlockEntity be) {
-		return CachedBuffers.partial(AllPartialModels.HOSE, be.getBlockState());
+	protected CreateSuperByteBuffer renderRope(HosePulleyBlockEntity be) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.HOSE, be.getBlockState());
 	}
 
 	@Override
-	protected SuperByteBuffer renderMagnet(HosePulleyBlockEntity be) {
-		return CachedBuffers.partial(AllPartialModels.HOSE_MAGNET, be.getBlockState());
+	protected CreateSuperByteBuffer renderMagnet(HosePulleyBlockEntity be) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.HOSE_MAGNET, be.getBlockState());
 	}
 
 	@Override

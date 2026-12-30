@@ -57,7 +57,7 @@ public class HandCrankBlock extends DirectionalKineticBlock
 
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return RenderShape.ENTITYBLOCK_ANIMATED;
+		return RenderShape.INVISIBLE;
 	}
 
 	@Override
@@ -97,8 +97,11 @@ public class HandCrankBlock extends DirectionalKineticBlock
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
-		boolean isMoving) {
+	protected void neighborChanged(BlockState _s, Level _l, BlockPos _p, Block _b, @org.jetbrains.annotations.Nullable net.minecraft.world.level.redstone.Orientation _o, boolean _m) {
+		this.neighborChanged(_s, _l, _p, _b, _p, _m);
+	}
+
+	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
 		if (worldIn.isClientSide())
 			return;
 
@@ -111,8 +114,12 @@ public class HandCrankBlock extends DirectionalKineticBlock
 	}
 
 	@Override
-	public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState,
-		LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos) {
+	protected BlockState updateShape(BlockState _s, net.minecraft.world.level.LevelReader _lr, net.minecraft.world.level.ScheduledTickAccess _sta, BlockPos _p, Direction _d, BlockPos _np, BlockState _ns, net.minecraft.util.RandomSource _r) {
+		if (_lr instanceof LevelAccessor _la) return this.updateShape(_s, _d, _ns, _la, _p, _np);
+		return _s;
+	}
+
+	public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos) {
 		updateWater(pLevel, pState, pCurrentPos);
 		return pState;
 	}

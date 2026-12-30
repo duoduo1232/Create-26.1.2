@@ -172,8 +172,8 @@ public class GoggleOverlayRenderer {
 			return;
 		}
 
-		PoseStack poseStack = guiGraphics.pose();
-		poseStack.pushPose();
+		org.joml.Matrix3x2fStack poseStack = guiGraphics.pose();
+		poseStack.pushMatrix();
 
 		int tooltipTextWidth = 0;
 		for (FormattedText textLine : tooltip) {
@@ -216,14 +216,14 @@ public class GoggleOverlayRenderer {
 
 		GuiGameElement.of(item)
 			.at(posX + 10, posY - 16, 450)
-			.render(guiGraphics);
+			.submit(guiGraphics);
 
 		if (!Mods.MODERNUI.isLoaded()) {
 			// default tooltip rendering when modernUI is not loaded
 			RemovedGuiUtils.drawHoveringText(guiGraphics, tooltip, posX, posY, width, height, -1, colorBackground.getRGB(),
 				colorBorderTop.getRGB(), colorBorderBot.getRGB(), mc.font);
 
-			poseStack.popPose();
+			poseStack.popMatrix();
 
 			return;
 		}
@@ -249,7 +249,7 @@ public class GoggleOverlayRenderer {
 
 		((MouseHandlerAccessor) mouseHandler).create$setXPos(cursorX);
 		((MouseHandlerAccessor) mouseHandler).create$setYPos(cursorY);
-		poseStack.popPose();
+		poseStack.popMatrix();
 
 	}
 

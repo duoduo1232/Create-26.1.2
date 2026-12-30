@@ -7,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllTags.AllFluidTags;
 import com.simibubi.create.AllTags.AllItemTags;
@@ -189,10 +188,8 @@ public class AllFluids {
 			this.flowingTexture = flowingTexture;
 		}
 
-		@Override
-		public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-			consumer.accept(new IClientFluidTypeExtensions() {
-
+		public IClientFluidTypeExtensions createClientExtensions() {
+			return new IClientFluidTypeExtensions() {
 				@Override
 				public Identifier getStillTexture() {
 					return stillTexture;
@@ -212,27 +209,7 @@ public class AllFluids {
 				public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
 					return TintedFluidType.this.getTintColor(state, getter, pos);
 				}
-
-				@Override
-				public @NotNull Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level,
-														int renderDistance, float darkenWorldAmount, Vector3f fluidFogColor) {
-					Vector3f customFogColor = TintedFluidType.this.getCustomFogColor();
-					return customFogColor == null ? fluidFogColor : customFogColor;
-				}
-
-				@Override
-				public void modifyFogRender(Camera camera, FogMode mode, float renderDistance, float partialTick,
-											float nearDistance, float farDistance, FogShape shape) {
-					float modifier = TintedFluidType.this.getFogDistanceModifier();
-					float baseWaterFog = 96.0f;
-					if (modifier != 1f) {
-						RenderSystem.setShaderFogShape(FogShape.CYLINDER);
-						RenderSystem.setShaderFogStart(-8);
-						RenderSystem.setShaderFogEnd(baseWaterFog * modifier);
-					}
-				}
-
-			});
+			};
 		}
 
 		protected abstract int getTintColor(FluidStack stack);

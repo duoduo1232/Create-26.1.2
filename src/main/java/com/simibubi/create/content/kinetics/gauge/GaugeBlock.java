@@ -166,6 +166,10 @@ public class GaugeBlock extends DirectionalAxisKineticBlock implements IBE<Gauge
 	}
 
 	@Override
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+		return this.getAnalogOutputSignal(_s, _l, _p);
+	}
+
 	public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
 		BlockEntity be = worldIn.getBlockEntity(pos);
 		if (be instanceof GaugeBlockEntity gaugeBlockEntity) {

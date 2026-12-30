@@ -84,8 +84,8 @@ public class MillstoneBlock extends KineticBlock implements IBE<MillstoneBlockEn
 	}
 
 	@Override
-	public void updateEntityAfterFallOn(BlockGetter worldIn, Entity entityIn) {
-		super.updateEntityAfterFallOn(worldIn, entityIn);
+	public void updateEntityMovementAfterFallOn(BlockGetter worldIn, Entity entityIn) {
+		super.updateEntityMovementAfterFallOn(worldIn, entityIn);
 
 		if (entityIn.level().isClientSide())
 			return;
@@ -102,7 +102,7 @@ public class MillstoneBlock extends KineticBlock implements IBE<MillstoneBlockEn
 		if (millstone == null)
 			return;
 
-		IItemHandler capability = millstone.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, millstone.getBlockPos(), null);
+		IItemHandler capability = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(millstone.getLevel(), millstone.getBlockPos(), null);
 		if (capability == null)
 			return;
 

@@ -55,10 +55,10 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.MILLSTONE.get(),
-				(be, context) -> be.capability
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.MILLSTONE.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.capability)
+	);
 	}
 
 	@Override
@@ -158,7 +158,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 		}
 
 		ItemStack stackInSlot = inputInv.getStackInSlot(0);
-		ItemStack craftingRemainingItem = stackInSlot.getCraftingRemainingItem();
+		ItemStack craftingRemainingItem = com.simibubi.create.foundation.utility.CreateNbtHelper.getCraftingRemainder(stackInSlot);
 		stackInSlot.shrink(1);
 		inputInv.setStackInSlot(0, stackInSlot);
 		lastRecipe.rollResults(level.getRandom())
@@ -177,7 +177,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 		if (stackInSlot.isEmpty())
 			return;
 
-		ItemParticleOption data = new ItemParticleOption(ParticleTypes.ITEM, stackInSlot);
+		ItemParticleOption data = new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stackInSlot));
 		float angle = level.getRandom().nextFloat() * 360;
 		Vec3 offset = new Vec3(0, 0, 0.5f);
 		offset = VecHelper.rotate(offset, angle, Axis.Y);

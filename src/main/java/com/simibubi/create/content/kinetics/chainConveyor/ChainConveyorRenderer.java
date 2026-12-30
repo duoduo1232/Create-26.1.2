@@ -1,5 +1,4 @@
 package com.simibubi.create.content.kinetics.chainConveyor;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import java.util.List;
 import java.util.Map.Entry;
@@ -21,7 +20,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -58,10 +57,10 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		if (VisualizationManager.supportsVisualization(be.getLevel()))
 			return;
 
-		CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_WHEEL, be.getBlockState())
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_WHEEL, be.getBlockState())
 			.light(light)
 			.overlay(overlay)
-			.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
+			.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()));
 
 		for (ChainConveyorPackage box : be.loopingPackages)
 			renderBox(be, ms, buffer, overlay, pos, box, partialTicks);
@@ -100,10 +99,10 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 			physicsData.modelKey = key;
 		}
 
-		SuperByteBuffer rigBuffer =
-			CachedBuffers.partial(AllPartialModels.PACKAGE_RIGGING.get(physicsData.modelKey), blockState);
-		SuperByteBuffer boxBuffer =
-			CachedBuffers.partial(AllPartialModels.PACKAGES.get(physicsData.modelKey), blockState);
+		CreateSuperByteBuffer rigBuffer =
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.PACKAGE_RIGGING.get(physicsData.modelKey), blockState);
+		CreateSuperByteBuffer boxBuffer =
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.PACKAGES.get(physicsData.modelKey), blockState);
 
 		Vec3 dangleDiff = VecHelper.rotate(targetPosition.add(0, 0.5, 0)
 			.subtract(position), -yaw, Axis.Y);
@@ -112,7 +111,7 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		zRot = Mth.clamp(zRot, -25, 25);
 		xRot = Mth.clamp(xRot, -25, 25);
 
-		for (SuperByteBuffer buf : new SuperByteBuffer[] { rigBuffer, boxBuffer }) {
+		for (CreateSuperByteBuffer buf : new CreateSuperByteBuffer[] { rigBuffer, boxBuffer }) {
 			buf.translate(offset);
 			buf.translate(0, 10 / 16f, 0);
 			buf.rotateYDegrees(yaw);
@@ -128,13 +127,13 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 
 			buf.light(light)
 				.overlay(overlay)
-				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
+				.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()));
 		}
 	}
 
 	private void renderChains(ChainConveyorBlockEntity be, PoseStack ms, MultiBufferSource buffer, int light,
 		int overlay) {
-		float time = AnimationTickHolder.getRenderTime(be.getLevel()) / (360f / Math.abs(be.getSpeed()));
+		float time = AnimationTickHolder.getRenderTime() / (360f / Math.abs(be.getSpeed()));
 		time %= 1;
 		if (time < 0)
 			time += 1;
@@ -158,15 +157,15 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 				.subtract(Vec3.atCenterOf(tilePos));
 
 			if (!VisualizationManager.supportsVisualization(be.getLevel())) {
-				SuperByteBuffer guard =
-					CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_GUARD, be.getBlockState());
+				CreateSuperByteBuffer guard =
+					com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_GUARD, be.getBlockState());
 				guard.center();
 				guard.rotateYDegrees((float) yaw);
 
 				guard.uncenter();
 				guard.light(light)
 					.overlay(overlay)
-					.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
+					.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()));
 			}
 
 			ms.pushPose();
@@ -185,7 +184,7 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 				level.getBrightness(LightLayer.SKY, tilePos.offset(blockPos)));
 
 			boolean far = Minecraft.getInstance().level == be.getLevel() && !Minecraft.getInstance()
-				.getBlockEntityRenderDispatcher().camera.getPosition()
+				.getBlockEntityRenderDispatcher().camera.position()
 					.closerThan(Vec3.atCenterOf(tilePos)
 						.add(blockPos.getX() / 2f, blockPos.getY() / 2f, blockPos.getZ() / 2f), MIP_DISTANCE);
 
@@ -254,19 +253,18 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		return 256;
 	}
 
-	@Override
 	public boolean shouldRenderOffScreen(ChainConveyorBlockEntity be) {
 		return true;
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(ChainConveyorBlockEntity be, BlockState state) {
-		return CachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_SHAFT, state);
+	protected CreateSuperByteBuffer getRotatedModel(ChainConveyorBlockEntity be, BlockState state) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_SHAFT, state);
 	}
 
 	@Override
 	protected RenderType getRenderType(ChainConveyorBlockEntity be, BlockState state) {
-		return RenderTypes.cutoutMovingBlock();
+		return net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock();
 	}
 
 }

@@ -167,7 +167,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		ListTag vecNBT = compound.getListOrEmpty("CachedMotion");
 		if (!vecNBT.isEmpty()) {
-			motionBeforeStall = new Vec3(vecNBT.getDouble(0), vecNBT.getDouble(1), vecNBT.getDouble(2));
+			motionBeforeStall = new Vec3(vecNBT.getDoubleOr(0, 0d), vecNBT.getDoubleOr(1, 0d), vecNBT.getDoubleOr(2, 0d));
 			if (!motionBeforeStall.equals(Vec3.ZERO))
 				targetYaw = prevYaw = yaw += yawFromVector(motionBeforeStall);
 			setDeltaMovement(Vec3.ZERO);

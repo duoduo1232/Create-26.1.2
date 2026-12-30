@@ -183,7 +183,7 @@ public class RecipeTrie<R extends Recipe<?>> {
 		private <R1 extends R> AbstractRecipe<R1> createRecipe(R1 recipe) {
 			Set<AbstractIngredient> ingredients = new HashSet<>();
 
-			for (Ingredient ingredient : recipe.getIngredients()) {
+			for (Ingredient ingredient : com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe)) {
 				if (ingredient.isEmpty()) {
 					ingredients.add(AbstractIngredient.Universal.INSTANCE);
 					continue;
@@ -194,7 +194,7 @@ public class RecipeTrie<R extends Recipe<?>> {
 				}
 
 				Set<AbstractVariant> variants = new HashSet<>();
-				for (ItemStack stack : ingredient.getItems()) {
+				for (ItemStack stack : com.simibubi.create.foundation.recipe.CreateRecipeCompat.getItems(ingredient)) {
 					variants.add(getOrAssignVariant(stack.getItem()));
 				}
 

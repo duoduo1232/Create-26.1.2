@@ -1,4 +1,5 @@
 package com.simibubi.create.content.processing.basin;
+import net.neoforged.neoforge.capabilities.Capabilities;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +24,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -139,8 +138,8 @@ public abstract class BasinOperatingBlockEntity extends KineticBlockEntity {
 		List<Recipe<?>> list = new ArrayList<>();
 		try {
 
-			IItemHandler availableItems = level.getCapability(ItemHandler.BLOCK, basin.getBlockPos(), null);
-			IFluidHandler availableFluids = level.getCapability(FluidHandler.BLOCK, basin.getBlockPos(), null);
+			IItemHandler availableItems = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, basin.getBlockPos(), null);
+			IFluidHandler availableFluids = com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, basin.getBlockPos(), null);
 
 			// no point even searching, since no recipe will ever match
 			if (availableItems == null && availableFluids == null) {
@@ -162,7 +161,7 @@ public abstract class BasinOperatingBlockEntity extends KineticBlockEntity {
 					list.add(r.value());
 		}
 
-		list.sort((r1, r2) -> r2.getIngredients().size() - r1.getIngredients().size());
+		list.sort((r1, r2) -> com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(r2).size() - com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(r1).size());
 
 		return list;
 	}

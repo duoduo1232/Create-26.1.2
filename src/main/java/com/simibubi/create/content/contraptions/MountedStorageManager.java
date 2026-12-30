@@ -448,7 +448,7 @@ public class MountedStorageManager {
 			} else if (data.contains("NoFuel")) {
 				this.addStorage(ItemVaultMountedStorage.fromLegacy(registries, data), pos);
 			} else if (data.contains("Bottomless")) {
-				ItemStack supplied = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, data.getCompound("ProvidedStack"));
+				ItemStack supplied = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, data.getCompoundOrEmpty("ProvidedStack"));
 				this.addStorage(new CreativeCrateMountedStorage(supplied), pos);
 			} else if (data.contains("Synced")) {
 				this.addStorage(DepotMountedStorage.fromLegacy(registries, data), pos);

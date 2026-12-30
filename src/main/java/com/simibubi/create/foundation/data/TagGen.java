@@ -13,8 +13,8 @@ import com.tterrag.registrate.providers.RegistrateTagsProvider;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 
 import net.minecraft.core.Holder;
-import net.minecraft.data.tags.TagsProvider;
-import net.minecraft.data.tags.TagsProvider.TagAppender;
+import net.minecraft.data.tags.TagAppender;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagBuilder;
@@ -61,12 +61,12 @@ public class TagGen {
 		};
 	}
 
-	public static <T extends TagAppender<?>> T addOptional(T appender, Mods mod, String id) {
+	public static <T extends TagAppender<Identifier, ?>> T addOptional(T appender, Mods mod, String id) {
 		appender.addOptional(mod.asResource(id));
 		return appender;
 	}
 
-	public static <T extends TagAppender<?>> T addOptional(T appender, Mods mod, List<String> ids) {
+	public static <T extends TagAppender<Identifier, ?>> T addOptional(T appender, Mods mod, List<String> ids) {
 		for (String id : ids) {
 			appender.addOptional(mod.asResource(id));
 		}
@@ -92,17 +92,19 @@ public class TagGen {
 		}
 	}
 
-	public static class CreateTagAppender<T> extends TagsProvider.TagAppender<T> {
-
+	public static class CreateTagAppender<T> {
+		private final TagAppender<ResourceKey<T>, T> delegate;
+		private final TagBuilder builder;
 		private final Function<T, ResourceKey<T>> keyExtractor;
 
 		public CreateTagAppender(TagBuilder pBuilder, Function<T, ResourceKey<T>> pKeyExtractor) {
-			super(pBuilder);
+			this.builder = pBuilder;
+			this.delegate = TagAppender.forBuilder(pBuilder);
 			this.keyExtractor = pKeyExtractor;
 		}
 
 		public CreateTagAppender<T> add(T entry) {
-			this.add(this.keyExtractor.apply(entry));
+			this.delegate.add(this.keyExtractor.apply(entry));
 			return this;
 		}
 
@@ -110,7 +112,32 @@ public class TagGen {
 		public final CreateTagAppender<T> add(T... entries) {
 			Stream.<T>of(entries)
 				.map(this.keyExtractor)
-				.forEach(this::add);
+				.forEach(this.delegate::add);
+			return this;
+		}
+
+		public CreateTagAppender<T> add(ResourceKey<T> key) {
+			this.delegate.add(key);
+			return this;
+		}
+
+		public CreateTagAppender<T> addTag(TagKey<T> tag) {
+			this.delegate.addTag(tag);
+			return this;
+		}
+
+		public CreateTagAppender<T> addOptional(Identifier id) {
+			this.builder.addOptionalElement(id);
+			return this;
+		}
+
+		public CreateTagAppender<T> addOptionalTag(TagKey<T> tag) {
+			this.delegate.addOptionalTag(tag);
+			return this;
+		}
+
+		public CreateTagAppender<T> addOptionalTag(Identifier id) {
+			this.builder.addOptionalTag(id);
 			return this;
 		}
 

@@ -45,7 +45,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 
-public class DisplayLinkScreen extends AbstractSimiScreen {
+public class DisplayLinkScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	private static final ItemStack FALLBACK = new ItemStack(Items.BARRIER);
 
@@ -261,24 +261,24 @@ public class DisplayLinkScreen extends AbstractSimiScreen {
 
 		background.render(graphics, x, y);
 		MutableComponent header = CreateLang.translateDirect("display_link.title");
-		graphics.drawString(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, 0x592424, false);
+		graphics.text(font, header, x + background.getWidth() / 2 - font.width(header) / 2, y + 4, 0x592424, false);
 
 		if (sources.isEmpty())
-			graphics.drawString(font, CreateLang.translateDirect("display_link.no_source"), x + 65, y + 30, 0xD3D3D3);
+			graphics.text(font, CreateLang.translateDirect("display_link.no_source"), x + 65, y + 30, 0xD3D3D3);
 		if (target == null)
-			graphics.drawString(font, CreateLang.translateDirect("display_link.no_target"), x + 65, y + 109, 0xD3D3D3);
+			graphics.text(font, CreateLang.translateDirect("display_link.no_target"), x + 65, y + 109, 0xD3D3D3);
 
-		PoseStack ms = graphics.pose();
-		ms.pushPose();
-		ms.translate(0, guiTop + 46, 0);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(0, guiTop + 46);
 		configWidgets.getFirst()
 			.renderWidgetBG(guiLeft, graphics);
-		ms.translate(0, 21, 0);
+		ms.translate(0, 21);
 		configWidgets.getSecond()
 			.renderWidgetBG(guiLeft, graphics);
-		ms.popPose();
+		ms.popMatrix();
 
-		ms.pushPose();
+		ms.pushMatrix();
 		TransformStack.of(ms)
 			.pushPose()
 			.translate(x + background.getWidth() + 4, y + background.getHeight() + 4, 100)
@@ -287,8 +287,8 @@ public class DisplayLinkScreen extends AbstractSimiScreen {
 			.rotateYDegrees(63);
 		GuiGameElement.of(blockEntity.getBlockState()
 				.setValue(DisplayLinkBlock.FACING, Direction.UP))
-			.render(graphics);
-		ms.popPose();
+			.submit(graphics);
+		ms.popMatrix();
 	}
 
 	@Override

@@ -19,7 +19,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
@@ -28,7 +28,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -82,7 +82,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 				rotate = true;
 		}
 
-		SuperByteBuffer superBuffer = CachedBuffers.partialFacing(partial, blockState);
+		CreateSuperByteBuffer superBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partialFacing(partial, blockState);
 		if (rotate) {
 			superBuffer.rotateCentered(AngleHelper.rad(90), Direction.UP);
 		}
@@ -143,7 +143,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 
 			ItemRenderer itemRenderer = Minecraft.getInstance()
 				.getItemRenderer();
-			BakedModel modelWithOverrides = itemRenderer.getModel(stack, be.getLevel(), null, 0);
+			BlockStateModel modelWithOverrides = itemRenderer.getModel(stack, be.getLevel(), null, 0);
 			boolean blockItem = modelWithOverrides.isGui3d();
 
 			ms.pushPose();
@@ -174,14 +174,14 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 		ms.popPose();
 	}
 
-	protected SuperByteBuffer getRotatedModel(KineticBlockEntity be) {
+	protected CreateSuperByteBuffer getRotatedModel(KineticBlockEntity be) {
 		BlockState state = be.getBlockState();
 		if (state.getValue(FACING)
 			.getAxis()
 			.isHorizontal())
-			return CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF,
+			return com.simibubi.create.foundation.render.CreateCachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF,
 				state.rotate(be.getLevel(), be.getBlockPos(), Rotation.CLOCKWISE_180));
-		return CachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK, getRenderedBlockState(be));
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK, getRenderedBlockState(be));
 	}
 
 	protected BlockState getRenderedBlockState(KineticBlockEntity be) {
@@ -197,7 +197,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 			.getUnitVec3i());
 		facingVec = context.rotation.apply(facingVec);
 
-		Direction closestToFacing = Direction.getNearest(facingVec.x, facingVec.y, facingVec.z);
+		Direction closestToFacing = Direction.getApproximateNearest(facingVec.x, facingVec.y, facingVec.z);
 
 		boolean horizontal = closestToFacing.getAxis()
 			.isHorizontal();
@@ -206,17 +206,17 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 		boolean shouldAnimate =
 			(context.contraption.stalled && horizontal) || (!context.contraption.stalled && !backwards && moving);
 
-		SuperByteBuffer superBuffer;
+		CreateSuperByteBuffer superBuffer;
 		if (SawBlock.isHorizontal(state)) {
 			if (shouldAnimate)
-				superBuffer = CachedBuffers.partial(AllPartialModels.SAW_BLADE_HORIZONTAL_ACTIVE, state);
+				superBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SAW_BLADE_HORIZONTAL_ACTIVE, state);
 			else
-				superBuffer = CachedBuffers.partial(AllPartialModels.SAW_BLADE_HORIZONTAL_INACTIVE, state);
+				superBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SAW_BLADE_HORIZONTAL_INACTIVE, state);
 		} else {
 			if (shouldAnimate)
-				superBuffer = CachedBuffers.partial(AllPartialModels.SAW_BLADE_VERTICAL_ACTIVE, state);
+				superBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SAW_BLADE_VERTICAL_ACTIVE, state);
 			else
-				superBuffer = CachedBuffers.partial(AllPartialModels.SAW_BLADE_VERTICAL_INACTIVE, state);
+				superBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SAW_BLADE_VERTICAL_INACTIVE, state);
 		}
 
 		superBuffer.transform(matrices.getModel())
@@ -229,8 +229,8 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 		}
 
 		superBuffer.uncenter()
-			.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+			.light(LevelRenderer.getLightCoords(renderWorld, context.localPos))
+			.useLevelLight(com.simibubi.create.foundation.render.CreateBlockAndTintGetter.wrap(context.world), matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 	}
 

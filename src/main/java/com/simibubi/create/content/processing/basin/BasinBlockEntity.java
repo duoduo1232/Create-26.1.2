@@ -133,15 +133,15 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.BASIN.get(),
-				(be, context) -> be.itemCapability
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.BASIN.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.itemCapability)
+	);
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
-				AllBlockEntityTypes.BASIN.get(),
-				(be, context) -> be.fluidCapability
-		);
+		Capabilities.Fluid.BLOCK,
+		AllBlockEntityTypes.BASIN.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptFluid((be, context) -> be.fluidCapability)
+	);
 	}
 
 	@Override
@@ -174,7 +174,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		disabledSpoutputs.clear();
 		ListTag disabledList = compound.getListOrEmpty("DisabledSpoutput");
 		disabledList.forEach(d -> disabledSpoutputs.add(Direction.valueOf(((StringTag) d).getAsString())));
-		spoutputBuffer = NBTHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
+		spoutputBuffer = com.simibubi.create.foundation.utility.CreateNbtHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
 		spoutputFluidBuffer = NBTHelper.readCompoundList(compound.getListOrEmpty("FluidOverflow"), tag -> FluidStack.parseOptional(registries, tag));
 
 		if (!clientPacket)
@@ -198,15 +198,15 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		ListTag disabledList = new ListTag();
 		disabledSpoutputs.forEach(d -> disabledList.add(StringTag.valueOf(d.name())));
 		compound.put("DisabledSpoutput", disabledList);
-		compound.put("Overflow", NBTHelper.writeItemList(spoutputBuffer, registries));
+		compound.put("Overflow", com.simibubi.create.foundation.utility.CreateNbtHelper.writeItemList(spoutputBuffer, registries));
 		compound.put("FluidOverflow",
 			NBTHelper.writeCompoundList(spoutputFluidBuffer, fs -> (CompoundTag) com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(fs, registries)));
 
 		if (!clientPacket)
 			return;
 
-		compound.put("VisualizedItems", NBTHelper.writeCompoundList(visualizedOutputItems, ia -> (CompoundTag) ia.getValue().saveOptional(registries)));
-		compound.put("VisualizedFluids", NBTHelper.writeCompoundList(visualizedOutputFluids, ia -> (CompoundTag) ia.getValue().saveOptional(registries)));
+		compound.put("VisualizedItems", NBTHelper.writeCompoundList(visualizedOutputItems, ia -> (CompoundTag) com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(ia.getValue(), registries)));
+		compound.put("VisualizedFluids", NBTHelper.writeCompoundList(visualizedOutputFluids, ia -> (CompoundTag) com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(ia.getValue(), registries)));
 		visualizedOutputItems.clear();
 		visualizedOutputFluids.clear();
 	}
@@ -392,11 +392,11 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			filter = null; // Do not test spout outputs against the recipe filter
 
 		IItemHandler targetInv = be == null ? null
-			: Optional.ofNullable(level.getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), direction.getOpposite()))
+			: com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(Optional.ofNullable(level, be.getBlockPos(), direction.getOpposite()))
 			.orElse(inserter == null ? null : inserter.getInventory());
 
 		IFluidHandler targetTank = be == null ? null
-			: level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), direction.getOpposite());
+			: com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, be.getBlockPos(), direction.getOpposite());
 
 		boolean update = false;
 
@@ -543,10 +543,10 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			InvManipulationBehaviour inserter =
 				be == null ? null : BlockEntityBehaviour.get(level, be.getBlockPos(), InvManipulationBehaviour.TYPE);
 			IItemHandler targetInv = be == null ? null
-				: Optional.ofNullable(level.getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), direction.getOpposite()))
+				: com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(Optional.ofNullable(level, be.getBlockPos(), direction.getOpposite()))
 				.orElse(inserter == null ? null : inserter.getInventory());
 			IFluidHandler targetTank = be == null ? null
-				: level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), direction.getOpposite());
+				: com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, be.getBlockPos(), direction.getOpposite());
 			boolean externalTankNotPresent = targetTank == null;
 
 			if (!outputItems.isEmpty() && targetInv == null)

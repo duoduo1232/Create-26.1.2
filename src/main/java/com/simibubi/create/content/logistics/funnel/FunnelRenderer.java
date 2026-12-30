@@ -10,7 +10,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -34,7 +34,7 @@ public class FunnelRenderer extends SmartBlockEntityRenderer<FunnelBlockEntity> 
 		VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
 		PartialModel partialModel = (blockState.getBlock() instanceof FunnelBlock ? AllPartialModels.FUNNEL_FLAP
 			: AllPartialModels.BELT_FUNNEL_FLAP);
-		SuperByteBuffer flapBuffer = CachedBuffers.partial(partialModel, blockState);
+		CreateSuperByteBuffer flapBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partialModel, blockState);
 
 		var funnelFacing = FunnelBlock.getFunnelFacing(blockState);
 		float f = be.flap.getValue(partialTicks);

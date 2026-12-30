@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 import com.simibubi.create.AllTags.AllBlockTags;
 import com.simibubi.create.Create;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
@@ -24,7 +23,6 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class MetalBarsGen {
 
@@ -131,13 +129,7 @@ public class MetalBarsGen {
 			.tag(AllBlockTags.WRENCH_PICKUP.tag)
 			.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 			.transform(TagGen.pickaxeOnly())
-			.blockstate(barsBlockState(name, specialEdge))
 			.item()
-			.model((c, p) -> {
-				Identifier barsTexture = p.modLoc("block/bars/" + name + "_bars");
-				p.generated(c, barsTexture);
-			})
-			.recipe((c, p) -> p.stonecutting(ingredient.get(), RecipeCategory.DECORATIONS, c::get, 4))
 			.build()
 			.register();
 	}

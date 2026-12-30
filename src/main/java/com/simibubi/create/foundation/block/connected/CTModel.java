@@ -12,7 +12,7 @@ import com.simibubi.create.foundation.model.BakedQuadHelper;
 import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +30,7 @@ public class CTModel extends BakedModelWrapperWithData {
 
 	private final ConnectedTextureBehaviour behaviour;
 
-	public CTModel(BakedModel originalModel, ConnectedTextureBehaviour behaviour) {
+	public CTModel(BlockStateModel originalModel, ConnectedTextureBehaviour behaviour) {
 		super(originalModel);
 		this.behaviour = behaviour;
 	}

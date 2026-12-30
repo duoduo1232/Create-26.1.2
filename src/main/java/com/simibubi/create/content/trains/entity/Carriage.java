@@ -527,7 +527,7 @@ public class Carriage {
 			.copy();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("EntityPositioning"),
-			c -> carriage.getDimensional(dimensions.decode(c.getInt("Dim")))
+			c -> carriage.getDimensional(dimensions.decode(c.getIntOr("Dim", 0)))
 				.read(c, registries));
 
 		CompoundTag passengersTag = tag.getCompoundOrEmpty("Passengers");

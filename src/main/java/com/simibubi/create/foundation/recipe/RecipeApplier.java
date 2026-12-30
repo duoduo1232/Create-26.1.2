@@ -53,13 +53,13 @@ public class RecipeApplier {
 
 					stacks.add(stack);
 				}
-				if (returnProcessingRemainder && stackIn.hasCraftingRemainingItem()) {
-					ItemHelper.addToList(stackIn.getCraftingRemainingItem(), stacks);
+				if (returnProcessingRemainder && com.simibubi.create.foundation.utility.CreateNbtHelper.hasCraftingRemainder(stackIn)) {
+					ItemHelper.addToList(com.simibubi.create.foundation.utility.CreateNbtHelper.getCraftingRemainder(stackIn), stacks);
 				}
 
 			}
 		} else {
-			ItemStack out = recipe.getResultItem(level.registryAccess())
+			ItemStack out = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, level.registryAccess())
 				.copy();
 			stacks = ItemHelper.multipliedOutput(stackIn, out);
 		}

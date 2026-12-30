@@ -81,7 +81,7 @@ public class CreateHatArmorLayer<T extends LivingEntity, M extends EntityModel<T
 			ms.translate(0, -2.25F / 16.0F, 0);
 			msr.rotateXDegrees(-8.5F);
 			BlockState air = Blocks.AIR.defaultBlockState();
-			CachedBuffers.partial(hat, air)
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(hat, air)
 				.disableDiffuse()
 				.light(light)
 				.renderInto(ms, buffer.getBuffer(Sheets.cutoutBlockSheet()));

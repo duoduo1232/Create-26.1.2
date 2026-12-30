@@ -531,9 +531,9 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
 			return;
 
 		if (!forPointsAlongChains(target, chainCount,
-			vec -> level.addFreshEntity(new ItemEntity(level, vec.x, vec.y, vec.z, new ItemStack(Items.CHAIN))))) {
+			vec -> level.addFreshEntity(new ItemEntity(level, vec.x, vec.y, vec.z, new ItemStack(Items.IRON_CHAIN))))) {
 			while (chainCount > 0) {
-				Block.popResource(level, worldPosition, new ItemStack(Blocks.CHAIN.asItem(), Math.min(chainCount, 64)));
+				Block.popResource(level, worldPosition, new ItemStack(Blocks.IRON_CHAIN.asItem(), Math.min(chainCount, 64)));
 				chainCount -= 64;
 			}
 		}
@@ -589,7 +589,7 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
 	private void spawnDestroyParticles(BlockPos blockPos) {
 		forPointsAlongChains(blockPos, (int) Math.round(Vec3.atLowerCornerOf(blockPos)
 				.length() * 8),
-			vec -> level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CHAIN.defaultBlockState()),
+			vec -> level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_CHAIN.defaultBlockState()),
 				vec.x, vec.y, vec.z, 0, 0, 0));
 	}
 
@@ -711,7 +711,7 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
 		travellingPackages.clear();
 		NBTHelper.iterateCompoundList(compound.getListOrEmpty("TravellingPackages"),
 			c -> travellingPackages.put(NBTHelper.readBlockPos(c, "Target"),
-				NBTHelper.readCompoundList(c.getList("Packages", Tag.TAG_COMPOUND), t -> ChainConveyorPackage.read(t, registries))));
+				NBTHelper.readCompoundList(c.getListOrEmpty("Packages"), t -> ChainConveyorPackage.read(t, registries))));
 		loopingPackages = NBTHelper.readCompoundList(compound.getListOrEmpty("LoopingPackages"),
 			t -> ChainConveyorPackage.read(t, registries));
 		connectionStats = null;
@@ -738,18 +738,18 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
 		int found = 0;
 
 		Inventory inv = player.getInventory();
-		int size = inv.items.size();
+		int size = inv.getNonEquipmentItems().size();
 		for (int j = 0; j <= size + 1; j++) {
 			int i = j;
 			boolean offhand = j == size + 1;
 			if (j == size)
-				i = inv.selected;
+				i = inv.getSelectedSlot();
 			else if (offhand)
 				i = 0;
-			else if (j == inv.selected)
+			else if (j == inv.getSelectedSlot())
 				continue;
 
-			ItemStack stackInSlot = (offhand ? inv.offhand : inv.items).get(i);
+			ItemStack stackInSlot = offhand ? inv.getItem(net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND) : inv.getNonEquipmentItems().get(i);
 			if (!stackInSlot.is(chain.getItem()))
 				continue;
 			if (found >= cost)
@@ -787,7 +787,7 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
 //		for (BlockPos pos : connections)
 //			totalCost += getChainCost(pos);
 //		if (totalCost > 0)
-//			return new ItemRequirement(ItemUseType.CONSUME, new ItemStack(Items.CHAIN, Mth.ceil(totalCost / 2.0)));
+//			return new ItemRequirement(ItemUseType.CONSUME, new ItemStack(Items.IRON_CHAIN, Mth.ceil(totalCost / 2.0)));
 		return super.getRequiredItems(state);
 	}
 

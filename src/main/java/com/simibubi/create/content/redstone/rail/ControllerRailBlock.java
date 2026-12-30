@@ -262,6 +262,10 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 	}
 
 	@Override
+	protected int getAnalogOutputSignal(BlockState _s, Level _l, BlockPos _p, Direction _d) {
+		return this.getAnalogOutputSignal(_s, _l, _p);
+	}
+
 	public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos) {
 		return state.getValue(POWER);
 	}

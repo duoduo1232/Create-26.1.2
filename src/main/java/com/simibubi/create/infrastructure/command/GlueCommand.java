@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 public class GlueCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("glue")
-			.requires(cs -> cs.hasPermission(2))
+			.requires(cs -> cs.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
 			.then(Commands.argument("from", BlockPosArgument.blockPos())
 				.then(Commands.argument("to", BlockPosArgument.blockPos())
 					.executes(ctx -> {

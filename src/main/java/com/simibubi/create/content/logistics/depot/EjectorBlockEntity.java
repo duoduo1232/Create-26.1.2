@@ -47,7 +47,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ElytraItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -106,10 +106,10 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.WEIGHTED_EJECTOR.get(),
-				(be, context) -> be.depotBehaviour.itemHandler
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.WEIGHTED_EJECTOR.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.depotBehaviour.itemHandler)
+	);
 	}
 
 	@Override
@@ -187,7 +187,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 				CatnipServices.NETWORK.sendToServer(new EjectorAwardPacket(worldPosition));
 
 			if (!(playerEntity.getItemBySlot(EquipmentSlot.CHEST)
-				.getItem() instanceof ElytraItem))
+				.has(DataComponents.GLIDER)))
 				continue;
 
 			playerEntity.setXRot(-35);

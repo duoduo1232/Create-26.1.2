@@ -26,10 +26,10 @@ public class SmartChuteBlockEntity extends ChuteBlockEntity implements Clearable
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
-			AllBlockEntityTypes.SMART_CHUTE.get(),
-			(be, context) -> be.itemHandler
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.SMART_CHUTE.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.itemHandler)
+	);
 	}
 
 	@Override

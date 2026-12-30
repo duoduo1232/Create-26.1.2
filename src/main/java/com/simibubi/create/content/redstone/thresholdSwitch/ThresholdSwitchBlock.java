@@ -103,8 +103,8 @@ public class ThresholdSwitchBlock extends DirectedDirectionalBlock implements IB
 			BlockEntity be = context.getLevel()
 				.getBlockEntity(context.getClickedPos()
 					.relative(face));
-			if (be != null && (be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null) != null ||
-					be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null) != null)) {
+			if (be != null && (com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(be.getLevel(), be.getBlockPos(), null) != null ||
+					com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(be.getLevel(), be.getBlockPos(), null) != null)) {
 				preferredFacing = face;
 				break;
 			}

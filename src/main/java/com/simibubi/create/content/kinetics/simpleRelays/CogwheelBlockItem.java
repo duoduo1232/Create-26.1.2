@@ -49,7 +49,7 @@ public class CogwheelBlockItem extends BlockItem {
 		BlockPos pos = context.getClickedPos();
 		BlockState state = world.getBlockState(pos);
 
-		IPlacementHelper helper = PlacementHelpers.get(placementHelperId);
+		IPlacementHelper helper = PlacementHelpers.get().get(placementHelperId);
 		Player player = context.getPlayer();
 		BlockHitResult ray = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, true);
 		if (helper.matchesState(state) && player != null && !player.isShiftKeyDown()) {
@@ -58,7 +58,7 @@ public class CogwheelBlockItem extends BlockItem {
 		}
 
 		if (integratedCogHelperId != -1) {
-			helper = PlacementHelpers.get(integratedCogHelperId);
+			helper = PlacementHelpers.get().get(integratedCogHelperId);
 
 			if (helper.matchesState(state) && player != null && !player.isShiftKeyDown()) {
 				return helper.getOffset(player, world, state, pos, ray)

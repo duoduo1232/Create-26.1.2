@@ -117,10 +117,10 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.MECHANICAL_CRAFTER.get(),
-				(be, context) -> be.getInvCapability()
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.MECHANICAL_CRAFTER.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.getInvCapability())
+	);
 	}
 
 	protected IItemHandler getInvCapability() {
@@ -290,8 +290,8 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 					List<ItemStack> containers = new ArrayList<>();
 					groupedItems.grid.values()
 						.forEach(stack -> {
-							if (stack.hasCraftingRemainingItem())
-								containers.add(stack.getCraftingRemainingItem()
+							if (com.simibubi.create.foundation.utility.CreateNbtHelper.hasCraftingRemainder(stack))
+								containers.add(com.simibubi.create.foundation.utility.CreateNbtHelper.getCraftingRemainder(stack)
 									.copy());
 						});
 
@@ -377,7 +377,7 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 								.scale(.25f);
 							Vec3 offset2 = randVec.add(vec);
 							randVec = randVec.scale(.35f);
-							level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), offset2.x, offset2.y,
+							level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack)), offset2.x, offset2.y,
 								offset2.z, randVec.x, randVec.y, randVec.z);
 						}
 					}

@@ -9,7 +9,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -29,8 +29,8 @@ public class StickerRenderer extends SafeBlockEntityRenderer<StickerBlockEntity>
 		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
 
 		BlockState state = be.getBlockState();
-		SuperByteBuffer head = CachedBuffers.partial(AllPartialModels.STICKER_HEAD, state);
-		float offset = be.piston.getValue(AnimationTickHolder.getPartialTicks(be.getLevel()));
+		CreateSuperByteBuffer head = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.STICKER_HEAD, state);
+		float offset = be.piston.getValue(AnimationTickHolder.getPartialTicks());
 
 		if (be.getLevel() != Minecraft.getInstance().level && !be.isVirtual())
 			offset = state.getValue(StickerBlock.EXTENDED) ? 1 : 0;

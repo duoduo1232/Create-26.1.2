@@ -23,9 +23,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class CreateNBTProcessors {
 	public static void register() {
 		NBTProcessors.addProcessor(BlockEntityType.LECTERN, data -> {
-			if (!data.contains("Book", Tag.TAG_COMPOUND))
+			if (!data.contains("Book"))
 				return data;
-			CompoundTag book = data.getCompound("Book");
+			CompoundTag book = data.getCompoundOrEmpty("Book");
 
 			// Writable books can't have click events, so they're safe to keep
 			Identifier writableBookResource = BuiltInRegistries.ITEM.getKey(Items.WRITABLE_BOOK);
@@ -50,7 +50,7 @@ public class CreateNBTProcessors {
 	}
 
 	public static CompoundTag clipboardProcessor(CompoundTag data) {
-		DataComponentMap components = CatnipCodecUtils.decodeOrNull(DataComponentMap.CODEC, data.getCompound("components"));
+		DataComponentMap components = CatnipCodecUtils.decodeOrNull(DataComponentMap.CODEC, data.getCompoundOrEmpty("components"));
 		if (components == null)
 			return data;
 

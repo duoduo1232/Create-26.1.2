@@ -72,7 +72,7 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 		int y = topPos;
 
 		background.render(graphics, x, y);
-		graphics.drawString(font, title, x + 15, y + 4, 0xFFFFFF, false);
+		graphics.text(font, title, x + 15, y + 4, 0xFFFFFF, false);
 
 		GuiGameElement.of(AllPartialModels.CRAFTING_BLUEPRINT_1x1).<GuiGameElement
 			.GuiRenderBuilder>at(x + background.getWidth() + 20, y + background.getHeight() - 32, 0)
@@ -85,7 +85,7 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 	protected void renderTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		if (!menu.getCarried()
 			.isEmpty() || this.hoveredSlot == null || hoveredSlot.container == menu.playerInventory) {
-			super.renderTooltip(graphics, x, y);
+			super.extractTooltip(graphics, x, y);
 			return;
 		}
 
@@ -93,7 +93,7 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 		if (hoveredSlot.hasItem())
 			list = getTooltipFromContainerItem(hoveredSlot.getItem());
 
-		graphics.renderComponentTooltip(font, addToTooltip(list, hoveredSlot.getSlotIndex(), true), x, y);
+		graphics.setComponentTooltipForNextFrame(font, addToTooltip(list, hoveredSlot.getSlotIndex(), true), x, y);
 	}
 
 	private List<Component> addToTooltip(List<Component> list, int slot, boolean isEmptySlot) {
@@ -146,11 +146,11 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 //				button.setToolTip(button.getToolTip()
 //					.get(0));
 //				button.getToolTip()
-//					.add(TooltipHelper.holdShift(Palette.Yellow, hasShiftDown()));
+//					.add(TooltipHelper.holdShift(Palette.Yellow, net.minecraft.client.Minecraft.getInstance().hasShiftDown()));
 //			}
 //		}
 //
-//		if (hasShiftDown()) {
+//		if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
 //			List<IFormattableTextComponent> tooltipDescriptions = getTooltipDescriptions();
 //			for (int i = 0; i < tooltipButtons.size(); i++)
 //				fillToolTip(tooltipButtons.get(i), tooltipDescriptions.get(i));

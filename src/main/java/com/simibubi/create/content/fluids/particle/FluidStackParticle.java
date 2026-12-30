@@ -1,24 +1,22 @@
 package com.simibubi.create.content.fluids.particle;
 
-import net.minecraft.core.particles.ColorParticleOption;
-
-import org.jetbrains.annotations.NotNull;
-
 import com.simibubi.create.AllParticleTypes;
 import com.simibubi.create.content.fluids.potion.PotionFluid;
 
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.data.AtlasIds;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-public class FluidStackParticle extends TextureSheetParticle {
+public class FluidStackParticle extends SingleQuadParticle {
 	private final float uo;
 	private final float vo;
 	private final FluidStack fluid;
@@ -31,16 +29,18 @@ public class FluidStackParticle extends TextureSheetParticle {
 		return new FluidStackParticle(world, fluid, x, y, z, vx, vy, vz);
 	}
 
+	private static TextureAtlasSprite resolveSprite(FluidStack fluid) {
+		IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(fluid.getFluid());
+		TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
+		return atlas.getSprite(ext.getStillTexture(fluid));
+	}
+
 	public FluidStackParticle(ClientLevel world, FluidStack fluid, double x, double y, double z, double vx, double vy,
 		double vz) {
-		super(world, x, y, z, vx, vy, vz);
+		super(world, x, y, z, vx, vy, vz, resolveSprite(fluid));
 
 		clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-
 		this.fluid = fluid;
-		this.setSprite(Minecraft.getInstance()
-			.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-			.apply(clientFluid.getStillTexture(fluid)));
 
 		this.gravity = 1.0F;
 		this.rCol = 0.8F;
@@ -58,8 +58,8 @@ public class FluidStackParticle extends TextureSheetParticle {
 	}
 
 	@Override
-	protected int getLightColor(float p_189214_1_) {
-		int brightnessForRender = super.getLightColor(p_189214_1_);
+	protected int getLightCoords(float partialTick) {
+		int brightnessForRender = super.getLightCoords(partialTick);
 		int skyLight = brightnessForRender >> 20;
 		int blockLight = (brightnessForRender >> 4) & 0xf;
 		blockLight = Math.max(blockLight, fluid.getFluid()
@@ -74,18 +74,22 @@ public class FluidStackParticle extends TextureSheetParticle {
 		this.bCol *= (float) (color & 255) / 255.0F;
 	}
 
+	@Override
 	protected float getU0() {
 		return this.sprite.getU((this.uo + 1.0F) / 4.0F);
 	}
 
+	@Override
 	protected float getU1() {
 		return this.sprite.getU(this.uo / 4.0F);
 	}
 
+	@Override
 	protected float getV0() {
 		return this.sprite.getV(this.vo / 4.0F);
 	}
 
+	@Override
 	protected float getV1() {
 		return this.sprite.getV((this.vo + 1.0F) / 4.0F);
 	}
@@ -111,8 +115,7 @@ public class FluidStackParticle extends TextureSheetParticle {
 	}
 
 	@Override
-	public @NotNull ParticleRenderType getRenderType() {
-		return ParticleRenderType.TERRAIN_SHEET;
+	protected SingleQuadParticle.Layer getLayer() {
+		return SingleQuadParticle.Layer.TRANSLUCENT_TERRAIN;
 	}
-
 }

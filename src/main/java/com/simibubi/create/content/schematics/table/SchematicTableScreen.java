@@ -151,21 +151,20 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 		else
 			titleText = title;
 
-		graphics.drawString(font, titleText, x + (background.getWidth() - 8 - font.width(titleText)) / 2, y + 4, 0x505050, false);
+		graphics.text(font, titleText, x + (background.getWidth() - 8 - font.width(titleText)) / 2, y + 4, 0x505050, false);
 
 		if (schematicsArea == null)
-			graphics.drawString(font, noSchematics, x + 54, y + 26, 0xD3D3D3);
+			graphics.text(font, noSchematics, x + 54, y + 26, 0xD3D3D3);
 
 		GuiGameElement.of(renderedItem)
 			.<GuiGameElement.GuiRenderBuilder>at(x + background.getWidth(), y + background.getHeight() - 40, -200)
 			.scale(3)
-			.render(graphics);
+			.submit(graphics);
 
 		int width = (int) (SCHEMATIC_TABLE_PROGRESS.getWidth()
 			* Mth.lerp(partialTicks, lastChasingProgress, chasingProgress));
 		int height = SCHEMATIC_TABLE_PROGRESS.getHeight();
-		graphics.blit(SCHEMATIC_TABLE_PROGRESS.location, x + 70, y + 59, SCHEMATIC_TABLE_PROGRESS.getStartX(),
-			SCHEMATIC_TABLE_PROGRESS.getStartY(), width, height);
+		graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCHEMATIC_TABLE_PROGRESS.location, x + 70, y + 59, (float) (SCHEMATIC_TABLE_PROGRESS.getStartX()), (float) (SCHEMATIC_TABLE_PROGRESS.getStartY()), width, height, 256, 256);
 	}
 
 	@Override

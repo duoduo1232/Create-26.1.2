@@ -75,7 +75,7 @@ public class SailBlock extends WrenchableDirectionalBlock {
 
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-		IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
+		IPlacementHelper placementHelper = PlacementHelpers.get().get(placementHelperId);
 		if (!player.isShiftKeyDown() && player.mayBuild()) {
 			if (placementHelper.matchesItem(stack)) {
 				placementHelper.getOffset(player, level, state, pos, hitResult)
@@ -181,9 +181,13 @@ public class SailBlock extends WrenchableDirectionalBlock {
 	}
 
 	@Override
+	protected ItemStack getCloneItemStack(LevelReader _l, BlockPos _p, BlockState _s, boolean _d) {
+		return this.getCloneItemStack(_s, null, _l, _p, null);
+	}
+
 	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
 									   Player player) {
-		ItemStack pickBlock = super.getCloneItemStack(state, target, level, pos, player);
+		ItemStack pickBlock = super.getCloneItemStack(level, pos, state, false);
 		if (pickBlock.isEmpty())
 			return AllBlocks.SAIL.get()
 				.getCloneItemStack(state, target, level, pos, player);
@@ -191,15 +195,15 @@ public class SailBlock extends WrenchableDirectionalBlock {
 	}
 
 	@Override
-	public void fallOn(Level p_152426_, BlockState p_152427_, BlockPos p_152428_, Entity p_152429_, float p_152430_) {
+	public void fallOn(Level p_152426_, BlockState p_152427_, BlockPos p_152428_, Entity p_152429_, double p_152430_) {
 		if (frame)
 			super.fallOn(p_152426_, p_152427_, p_152428_, p_152429_, p_152430_);
 		super.fallOn(p_152426_, p_152427_, p_152428_, p_152429_, 0);
 	}
 
-	public void updateEntityAfterFallOn(BlockGetter p_176216_1_, Entity p_176216_2_) {
+	public void updateEntityMovementAfterFallOn(BlockGetter p_176216_1_, Entity p_176216_2_) {
 		if (frame || p_176216_2_.isSuppressingBounce()) {
-			super.updateEntityAfterFallOn(p_176216_1_, p_176216_2_);
+			super.updateEntityMovementAfterFallOn(p_176216_1_, p_176216_2_);
 		} else {
 			this.bounce(p_176216_2_);
 		}

@@ -321,7 +321,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 	@Override
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(tag, registries, clientPacket);
-		tag.put("Items", NBTHelper.writeItemList(manuallyAddedItems, registries));
+		tag.put("Items", com.simibubi.create.foundation.utility.CreateNbtHelper.writeItemList(manuallyAddedItems, registries));
 		tag.putInt("Facing", facing.get2DDataValue());
 		tag.put("RequestData", CatnipCodecUtils.encode(AutoRequestData.CODEC, registries, requestData).orElseThrow());
 		if (owner != null)
@@ -331,7 +331,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 	@Override
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
-		manuallyAddedItems = NBTHelper.readItemList(tag.getListOrEmpty("Items"), registries);
+		manuallyAddedItems = com.simibubi.create.foundation.utility.CreateNbtHelper.readItemList(tag.getListOrEmpty("Items"), registries);
 		requestData = CatnipCodecUtils.decode(AutoRequestData.CODEC, registries, tag.get("RequestData"))
 			.orElse(new AutoRequestData());
 		owner = tag.contains("OwnerUUID") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "OwnerUUID") : null;

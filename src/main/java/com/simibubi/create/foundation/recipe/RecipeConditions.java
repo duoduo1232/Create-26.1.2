@@ -28,7 +28,7 @@ public class RecipeConditions {
 	}
 
 	public static Predicate<RecipeHolder<? extends Recipe<?>>> firstIngredientMatches(ItemStack stack) {
-		return r -> !r.value().getIngredients().isEmpty() && r.value().getIngredients().get(0).test(stack);
+		return r -> !com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(r.value()).isEmpty() && com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(r.value()).get(0).test(stack);
 	}
 
 	public static Predicate<RecipeHolder<? extends Recipe<?>>> outputMatchesFilter(FilteringBehaviour filtering) {

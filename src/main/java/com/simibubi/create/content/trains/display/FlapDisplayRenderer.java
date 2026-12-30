@@ -14,7 +14,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -143,7 +143,7 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 		public boolean accept(int charIndex, Style style, int glyph) {
 			FontSet fontset = getFontSet();
 			int ticks = paused ? 0 : AnimationTickHolder.getTicks(level);
-			float time = paused ? 0 : AnimationTickHolder.getRenderTime(level);
+			float time = paused ? 0 : AnimationTickHolder.getRenderTime();
 			float dim = 1;
 
 			if (section.renderCharsIndividually() && section.spinning[Math.min(charIndex, section.spinning.length)]) {
@@ -230,12 +230,11 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(FlapDisplayBlockEntity be, BlockState state) {
-		return CachedBuffers.partialFacingVertical(AllPartialModels.SHAFTLESS_COGWHEEL, state,
+	protected CreateSuperByteBuffer getRotatedModel(FlapDisplayBlockEntity be, BlockState state) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.partialFacingVertical(AllPartialModels.SHAFTLESS_COGWHEEL, state,
 			state.getValue(FlapDisplayBlock.HORIZONTAL_FACING));
 	}
 
-	@Override
 	public boolean shouldRenderOffScreen(FlapDisplayBlockEntity be) {
 		return be.isController;
 	}

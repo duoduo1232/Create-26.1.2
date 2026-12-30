@@ -243,7 +243,7 @@ public class ThresholdSwitchBlockEntity extends SmartBlockEntity implements Clea
 	}
 
 	private boolean isSuitableInventory(BlockEntity be) {
-		return be != null && !(be instanceof StockTickerBlockEntity || level.getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null, be, null) instanceof ProcessingInventory);
+		return be != null && !(be instanceof StockTickerBlockEntity || com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, be.getBlockPos(), null) instanceof ProcessingInventory);
 	}
 
 	private BlockPos getTargetPos() {

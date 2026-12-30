@@ -19,11 +19,11 @@ public class CraftableBigItemStack extends BigItemStack {
 	}
 
 	public List<Ingredient> getIngredients() {
-		return recipe.getIngredients();
+		return com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe);
 	}
 
 	public int getOutputCount(Level level) {
-		return recipe.getResultItem(level.registryAccess())
+		return com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, level.registryAccess())
 			.getCount();
 	}
 

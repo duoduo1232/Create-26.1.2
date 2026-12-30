@@ -23,7 +23,7 @@ import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.level.wrapper.WrappedLevel;
 import net.createmod.catnip.api.math.AngleHelper;
@@ -34,7 +34,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
@@ -49,7 +49,6 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 
 	public BeltRenderer(BlockEntityRendererProvider.Context context) {}
 
-	@Override
 	public boolean shouldRenderOffScreen(BeltBlockEntity be) {
 		return be.isController();
 	}
@@ -80,7 +79,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 			PoseStack localTransforms = new PoseStack();
 			var msr = TransformStack.of(localTransforms);
 			VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
-			float renderTick = AnimationTickHolder.getRenderTime(be.getLevel());
+			float renderTick = AnimationTickHolder.getRenderTime();
 
 			msr.center()
 					.rotateYDegrees(AngleHelper.horizontalAngle(facing) + (upward ? 180 : 0) + (sideways ? 270 : 0))
@@ -100,7 +99,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 
 				PartialModel beltPartial = getBeltPartial(diagonal, start, end, bottom);
 
-				SuperByteBuffer beltBuffer = CachedBuffers.partial(beltPartial, blockState)
+				CreateSuperByteBuffer beltBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(beltPartial, blockState)
 					.light(light);
 
 				SpriteShiftEntry spriteShift = getSpriteShiftEntry(color, diagonal, bottom);
@@ -152,7 +151,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 					return stack;
 				};
 
-				SuperByteBuffer superBuffer = CachedBuffers.partialDirectional(AllPartialModels.BELT_PULLEY,
+				CreateSuperByteBuffer superBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partialDirectional(AllPartialModels.BELT_PULLEY,
 					blockState, dir, matrixStackSupplier);
 				KineticBlockEntityRenderer.standardKineticRotationTransform(superBuffer, be, light)
 					.renderInto(ms, vb);
@@ -280,11 +279,11 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 		} else {
 			int segment = (int) Math.floor(offset);
 			mutablePos.set(be.getBlockPos()).move(directionVec.getX() * segment, verticality * segment, directionVec.getZ() * segment);
-			stackLight = LevelRenderer.getLightColor(be.getLevel(), mutablePos);
+			stackLight = LevelRenderer.getLightCoords(be.getLevel(), mutablePos);
 		}
 
 		boolean renderUpright = BeltHelper.isItemUpright(transported.stack);
-		BakedModel bakedModel = itemRenderer.getModel(transported.stack, be.getLevel(), null, 0);
+		BlockStateModel bakedModel = itemRenderer.getModel(transported.stack, be.getLevel(), null, 0);
 		boolean blockItem = bakedModel.isGui3d();
 
 		int count = 0;
@@ -311,7 +310,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 		}
 
 		if (renderUpright) {
-			Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+			Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().position();
 			Vec3 vectorForOffset = BeltHelper.getVectorForOffset(be, offset);
 			Vec3 diff = vectorForOffset.subtract(cameraPosition);
 			float yRot = (float) (Mth.atan2(diff.x, diff.z) + Math.PI);

@@ -12,14 +12,14 @@ import com.simibubi.create.foundation.render.BlockEntityRenderHelper;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.level.wrapper.SchematicLevel;
 import net.createmod.catnip.api.client.render.ShadedBlockSbbBuilder;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.client.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
@@ -33,7 +33,7 @@ public class SchematicRenderer {
 
 	private static final ThreadLocal<ThreadLocalObjects> THREAD_LOCAL_OBJECTS = ThreadLocal.withInitial(ThreadLocalObjects::new);
 
-	private final Map<RenderType, SuperByteBuffer> bufferCache = new LinkedHashMap<>(getLayerCount());
+	private final Map<RenderType, CreateSuperByteBuffer> bufferCache = new LinkedHashMap<>(getLayerCount());
 	private boolean changed;
 	protected final SchematicLevel schematic;
 	private final BlockPos anchor;
@@ -78,13 +78,13 @@ public class SchematicRenderer {
 		bufferCache.clear();
 
 		for (RenderType layer : RenderType.chunkBufferLayers()) {
-			SuperByteBuffer buffer = drawLayer(layer);
+			CreateSuperByteBuffer buffer = drawLayer(layer);
 			if (!buffer.isEmpty())
 				bufferCache.put(layer, buffer);
 		}
 	}
 
-	protected SuperByteBuffer drawLayer(RenderType layer) {
+	protected CreateSuperByteBuffer drawLayer(RenderType layer) {
 		BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
 		ModelBlockRenderer renderer = dispatcher.getModelRenderer();
 		ThreadLocalObjects objects = THREAD_LOCAL_OBJECTS.get();
@@ -105,7 +105,7 @@ public class SchematicRenderer {
 			BlockState state = renderWorld.getBlockState(pos);
 
 			if (state.getRenderShape() == RenderShape.MODEL) {
-				BakedModel model = dispatcher.getBlockModel(state);
+				BlockStateModel model = dispatcher.getBlockModel(state);
 				BlockEntity blockEntity = renderWorld.getBlockEntity(localPos);
 				ModelData modelData = blockEntity != null ? blockEntity.getModelData() : ModelData.EMPTY;
 				modelData = model.getModelData(renderWorld, pos, state, modelData);

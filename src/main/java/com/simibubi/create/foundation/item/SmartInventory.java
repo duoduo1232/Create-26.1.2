@@ -8,17 +8,18 @@ import org.jetbrains.annotations.NotNull;
 import com.simibubi.create.foundation.blockEntity.ItemHandlerContainer;
 import com.simibubi.create.foundation.blockEntity.SyncedBlockEntity;
 
+import com.simibubi.create.foundation.utility.CreateValueIo;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class SmartInventory extends ItemHandlerContainer
-	implements IItemHandlerModifiable, INBTSerializable<CompoundTag> {
+	implements IItemHandlerModifiable {
 
 	protected boolean extractionAllowed;
 	protected boolean insertionAllowed;
@@ -130,14 +131,12 @@ public class SmartInventory extends ItemHandlerContainer
 		return Math.min(getSlotLimit(slot), stack.getMaxStackSize());
 	}
 
-	@Override
 	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-		return getInv().serializeNBT(registries);
+		return CreateValueIo.serialize(getInv(), registries);
 	}
 
-	@Override
 	public void deserializeNBT(HolderLookup.Provider registries, CompoundTag nbt) {
-		getInv().deserializeNBT(registries, nbt);
+		CreateValueIo.deserialize(getInv(), registries, nbt);
 	}
 
 	private SyncedStackHandler getInv() {

@@ -19,6 +19,12 @@ public class RedstoneRequesterBlockItem extends LogisticallyLinkedBlockItem {
 	}
 
 	@Override
+	public void appendHoverText(ItemStack _s, net.minecraft.world.item.Item.TooltipContext _ctx, net.minecraft.world.item.component.TooltipDisplay _td, java.util.function.Consumer<Component> _out, TooltipFlag _flag) {
+		java.util.List<Component> _list = new java.util.ArrayList<>();
+		this.appendHoverText(_s, _ctx, _list, _flag);
+		_list.forEach(_out);
+	}
+
 	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
 		if (!isTuned(stack))
 			return;

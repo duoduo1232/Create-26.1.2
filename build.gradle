@@ -156,6 +156,21 @@ sourceSets.main {
         exclude("com/simibubi/create/foundation/mixin/compat/xaeros/**")
         exclude("com/simibubi/create/infrastructure/gametest/**")
         exclude("com/simibubi/create/foundation/mixin/accessor/GameTestHelperAccessor.java")
+        // [26.1.2-port] Exclude legacy 1.21.1 datagen sources (src/generated/resources already provides JSONs)
+        exclude("com/simibubi/create/infrastructure/data/**")
+        exclude("com/simibubi/create/foundation/data/recipe/*RecipeGen.java")
+        exclude("com/simibubi/create/foundation/data/recipe/CreateRecipeProvider.java")
+        exclude("com/simibubi/create/api/data/recipe/**")
+        exclude("com/simibubi/create/api/data/TrainHatInfoProvider.java")
+        exclude("com/simibubi/create/compat/curios/CuriosDataGenerator.java")
+        exclude("com/simibubi/create/content/**/*Generator.java")
+        exclude("com/simibubi/create/content/decoration/copycat/SpecialCopycatPanelBlockState.java")
+        exclude("com/simibubi/create/foundation/data/AssetLookup.java")
+        exclude("com/simibubi/create/foundation/data/BlockStateGen.java")
+        exclude("com/simibubi/create/foundation/data/DamageTypeTagGen.java")
+        exclude("com/simibubi/create/foundation/data/DirectionalAxisBlockStateGen.java")
+        exclude("com/simibubi/create/foundation/data/ModelGen.java")
+        exclude("com/simibubi/create/foundation/data/SpecialBlockStateGen.java")
     }
 
     resources {

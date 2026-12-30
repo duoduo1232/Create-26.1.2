@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import java.util.function.Supplier;
 
-public class ComputerScreen extends AbstractSimiScreen {
+public class ComputerScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	private final AllGuiTextures background = AllGuiTextures.COMPUTER;
 
@@ -77,7 +77,7 @@ public class ComputerScreen extends AbstractSimiScreen {
 
 		background.render(graphics, x, y);
 
-		graphics.drawString(font, displayTitle.get(),
+		graphics.text(font, displayTitle.get(),
 			Math.round(x + background.getWidth() / 2.0F - font.width(displayTitle.get()) / 2.0F), y + 4, 0x442000, false);
 		graphics.drawWordWrap(font, CreateLang.translate("gui.attached_computer.controlled")
 			.component(), x + 55, y + 32, 111, 0x7A7A7A);

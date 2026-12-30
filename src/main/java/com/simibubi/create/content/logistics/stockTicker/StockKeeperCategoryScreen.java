@@ -226,8 +226,8 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 		if (i < schedule.size() - 1)
 			AllGuiTextures.STOCK_KEEPER_CATEGORY_DOWN.render(graphics, cardWidth + 12, cardHeader - 9);
 
-		graphics.renderItem(entry, 14, 1);
-		graphics.drawString(font,
+		graphics.item(entry, 14, 1);
+		graphics.text(font,
 			entry.isEmpty() ? CreateLang.translate("gui.stock_ticker.empty_category_name_placeholder")
 				.string()
 				: entry.getHoverName()
@@ -311,7 +311,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 						mx, my);
 					if (click == 0) {
 						entries.remove(entry);
-						entries.add(hasShiftDown() ? 0 : i - 1, entry);
+						entries.add(net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 0 : i - 1, entry);
 						init();
 					}
 					return true;
@@ -326,7 +326,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 						mx, my);
 					if (click == 0) {
 						entries.remove(entry);
-						entries.add(hasShiftDown() ? entries.size() : i + 1, entry);
+						entries.add(net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? entries.size() : i + 1, entry);
 						init();
 					}
 					return true;
@@ -422,7 +422,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 				.GuiRenderBuilder>at(leftPos + AllGuiTextures.STOCK_KEEPER_CATEGORY.getWidth() + 12,
 				topPos + imageHeight - 39, -190)
 			.scale(3)
-			.render(graphics);
+			.submit(graphics);
 
 		action(graphics, mouseX, mouseY, -1);
 
@@ -431,7 +431,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 
 		if (hoveredSlot instanceof SlotItemHandler && hoveredSlot.getItem()
 			.isEmpty()) {
-			graphics.renderComponentTooltip(font, List.of(CreateLang.translate("gui.stock_ticker.category_filter")
+			graphics.setComponentTooltipForNextFrame(font, List.of(CreateLang.translate("gui.stock_ticker.category_filter")
 						.color(ScrollInput.HEADER_RGB)
 						.component(),
 					CreateLang.translate("gui.stock_ticker.category_filter_tip")
@@ -444,7 +444,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 		}
 
 		if (editorEditBox != null && editorEditBox.isHovered() && !editorEditBox.isFocused()) {
-			graphics.renderComponentTooltip(font, List.of(CreateLang.translate("gui.stock_ticker.category_name")
+			graphics.setComponentTooltipForNextFrame(font, List.of(CreateLang.translate("gui.stock_ticker.category_name")
 				.color(ScrollInput.HEADER_RGB)
 				.component(), clickToEdit), mouseX, mouseY);
 		}
@@ -469,7 +469,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 			.getVisualOrderText();
 
 		int center = leftPos + (AllGuiTextures.STOCK_KEEPER_CATEGORY.getWidth()) / 2;
-		graphics.drawString(font, formattedcharsequence, (float) (center - font.width(formattedcharsequence) / 2),
+		graphics.text(font, formattedcharsequence, (float) (center - font.width(formattedcharsequence) / 2),
 			(float) topPos + 4, 0x3D3C48, false);
 
 		if (editingItem == null) {
@@ -477,7 +477,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 			return;
 		}
 
-		graphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
+		graphics.fillGradient(0, 0, this.width, this.height, -804253680);
 
 		y = topPos - 5;
 		AllGuiTextures.STOCK_KEEPER_CATEGORY_HEADER.render(graphics, leftPos, y);
@@ -491,7 +491,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 		formattedcharsequence = CreateLang.translate("gui.stock_ticker.category_editor")
 			.component()
 			.getVisualOrderText();
-		graphics.drawString(font, formattedcharsequence, (float) (center - font.width(formattedcharsequence) / 2),
+		graphics.text(font, formattedcharsequence, (float) (center - font.width(formattedcharsequence) / 2),
 			(float) topPos - 1, 0x3D3C48, false);
 	}
 

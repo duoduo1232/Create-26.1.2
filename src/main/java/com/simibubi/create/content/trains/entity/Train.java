@@ -1132,7 +1132,7 @@ public class Train {
 
 				stack = fuelItems.extractItem(slot, 1, false);
 				fuelTicks += burnTime * stack.getCount();
-				ItemStack containerItem = stack.getCraftingRemainingItem();
+				ItemStack containerItem = com.simibubi.create.foundation.utility.CreateNbtHelper.getCraftingRemainder(stack);
 				if (!containerItem.isEmpty())
 					ItemHandlerHelper.insertItemStacked(fuelItems, containerItem, false);
 				return;
@@ -1173,7 +1173,7 @@ public class Train {
 		tag.putDouble("TargetSpeed", targetSpeed);
 		tag.putString("IconType", icon.id.toString());
 		tag.putInt("MapColorIndex", mapColorIndex);
-		tag.putString("Name", Component.Serializer.toJson(name, registries));
+		tag.putString("Name", com.simibubi.create.foundation.utility.CreateComponentSerializer.toJson(name, registries));
 		if (currentStation != null)
 			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Station", currentStation);
 		tag.putBoolean("Backwards", currentlyBackwards);
@@ -1226,7 +1226,7 @@ public class Train {
 			train.speedBeforeStall = tag.getDoubleOr("SpeedBeforeStall", 0D);
 		train.targetSpeed = tag.getDoubleOr("TargetSpeed", 0D);
 		train.icon = TrainIconType.byId(Identifier.parse(tag.getStringOr("IconType", "")));
-		train.name = Component.Serializer.fromJson(tag.getStringOr("Name", ""), registries);
+		train.name = com.simibubi.create.foundation.utility.CreateComponentSerializer.fromJson(tag.getStringOr("Name", ""), registries);
 		train.currentStation = tag.contains("Station") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Station") : null;
 		train.currentlyBackwards = tag.getBooleanOr("Backwards", false);
 		train.derailed = tag.getBooleanOr("Derailed", false);
@@ -1234,11 +1234,11 @@ public class Train {
 		train.fuelTicks = tag.getIntOr("Fuel", 0);
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("SignalBlocks"), c -> train.occupiedSignalBlocks
-			.put(c.getUUID("Id"), c.contains("Boundary") ? c.getUUID("Boundary") : null));
+			.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"), c.contains("Boundary") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Boundary") : null));
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("ReservedSignalBlocks"),
-			c -> train.reservedSignalBlocks.add(c.getUUID("Id")));
+			c -> train.reservedSignalBlocks.add(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id")));
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("OccupiedObservers"),
-			c -> train.occupiedObservers.add(c.getUUID("Id")));
+			c -> train.occupiedObservers.add(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id")));
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("MigratingPoints"),
 			c -> train.migratingPoints.add(TrainMigration.read(c, dimensions)));
 

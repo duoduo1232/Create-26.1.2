@@ -190,7 +190,7 @@ public class CreateJEI implements IModPlugin {
 			autoShapeless = builder(BasinRecipe.class)
 				.enableWhen(AllConfigs.server().recipes.allowShapelessInMixer)
 				.addAllRecipesIf(r -> r.value() instanceof CraftingRecipe && !(r.value() instanceof ShapedRecipe)
-						&& r.value().getIngredients()
+						&& com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(r.value())
 						.size() > 1
 						&& !MechanicalPressBlockEntity.canCompress(r.value()) && !AllRecipeTypes.shouldIgnoreInAutomation(r),
 					BasinRecipe::convertShapeless)
@@ -290,7 +290,7 @@ public class CreateJEI implements IModPlugin {
 			autoShaped = builder(CraftingRecipe.class)
 				.enableWhen(AllConfigs.server().recipes.allowRegularCraftingInCrafter)
 				.addAllRecipesIf(r -> r.value() instanceof CraftingRecipe && !(r.value() instanceof ShapedRecipe)
-					&& r.value().getIngredients()
+					&& com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(r.value())
 					.size() == 1
 					&& !AllRecipeTypes.shouldIgnoreInAutomation(r))
 				.addTypedRecipesIf(() -> RecipeType.CRAFTING,
@@ -426,18 +426,13 @@ public class CreateJEI implements IModPlugin {
 	}
 
 	public static void consumeAllRecipes(Consumer<? super RecipeHolder<?>> consumer) {
-		Minecraft.getInstance()
-			.getConnection()
-			.getRecipeManager()
-			.getRecipes()
+		com.simibubi.create.foundation.recipe.CreateRecipeCompat.getRecipes(Minecraft.getInstance().level)
 			.forEach(consumer);
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static <T extends Recipe<?>> void consumeTypedRecipes(Consumer<RecipeHolder<?>> consumer, RecipeType<?> type) {
-		List<? extends RecipeHolder<?>> map = Minecraft.getInstance()
-			.getConnection()
-			.getRecipeManager().getAllRecipesFor((RecipeType) type);
+		List<? extends RecipeHolder<?>> map = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getAllRecipesFor(Minecraft.getInstance().level, (RecipeType) type);
 		if (!map.isEmpty())
 			map.forEach(consumer);
 	}
@@ -455,26 +450,26 @@ public class CreateJEI implements IModPlugin {
 	}
 
 	public static boolean doInputsMatch(Recipe<?> recipe1, Recipe<?> recipe2) {
-		if (recipe1.getIngredients()
+		if (com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe1)
 			.isEmpty()
-			|| recipe2.getIngredients()
+			|| com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe2)
 			.isEmpty()) {
 			return false;
 		}
-		ItemStack[] matchingStacks = recipe1.getIngredients()
+		ItemStack[] matchingStacks = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe1)
 			.getFirst()
 			.getItems();
 		if (matchingStacks.length == 0) {
 			return false;
 		}
-		return recipe2.getIngredients()
+		return com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe2)
 			.getFirst()
 			.test(matchingStacks[0]);
 	}
 
 	public static boolean doOutputsMatch(Recipe<?> recipe1, Recipe<?> recipe2) {
 		RegistryAccess registryAccess = Minecraft.getInstance().level.registryAccess();
-		return ItemHelper.sameItem(recipe1.getResultItem(registryAccess), recipe2.getResultItem(registryAccess));
+		return ItemHelper.sameItem(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe1, registryAccess), com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe2, registryAccess));
 	}
 
 	@Override

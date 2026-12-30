@@ -1,6 +1,6 @@
 package com.simibubi.create.infrastructure.gui;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
@@ -35,7 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
-public class CreateMainMenuScreen extends AbstractSimiScreen {
+public class CreateMainMenuScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	public static final CubeMap PANORAMA_RESOURCES =
 		new CubeMap(Create.asResource("textures/gui/title/background/panorama"));
@@ -77,74 +77,66 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		if (firstRenderTime == 0L)
 			this.firstRenderTime = Util.getMillis();
-		super.render(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
 	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		float f = (float) (Util.getMillis() - this.firstRenderTime) / 1000.0F;
 		float alpha = Mth.clamp(f, 0.0F, 1.0F);
-		float elapsedPartials = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+		float elapsedPartials = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
 		if (parent instanceof TitleScreen) {
 			if (alpha < 1)
 				vanillaPanorama.render(graphics, this.width, this.height, 1, elapsedPartials);
 			PANORAMA.render(graphics, this.width, this.height, 1, elapsedPartials);
-
-			RenderSystem.enableBlend();
 			RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
 				GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 			graphics.blit(PANORAMA_OVERLAY_TEXTURES, 0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
 		}
 
-		RenderSystem.enableDepthTest();
-
-		PoseStack ms = graphics.pose();
+		org.joml.Matrix3x2fStack ms = graphics.pose();
 
 		for (int side : Iterate.positiveAndNegative) {
-			ms.pushPose();
-			ms.translate(width / 2, 60, 200);
-			ms.scale(24 * side, 24 * side, 32);
+			ms.pushMatrix();
+			ms.translate(width / 2, 60);
+			ms.scale(24 * side, 24 * side);
 			ms.translate(-1.75 * ((alpha * alpha) / 2f + .5f), .25f, 0);
 			TransformStack.of(ms)
 				.rotateXDegrees(45);
 			GuiGameElement.of(AllBlocks.LARGE_COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / 32f * side, 0)
-				.render(graphics);
-			ms.translate(-1, 0, -1);
+				.submit(graphics);
+			ms.translate(-1, 0);
 			GuiGameElement.of(AllBlocks.COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / -16f * side + 22.5f, 0)
-				.render(graphics);
-			ms.popPose();
+				.submit(graphics);
+			ms.popMatrix();
 		}
 
-		RenderSystem.enableBlend();
-
-		ms.pushPose();
-		ms.translate(width / 2 - 32, 32, -10);
-		ms.pushPose();
-		ms.scale(0.25f, 0.25f, 0.25f);
+		ms.pushMatrix();
+		ms.translate(width / 2 - 32, 32);
+		ms.pushMatrix();
+		ms.scale(0.25f, 0.25f);
 		AllGuiTextures.LOGO.render(graphics, 0, 0);
-		ms.popPose();
+		ms.popMatrix();
 		new BoxElement().withBackground(0x88_000000)
 			.flatBorder(new Color(0x01_000000))
 			.at(-32, 56, 100)
 			.withBounds(128, 11)
-			.render(graphics);
-		ms.popPose();
+			.submit(graphics);
+		ms.popMatrix();
 
-		ms.pushPose();
-		ms.translate(0, 0, 200);
-		graphics.drawCenteredString(font, Component.literal(Create.NAME).withStyle(ChatFormatting.BOLD)
+		ms.pushMatrix();
+		ms.translate(0, 0);
+		graphics.centeredText(font, Component.literal(Create.NAME).withStyle(ChatFormatting.BOLD)
 				.append(
 					Component.literal(" v" + CreateBuildInfo.VERSION).withStyle(ChatFormatting.BOLD, ChatFormatting.WHITE)),
 			width / 2, 89, 0xFF_E4BB67);
-		ms.popPose();
-
-		RenderSystem.disableDepthTest();
+		ms.popMatrix();
 	}
 
 	protected void init() {
@@ -200,7 +192,7 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 				return;
 			if (mouseY < gettingStarted.getY() || mouseY > gettingStarted.getY() + 20)
 				return;
-			graphics.renderComponentTooltip(font,
+			graphics.setComponentTooltipForNextFrame(font,
 				FontHelper.cutTextComponent(CreateLang.translateDirect("menu.only_ingame"), Palette.ALL_GRAY), mouseX,
 				mouseY);
 		}
@@ -239,13 +231,13 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 
 		@Override
 		protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
-			super.renderWidget(graphics, pMouseX, pMouseY, pt);
-			PoseStack pPoseStack = graphics.pose();
-			pPoseStack.pushPose();
-			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2, 0);
-			pPoseStack.scale(scale, scale, 1);
+			super.extractWidgetRenderState(graphics, pMouseX, pMouseY, pt);
+			org.joml.Matrix3x2fStack pPoseStack = graphics.pose();
+			pPoseStack.pushMatrix();
+			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2);
+			pPoseStack.scale(scale, scale);
 			icon.render(graphics, 0, 0);
-			pPoseStack.popPose();
+			pPoseStack.popMatrix();
 		}
 	}
 

@@ -3,14 +3,14 @@ package com.simibubi.create.foundation.data.recipe;
 import java.util.function.Consumer;
 
 import com.simibubi.create.Create;
-import com.simibubi.create.api.data.recipe.DatagenMod;
+import net.minecraft.resources.Identifier;
 
 /**
  * A helper class for mods that Create has built in compatibility for.
  * Not considered part of Create's API, addons wishing to add to this should make
  * their own instead, with their own helper methods in the generation classes.
  */
-public enum Mods implements DatagenMod {
+public enum Mods {
 	VANILLA("minecraft"),
 	CREATE(Create.ID),
 

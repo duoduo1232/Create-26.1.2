@@ -178,7 +178,7 @@ public class DisplayLinkBlockEntity extends LinkWithBulbBlockEntity  implements 
 			return;
 
 		CompoundTag data = tag.getCompoundOrEmpty("Source");
-		activeSource = DisplaySource.get(Identifier.tryParse(data.getString("Id")));
+		activeSource = DisplaySource.get(Identifier.tryParse(data.getStringOr("Id", "")));
 		sourceConfig = new CompoundTag();
 		if (activeSource != null)
 			sourceConfig = data.copy();

@@ -46,7 +46,7 @@ public class DimensionPalette {
 
 	public void send(FriendlyByteBuf buffer) {
 		buffer.writeInt(gatheredDims.size());
-		gatheredDims.forEach(rk -> buffer.writeIdentifier(rk.location()));
+		gatheredDims.forEach(rk -> buffer.writeIdentifier(rk.identifier()));
 	}
 
 	public static DimensionPalette receive(FriendlyByteBuf buffer) {
@@ -60,7 +60,7 @@ public class DimensionPalette {
 	public void write(CompoundTag tag) {
 		tag.put("DimensionPalette", NBTHelper.writeCompoundList(gatheredDims, rk -> {
 			CompoundTag c = new CompoundTag();
-			c.putString("Id", rk.location()
+			c.putString("Id", rk.identifier()
 				.toString());
 			return c;
 		}));
@@ -69,7 +69,7 @@ public class DimensionPalette {
 	public static DimensionPalette read(CompoundTag tag) {
 		DimensionPalette palette = new DimensionPalette();
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("DimensionPalette"), c -> palette.gatheredDims
-			.add(ResourceKey.create(Registries.DIMENSION, Identifier.parse(c.getString("Id")))));
+			.add(ResourceKey.create(Registries.DIMENSION, Identifier.parse(c.getStringOr("Id", "")))));
 		return palette;
 	}
 

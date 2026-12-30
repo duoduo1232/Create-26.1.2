@@ -33,30 +33,28 @@ public class DoubleItemIcon implements IDrawable {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = graphics.pose();
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
 		if (primaryStack == null) {
 			primaryStack = primarySupplier.get();
 			secondaryStack = secondarySupplier.get();
 		}
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset, yOffset);
 
-		RenderSystem.enableDepthTest();
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 0);
-
-		matrixStack.pushPose();
-		matrixStack.translate(1, 1, 0);
+		matrixStack.pushMatrix();
+		matrixStack.translate(1, 1);
 		GuiGameElement.of(primaryStack)
-			.render(graphics);
-		matrixStack.popPose();
+			.submit(graphics);
+		matrixStack.popMatrix();
 
-		matrixStack.pushPose();
-		matrixStack.translate(10, 10, 100);
-		matrixStack.scale(.5f, .5f, .5f);
+		matrixStack.pushMatrix();
+		matrixStack.translate(10, 10);
+		matrixStack.scale(.5f, .5f);
 		GuiGameElement.of(secondaryStack)
-			.render(graphics);
-		matrixStack.popPose();
+			.submit(graphics);
+		matrixStack.popMatrix();
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

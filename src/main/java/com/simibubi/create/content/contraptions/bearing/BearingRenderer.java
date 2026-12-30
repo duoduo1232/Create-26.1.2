@@ -10,7 +10,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -36,7 +36,7 @@ public class BearingRenderer<T extends KineticBlockEntity & IBearingBlockEntity>
 				.getValue(BlockStateProperties.FACING);
 		PartialModel top =
 				be.isWoodenTop() ? AllPartialModels.BEARING_TOP_WOODEN : AllPartialModels.BEARING_TOP;
-		SuperByteBuffer superBuffer = CachedBuffers.partial(top, be.getBlockState());
+		CreateSuperByteBuffer superBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(top, be.getBlockState());
 
 		float interpolatedAngle = be.getInterpolatedAngle(partialTicks - 1);
 		kineticRotationTransform(superBuffer, be, facing.getAxis(), (float) (interpolatedAngle / 180 * Math.PI), light);
@@ -50,8 +50,8 @@ public class BearingRenderer<T extends KineticBlockEntity & IBearingBlockEntity>
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(KineticBlockEntity be, BlockState state) {
-		return CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, state
+	protected CreateSuperByteBuffer getRotatedModel(KineticBlockEntity be, BlockState state) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, state
 				.getValue(BearingBlock.FACING)
 				.getOpposite());
 	}

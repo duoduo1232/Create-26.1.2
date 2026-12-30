@@ -103,10 +103,10 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.CHUTE.get(),
-				(be, context) -> be.itemHandler
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.CHUTE.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.itemHandler)
+	);
 	}
 
 	@Override
@@ -509,7 +509,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		if (capCaches.get(side) == null) {
 			if (level instanceof ServerLevel serverLevel) {
 				BlockCapabilityCache<IItemHandler, @Nullable Direction> cache = BlockCapabilityCache.create(
-						Capabilities.ItemHandler.BLOCK,
+						Capabilities.Item.BLOCK,
 						serverLevel,
 						pos,
 						side.getOpposite()
@@ -517,7 +517,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				capCaches.put(side, cache);
 				return cache.getCapability();
 			} else {
-				return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side.getOpposite());
+				return com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, pos, side.getOpposite());
 			}
 		} else {
 			return capCaches.get(side).getCapability();
@@ -574,7 +574,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			Vec3 p = VecHelper.getCenterOf(worldPosition);
 			p = VecHelper.offsetRandomly(p, level.getRandom(), .5f);
 			Vec3 m = Vec3.ZERO;
-			level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, item), p.x, p.y, p.z, m.x, m.y, m.z);
+			level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(item)), p.x, p.y, p.z, m.x, m.y, m.z);
 		}
 	}
 

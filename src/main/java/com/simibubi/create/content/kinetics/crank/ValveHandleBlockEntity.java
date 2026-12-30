@@ -19,7 +19,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -144,8 +144,8 @@ public class ValveHandleBlockEntity extends HandCrankBlockEntity {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public SuperByteBuffer getRenderedHandle() {
-		return CachedBuffers.block(getBlockState());
+	public CreateSuperByteBuffer getRenderedHandle() {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.block(getBlockState());
 	}
 
 	@Override

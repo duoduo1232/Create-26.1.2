@@ -11,7 +11,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -34,15 +34,15 @@ public class EncasedFanRenderer extends KineticBlockEntityRenderer<EncasedFanBlo
 				.getValue(FACING);
 		VertexConsumer vb = buffer.getBuffer(RenderTypes.cutoutMovingBlock());
 
-		int lightBehind = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().relative(direction.getOpposite()));
-		int lightInFront = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().relative(direction));
+		int lightBehind = LevelRenderer.getLightCoords(be.getLevel(), be.getBlockPos().relative(direction.getOpposite()));
+		int lightInFront = LevelRenderer.getLightCoords(be.getLevel(), be.getBlockPos().relative(direction));
 
-		SuperByteBuffer shaftHalf =
-				CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, be.getBlockState(), direction.getOpposite());
-		SuperByteBuffer fanInner =
-				CachedBuffers.partialFacing(AllPartialModels.ENCASED_FAN_INNER, be.getBlockState(), direction.getOpposite());
+		CreateSuperByteBuffer shaftHalf =
+				com.simibubi.create.foundation.render.CreateCachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, be.getBlockState(), direction.getOpposite());
+		CreateSuperByteBuffer fanInner =
+				com.simibubi.create.foundation.render.CreateCachedBuffers.partialFacing(AllPartialModels.ENCASED_FAN_INNER, be.getBlockState(), direction.getOpposite());
 
-		float time = AnimationTickHolder.getRenderTime(be.getLevel());
+		float time = AnimationTickHolder.getRenderTime();
 		float speed = be.getSpeed() * 5;
 		if (speed > 0)
 			speed = Mth.clamp(speed, 80, 64 * 20);

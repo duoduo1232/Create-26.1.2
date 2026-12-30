@@ -6,12 +6,16 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 
 /**
  * Local 26.1.2 NBT helper restoring Catnip 1.x / MC 1.21.1 convenience methods.
@@ -51,13 +55,51 @@ public final class CreateNbtHelper {
 		return new IntArrayTag(new int[] { pos.getX(), pos.getY(), pos.getZ() });
 	}
 
-	public static Tag saveOptional(ItemStack stack, HolderLookup.Provider registries) {
+	public static CompoundTag saveOptional(ItemStack stack, HolderLookup.Provider registries) {
 		if (stack.isEmpty()) {
 			return new CompoundTag();
 		}
-		return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+		Tag encoded = ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
 			.result()
 			.orElseGet(CompoundTag::new);
+		return encoded instanceof CompoundTag ct ? ct : new CompoundTag();
+	}
+
+	public static ItemStack getCraftingRemainder(ItemStack stack) {
+		ItemStackTemplate rem = stack.getItem().getCraftingRemainder();
+		return rem != null ? rem.create() : ItemStack.EMPTY;
+	}
+
+	public static boolean hasCraftingRemainder(ItemStack stack) {
+		return stack.getItem().getCraftingRemainder() != null;
+	}
+
+	public static ListTag writeItemList(Iterable<ItemStack> stacks, HolderLookup.Provider registries) {
+		ListTag list = new ListTag();
+		for (ItemStack stack : stacks) {
+			if (!stack.isEmpty()) {
+				list.add(saveOptional(stack, registries));
+			}
+		}
+		return list;
+	}
+
+	public static NonNullList<ItemStack> readItemList(ListTag list, HolderLookup.Provider registries) {
+		NonNullList<ItemStack> out = NonNullList.create();
+		for (int i = 0; i < list.size(); i++) {
+			out.add(parseOptional(registries, list.getCompoundOrEmpty(i)));
+		}
+		return out;
+	}
+
+	public static void writeIdentifier(CompoundTag nbt, String key, Identifier id) {
+		nbt.putString(key, id.toString());
+	}
+
+	@Nullable
+	public static Identifier readIdentifier(CompoundTag nbt, String key) {
+		String s = nbt.getStringOr(key, "");
+		return s.isEmpty() ? null : Identifier.tryParse(s);
 	}
 
 	public static ItemStack parseOptional(HolderLookup.Provider registries, CompoundTag tag) {

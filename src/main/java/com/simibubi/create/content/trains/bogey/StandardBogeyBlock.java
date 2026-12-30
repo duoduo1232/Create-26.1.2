@@ -51,6 +51,10 @@ public class StandardBogeyBlock extends AbstractBogeyBlock<StandardBogeyBlockEnt
 	}
 
 	@Override
+	protected ItemStack getCloneItemStack(LevelReader _l, BlockPos _p, BlockState _s, boolean _d) {
+		return this.getCloneItemStack(_s, null, _l, _p, null);
+	}
+
 	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
 									   Player player) {
 		return AllBlocks.RAILWAY_CASING.asStack();

@@ -47,14 +47,14 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
-				AllBlockEntityTypes.HOSE_PULLEY.get(),
-				(be, context) -> {
+		Capabilities.Fluid.BLOCK,
+		AllBlockEntityTypes.HOSE_PULLEY.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptFluid((be, context) -> {
 					if (context == null || HosePulleyBlock.hasPipeTowards(be.level, be.worldPosition, be.getBlockState(), context))
 						return be.handler;
 					return null;
-				}
-		);
+				})
+	);
 	}
 
 	@Override

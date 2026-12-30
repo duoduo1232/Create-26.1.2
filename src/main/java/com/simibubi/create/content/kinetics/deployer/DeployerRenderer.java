@@ -27,14 +27,14 @@ import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.nbt.NBTHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
@@ -90,7 +90,7 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 			.getItemRenderer();
 
 		ItemDisplayContext transform = ItemDisplayContext.NONE;
-		BakedModel bakedModel = itemRenderer.getModel(be.heldItem, be.getLevel(), null, 0);
+		BlockStateModel bakedModel = itemRenderer.getModel(be.heldItem, be.getLevel(), null, 0);
 		boolean isBlockItem = (be.heldItem.getItem() instanceof BlockItem) && bakedModel.isGui3d();
 
 		if (displayMode) {
@@ -98,7 +98,7 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 			ms.translate(0, isBlockItem ? 9 / 16f : 11 / 16f, 0);
 			ms.scale(scale, scale, scale);
 			transform = ItemDisplayContext.GROUND;
-			ms.mulPose(Axis.YP.rotationDegrees(AnimationTickHolder.getRenderTime(be.getLevel())));
+			ms.mulPose(Axis.YP.rotationDegrees(AnimationTickHolder.getRenderTime()));
 
 		} else {
 			float scale = punching ? .75f : isBlockItem ? .75f - 1 / 64f : .5f;
@@ -120,8 +120,8 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		BlockState blockState = be.getBlockState();
 		Vec3 offset = getHandOffset(be, partialTicks, blockState);
 
-		SuperByteBuffer pole = CachedBuffers.partial(AllPartialModels.DEPLOYER_POLE, blockState);
-		SuperByteBuffer hand = CachedBuffers.partial(be.getHandPose(), blockState);
+		CreateSuperByteBuffer pole = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.DEPLOYER_POLE, blockState);
+		CreateSuperByteBuffer hand = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(be.getHandPose(), blockState);
 
 		transform(pole.translate(offset.x, offset.y, offset.z), blockState, true)
 			.light(light)
@@ -140,7 +140,7 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		return KineticBlockEntityRenderer.shaft(KineticBlockEntityRenderer.getRotationAxisOf(be));
 	}
 
-	private static SuperByteBuffer transform(SuperByteBuffer buffer, BlockState deployerState, boolean axisDirectionMatters) {
+	private static CreateSuperByteBuffer transform(CreateSuperByteBuffer buffer, BlockState deployerState, boolean axisDirectionMatters) {
 		Direction facing = deployerState.getValue(FACING);
 
 		float yRot = AngleHelper.horizontalAngle(facing);
@@ -166,9 +166,9 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		if (context.contraption.stalled)
 			speed = 0;
 
-		SuperByteBuffer shaft = CachedBuffers.block(AllBlocks.SHAFT.getDefaultState());
-		SuperByteBuffer pole = CachedBuffers.partial(AllPartialModels.DEPLOYER_POLE, blockState);
-		SuperByteBuffer hand = CachedBuffers.partial(handPose, blockState);
+		CreateSuperByteBuffer shaft = com.simibubi.create.foundation.render.CreateCachedBuffers.block(AllBlocks.SHAFT.getDefaultState());
+		CreateSuperByteBuffer pole = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.DEPLOYER_POLE, blockState);
+		CreateSuperByteBuffer hand = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(handPose, blockState);
 
 		double factor;
 		if (context.contraption.stalled || context.position == null || context.data.contains("StationaryTimer")) {
@@ -193,7 +193,7 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 			axis = def.getRotationAxis(context.state);
 		}
 
-		float time = AnimationTickHolder.getRenderTime(context.world) / 20;
+		float time = AnimationTickHolder.getRenderTime() / 20;
 		float angle = (time * speed) % 360;
 
 		TransformStack.of(m)
@@ -213,14 +213,14 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		transform(pole, blockState, true);
 		transform(hand, blockState, false);
 
-		shaft.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+		shaft.light(LevelRenderer.getLightCoords(renderWorld, context.localPos))
+			.useLevelLight(com.simibubi.create.foundation.render.CreateBlockAndTintGetter.wrap(context.world), matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
-		pole.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+		pole.light(LevelRenderer.getLightCoords(renderWorld, context.localPos))
+			.useLevelLight(com.simibubi.create.foundation.render.CreateBlockAndTintGetter.wrap(context.world), matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
-		hand.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+		hand.light(LevelRenderer.getLightCoords(renderWorld, context.localPos))
+			.useLevelLight(com.simibubi.create.foundation.render.CreateBlockAndTintGetter.wrap(context.world), matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 
 		m.popPose();

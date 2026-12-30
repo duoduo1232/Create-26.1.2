@@ -35,7 +35,7 @@ public record ControlsInputPacket(List<Integer> activatedButtons, boolean press,
 
 	@Override
 	public void handle(ServerPlayer player) {
-		Level world = player.getCommandSenderWorld();
+		Level world = player.level();
 		UUID uniqueID = player.getUUID();
 
 		if (player.isSpectator() && press)
@@ -49,7 +49,7 @@ public record ControlsInputPacket(List<Integer> activatedButtons, boolean press,
 			return;
 		}
 
-		if (ace.canInteractWithBlock(player, controlsPos, 16))
+		if (ace.isWithinBlockInteractionRange(player, controlsPos, 16))
 			ControlsServerHandler.receivePressed(world, ace, controlsPos, uniqueID, activatedButtons, press);
 	}
 

@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.simibubi.create.AllBlocks;
 
 import net.createmod.catnip.api.client.gui.UIRenderHelper;
-import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.LightCoordsUtil;
 
@@ -31,13 +30,13 @@ public class AnimatedItemDrain extends AnimatedKinetics {
 
 		blockElement(AllBlocks.ITEM_DRAIN.getDefaultState())
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		UIRenderHelper.flipForGuiRender(matrixStack);
 		matrixStack.scale(scale, scale, scale);
 		float from = 2 / 16f;
 		float to = 1f - from;
-		NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluid, from, from, from, to, 3 / 4f, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
+		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluid, from, from, from, to, 3 / 4f, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
 		graphics.flush();
 
 		matrixStack.popPose();

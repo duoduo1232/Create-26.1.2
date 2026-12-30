@@ -204,7 +204,7 @@ public class FluidPropagator {
 		if (blockEntity == null || blockEntity.getLevel() == null)
 			return false;
 		IFluidHandler capability =
-			blockEntity.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, blockEntity.getBlockPos(), side);
+			com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(blockEntity.getLevel(), blockEntity.getBlockPos(), side);
 		return capability != null;
 	}
 

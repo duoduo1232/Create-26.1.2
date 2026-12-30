@@ -97,7 +97,7 @@ public class TableClothBlock extends Block implements IHaveBigOutline, IWrenchab
 		if (!player.mayBuild())
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-		IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
+		IPlacementHelper placementHelper = PlacementHelpers.get().get(placementHelperId);
 		if (placementHelper.matchesItem(heldItem)) {
 			if (shiftKeyDown)
 				return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -174,7 +174,12 @@ public class TableClothBlock extends Block implements IHaveBigOutline, IWrenchab
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
+	protected void affectNeighborsAfterRemoval(BlockState _s, net.minecraft.server.level.ServerLevel _sl, BlockPos _p, boolean _m) {
+		super.affectNeighborsAfterRemoval(_s, _sl, _p, _m);
+		this.onRemove(_s, _sl, _p, _sl.getBlockState(_p), _m);
+	}
+
+public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
 		if (!pNewState.getOptionalValue(HAS_BE)
 			.orElse(false))
 			pNewState = Blocks.AIR.defaultBlockState();

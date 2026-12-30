@@ -9,7 +9,7 @@ import com.simibubi.create.content.kinetics.clock.CuckooClockBlockEntity.Animati
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -37,8 +37,8 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 		VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
 
 		// Render Hands
-		SuperByteBuffer hourHand = CachedBuffers.partial(AllPartialModels.CUCKOO_HOUR_HAND, blockState);
-		SuperByteBuffer minuteHand = CachedBuffers.partial(AllPartialModels.CUCKOO_MINUTE_HAND, blockState);
+		CreateSuperByteBuffer hourHand = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.CUCKOO_HOUR_HAND, blockState);
+		CreateSuperByteBuffer minuteHand = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.CUCKOO_MINUTE_HAND, blockState);
 		float hourAngle = be.hourHand.getValue(partialTicks);
 		float minuteAngle = be.minuteHand.getValue(partialTicks);
 		rotateHand(hourHand, hourAngle, direction).light(light)
@@ -47,8 +47,8 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 				.renderInto(ms, vb);
 
 		// Doors
-		SuperByteBuffer leftDoor = CachedBuffers.partial(AllPartialModels.CUCKOO_LEFT_DOOR, blockState);
-		SuperByteBuffer rightDoor = CachedBuffers.partial(AllPartialModels.CUCKOO_RIGHT_DOOR, blockState);
+		CreateSuperByteBuffer leftDoor = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.CUCKOO_LEFT_DOOR, blockState);
+		CreateSuperByteBuffer rightDoor = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.CUCKOO_RIGHT_DOOR, blockState);
 		float angle = 0;
 		float offset = 0;
 
@@ -78,8 +78,8 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 		if (be.animationType != Animation.NONE) {
 			offset = -(angle / 135) * 1 / 2f + 10 / 16f;
 			PartialModel partialModel = (be.animationType == Animation.PIG ? AllPartialModels.CUCKOO_PIG : AllPartialModels.CUCKOO_CREEPER);
-			SuperByteBuffer figure =
-					CachedBuffers.partial(partialModel, blockState);
+			CreateSuperByteBuffer figure =
+					com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partialModel, blockState);
 			figure.rotateCentered(AngleHelper.rad(AngleHelper.horizontalAngle(direction.getCounterClockWise())), Direction.UP);
 			figure.translate(offset, 0, 0);
 			figure.light(light)
@@ -89,13 +89,13 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(CuckooClockBlockEntity be, BlockState state) {
-		return CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, state
+	protected CreateSuperByteBuffer getRotatedModel(CuckooClockBlockEntity be, BlockState state) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, state
 				.getValue(CuckooClockBlock.HORIZONTAL_FACING)
 				.getOpposite());
 	}
 
-	private SuperByteBuffer rotateHand(SuperByteBuffer buffer, float angle, Direction facing) {
+	private CreateSuperByteBuffer rotateHand(CreateSuperByteBuffer buffer, float angle, Direction facing) {
 		float pivotX = 2 / 16f;
 		float pivotY = 6 / 16f;
 		float pivotZ = 8 / 16f;
@@ -106,7 +106,7 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 		return buffer;
 	}
 
-	private SuperByteBuffer rotateDoor(SuperByteBuffer buffer, float angle, boolean left, Direction facing) {
+	private CreateSuperByteBuffer rotateDoor(CreateSuperByteBuffer buffer, float angle, boolean left, Direction facing) {
 		float pivotX = 2 / 16f;
 		float pivotY = 0;
 		float pivotZ = (left ? 6 : 10) / 16f;

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.server.command.EnumArgument;
 public class CameraAngleCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("angle")
-			.requires(cs -> cs.hasPermission(2))
+			.requires(cs -> cs.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
 			.then(Commands.argument("players", EntityArgument.players())
 				.then(Commands.literal("yaw")
 					.then(Commands.argument("degrees", FloatArgumentType.floatArg())

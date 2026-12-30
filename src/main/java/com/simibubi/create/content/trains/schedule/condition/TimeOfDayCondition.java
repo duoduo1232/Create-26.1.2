@@ -38,7 +38,7 @@ public class TimeOfDayCondition extends ScheduleWaitCondition {
 		int maxTickDiff = 40;
 		int targetHour = intData("Hour");
 		int targetMinute = intData("Minute");
-		int dayTime = (int) (level.getDayTime() % getRotation());
+		int dayTime = (int) (level.getOverworldClockTime() % getRotation());
 		int targetTicks =
 			(int) ((((targetHour + 18) % 24) * 1000 + Math.ceil(targetMinute / 60f * 1000)) % getRotation());
 		int diff = dayTime - targetTicks;
@@ -104,7 +104,7 @@ public class TimeOfDayCondition extends ScheduleWaitCondition {
 		float progress = (displayHr * 60f + intData("Minute")) / (24 * 60);
 		Identifier location =
 			Identifier.withDefaultNamespace("textures/item/clock_" + twoDigits(Mth.clamp((int) (progress * 64), 0, 63)) + ".png");
-		graphics.blit(location, x, y, 0, 0, 0, 16, 16, 16, 16);
+		graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, location, x, y, (float) (0), (float) (0), 16, 16, 16, 16);
 		return true;
 	}
 
@@ -170,7 +170,7 @@ public class TimeOfDayCondition extends ScheduleWaitCondition {
 	public MutableComponent getWaitingStatus(Level level, Train train, CompoundTag tag) {
 		int targetHour = intData("Hour");
 		int targetMinute = intData("Minute");
-		int dayTime = (int) (level.getDayTime() % getRotation());
+		int dayTime = (int) (level.getOverworldClockTime() % getRotation());
 		int targetTicks =
 			(int) ((((targetHour + 18) % 24) * 1000 + Math.ceil(targetMinute / 60f * 1000)) % getRotation());
 		int diff = targetTicks - dayTime;
@@ -178,7 +178,7 @@ public class TimeOfDayCondition extends ScheduleWaitCondition {
 		if (diff < 0)
 			diff += getRotation();
 
-		int departureTime = (int) (level.getDayTime() + diff) % 24000;
+		int departureTime = (int) (level.getOverworldClockTime() + diff) % 24000;
 		int departingHour = (departureTime / 1000 + 6) % 24;
 		int departingMinute = (departureTime % 1000) * 60 / 1000;
 

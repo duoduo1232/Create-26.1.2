@@ -56,14 +56,14 @@ public class BeltTunnelBlockEntity extends SmartBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.ANDESITE_TUNNEL.get(),
-				(be, context) ->  {
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.ANDESITE_TUNNEL.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) ->  {
 					if (be.cap == null) {
 						if (AllBlocks.BELT.has(be.level.getBlockState(be.worldPosition.below()))) {
 							BlockEntity beBelow = be.level.getBlockEntity(be.worldPosition.below());
 							if (beBelow != null) {
-								IItemHandler capBelow = be.level.getCapability(Capabilities.ItemHandler.BLOCK, be.worldPosition.below(), Direction.UP);
+								IItemHandler capBelow = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(be.level, be.worldPosition.below(), Direction.UP);
 								if (capBelow != null) {
 									be.cap = capBelow;
 								}
@@ -71,8 +71,8 @@ public class BeltTunnelBlockEntity extends SmartBlockEntity {
 						}
 					}
 					return be.cap;
-				}
-		);
+				})
+	);
 	}
 
 	@Override

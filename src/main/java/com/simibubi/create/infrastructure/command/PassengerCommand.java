@@ -15,7 +15,7 @@ public class PassengerCommand {
 
 	static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("passenger")
-			.requires(cs -> cs.hasPermission(2))
+			.requires(cs -> cs.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
 			.then(Commands.argument("rider", EntityArgument.entity())
 				.then(Commands.argument("vehicle", EntityArgument.entity())
 					.executes(ctx -> {

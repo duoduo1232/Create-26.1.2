@@ -17,7 +17,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
-public class GoggleConfigScreen extends AbstractSimiScreen {
+public class GoggleConfigScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	private int offsetX;
 	private int offsetY;
@@ -108,7 +108,7 @@ public class GoggleConfigScreen extends AbstractSimiScreen {
 	protected void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int posX = this.width / 2 + offsetX;
 		int posY = this.height / 2 + offsetY;
-		graphics.renderComponentTooltip(font, tooltip, posX, posY);
+		graphics.setComponentTooltipForNextFrame(font, tooltip, posX, posY);
 
 		// UIRenderHelper.breadcrumbArrow(ms, 50, 50, 100, 50, 20, 10, 0x80aa9999, 0x10aa9999);
 		// UIRenderHelper.breadcrumbArrow(ms, 100, 80, 0, -50, 20, -10, 0x80aa9999, 0x10aa9999);
@@ -116,7 +116,7 @@ public class GoggleConfigScreen extends AbstractSimiScreen {
 		ItemStack item = AllItems.GOGGLES.asStack();
 		GuiGameElement.of(item)
 			.at(posX + 10, posY - 16, 450)
-			.render(graphics);
+			.submit(graphics);
 		// GuiGameElement.of(item).at(0, 0, 450).render(ms);
 	}
 }

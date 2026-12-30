@@ -57,7 +57,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		IIngredientRenderer<ItemStack> renderer = new CrafterIngredientRenderer(recipe);
 		int i = 0;
 
-		for (Ingredient ingredient : recipe.getIngredients()) {
+		for (Ingredient ingredient : com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe)) {
 			float f = 19 * scale;
 			int xPosition = (int) (x + 1 + (i % getWidth(recipe)) * f);
 			int yPosition = (int) (y + 1 + (i / getWidth(recipe)) * f);
@@ -106,10 +106,10 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		for (int row = 0; row < getHeight(recipe); row++)
 			for (int col = 0; col < getWidth(recipe); col++) {
 				int pIndex = row * getWidth(recipe) + col;
-				if (pIndex >= recipe.getIngredients()
+				if (pIndex >= com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe)
 					.size())
 					break;
-				if (recipe.getIngredients()
+				if (com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe)
 					.get(pIndex)
 					.isEmpty())
 					continue;
@@ -130,13 +130,13 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		matrixStack.translate(0, 0, 300);
 
 		int amount = 0;
-		for (Ingredient ingredient : recipe.getIngredients()) {
+		for (Ingredient ingredient : com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe)) {
 			if (Ingredient.EMPTY == ingredient)
 				continue;
 			amount++;
 		}
 
-		graphics.drawString(Minecraft.getInstance().font, amount + "", 142, 39, 0xFFFFFF);
+		graphics.text(Minecraft.getInstance().font, amount + "", 142, 39, 0xFFFFFF);
 		matrixStack.popPose();
 	}
 
@@ -161,12 +161,10 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 				Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
 				modelViewStack.pushMatrix();
 				RenderSystem.applyModelViewMatrix();
-				RenderSystem.enableDepthTest();
 				Minecraft minecraft = Minecraft.getInstance();
 				Font font = getFontRenderer(minecraft, ingredient);
-				graphics.renderItem(ingredient, 0, 0);
-				graphics.renderItemDecorations(font, ingredient, 0, 0, null);
-				RenderSystem.disableBlend();
+				graphics.item(ingredient, 0, 0);
+				graphics.itemDecorations(font, ingredient, 0, 0, null);
 				modelViewStack.popMatrix();
 				RenderSystem.applyModelViewMatrix();
 			}

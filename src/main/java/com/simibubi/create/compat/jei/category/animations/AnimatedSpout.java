@@ -10,7 +10,6 @@ import com.simibubi.create.AllPartialModels;
 
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.gui.UIRenderHelper;
-import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
@@ -37,7 +36,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 
 		blockElement(AllBlocks.SPOUT.getDefaultState())
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		float cycle = (AnimationTickHolder.getRenderTime() - offset * 8) % 30;
 		float squeeze = cycle < 20 ? Mth.sin((float) (cycle / 20f * Math.PI)) : 0;
@@ -47,15 +46,15 @@ public class AnimatedSpout extends AnimatedKinetics {
 
 		blockElement(AllPartialModels.SPOUT_TOP)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 		matrixStack.translate(0, -3 * squeeze / 32f, 0);
 		blockElement(AllPartialModels.SPOUT_MIDDLE)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 		matrixStack.translate(0, -3 * squeeze / 32f, 0);
 		blockElement(AllPartialModels.SPOUT_BOTTOM)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 		matrixStack.translate(0, -3 * squeeze / 32f, 0);
 
 		matrixStack.popPose();
@@ -63,7 +62,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		blockElement(AllBlocks.DEPOT.getDefaultState())
 			.atLocal(0, 2, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		AnimatedKinetics.DEFAULT_LIGHTING.applyLighting();
 		matrixStack.pushPose();
@@ -72,7 +71,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		float from = 3f / 16f;
 		float to = 17f / 16f;
 		FluidStack fluidStack = fluids.get(0);
-		NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, from, from, to, to, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
+		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, from, from, to, to, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
 		matrixStack.popPose();
 
 		float width = 1 / 128f * squeeze;
@@ -82,7 +81,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		matrixStack.translate(-0.5f, 0, -0.5f);
 		from = -width / 2 + 0.5f;
 		to = width / 2 + 0.5f;
-		NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, 0, from, to, 2, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
+		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, 0, from, to, 2, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
 		graphics.flush();
 		Lighting.setupFor3DItems();
 

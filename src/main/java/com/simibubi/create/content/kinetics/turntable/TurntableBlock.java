@@ -33,7 +33,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return RenderShape.ENTITYBLOCK_ANIMATED;
+		return RenderShape.INVISIBLE;
 	}
 
 	@Override
@@ -42,6 +42,10 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 	}
 
 	@Override
+	protected void entityInside(BlockState _s, Level _l, BlockPos _p, Entity _e, net.minecraft.world.entity.InsideBlockEffectApplier _a, boolean _b) {
+		this.entityInside(_s, _l, _p, _e);
+	}
+
 	public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity e) {
 		if (!e.onGround())
 			return;
@@ -55,7 +59,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 			if (speed == 0)
 				return;
 
-			Level world = e.getCommandSenderWorld();
+			Level world = e.level();
 			if (world.isClientSide() && (e instanceof Player)) {
 				if (worldIn.getBlockState(e.blockPosition()) != state) {
 					Vec3 origin = VecHelper.getCenterOf(pos);

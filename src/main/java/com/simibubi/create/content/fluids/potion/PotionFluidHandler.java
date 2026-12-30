@@ -45,7 +45,7 @@ public class PotionFluidHandler {
 
 	public static boolean isPotionItem(ItemStack stack) {
 		return stack.getItem() instanceof PotionItem
-			&& !(stack.getCraftingRemainingItem().getItem() instanceof BucketItem)
+			&& !(com.simibubi.create.foundation.utility.CreateNbtHelper.getCraftingRemainder(stack).getItem() instanceof BucketItem)
 			&& !AllItemTags.NOT_POTION.matches(stack);
 	}
 

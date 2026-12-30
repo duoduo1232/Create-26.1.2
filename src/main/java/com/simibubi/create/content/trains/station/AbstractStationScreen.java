@@ -21,7 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-public abstract class AbstractStationScreen extends AbstractSimiScreen {
+public abstract class AbstractStationScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	protected AllGuiTextures background;
 	protected StationBlockEntity blockEntity;
@@ -99,8 +99,8 @@ public abstract class AbstractStationScreen extends AbstractSimiScreen {
 	}
 
 	private void renderAdditional(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, int guiLeft, int guiTop, AllGuiTextures background) {
-		PoseStack ms = graphics.pose();
-		ms.pushPose();
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
 		var msr = TransformStack.of(ms);
 		msr.pushPose()
 			.translate(guiLeft + background.getWidth() + 4, guiTop + background.getHeight() + 4, 100)
@@ -109,7 +109,7 @@ public abstract class AbstractStationScreen extends AbstractSimiScreen {
 			.rotateYDegrees(63);
 		GuiGameElement.of(blockEntity.getBlockState()
 			.setValue(BlockStateProperties.WATERLOGGED, false))
-			.render(graphics);
+			.submit(graphics);
 
 		if (blockEntity.resolveFlagAngle()) {
 			msr.translate(1 / 16f, -19 / 16f, -12 / 16f);
@@ -118,7 +118,7 @@ public abstract class AbstractStationScreen extends AbstractSimiScreen {
 				.render(graphics);
 		}
 
-		ms.popPose();
+		ms.popMatrix();
 	}
 
 	protected abstract PartialModel getFlag(float partialTicks);

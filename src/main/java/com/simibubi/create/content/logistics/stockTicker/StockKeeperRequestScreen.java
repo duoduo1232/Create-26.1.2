@@ -465,7 +465,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		PoseStack ms = guiGraphics.pose();
 		ms.pushPose();
 		ms.translate(0, 0, -300);
-		super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
 		ms.popPose();
 	}
 
@@ -494,7 +494,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		// Render text input hints
 		if (addressBox.getValue()
 			.isBlank() && !addressBox.isFocused()) {
-			graphics.drawString(Minecraft.getInstance().font, CreateLang.translate("gui.stock_keeper.package_address")
+			graphics.text(Minecraft.getInstance().font, CreateLang.translate("gui.stock_keeper.package_address")
 				.style(ChatFormatting.ITALIC)
 				.component(), addressBox.getX(), addressBox.getY(), 0xff_CDBCA8, false);
 		}
@@ -535,7 +535,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			Lighting.setupForEntityInInventory();
 
 			VertexConsumer cutout = graphics.bufferSource().getBuffer(RenderTypes.cutoutMovingBlock());
-			CachedBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
 				.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
 				.light(LightCoordsUtil.FULL_BRIGHT)
 				.renderInto(ms, cutout);
@@ -553,7 +553,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			ms.translate(x + windowWidth + 5, y + windowHeight - 70, 0);
 			ms.scale(3.5f, 3.5f, 3.5f);
 			GuiGameElement.of(itemToProgram)
-				.render(graphics);
+				.submit(graphics);
 			ms.popPose();
 		}
 
@@ -572,7 +572,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		if (itemsToOrder.size() > 9) {
-			graphics.drawString(font, Component.literal("[+" + (itemsToOrder.size() - 9) + "]"), x + windowWidth - 40,
+			graphics.text(font, Component.literal("[+" + (itemsToOrder.size() - 9) + "]"), x + windowWidth - 40,
 				orderY + 21, 0xF8F8EC);
 		}
 
@@ -583,7 +583,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		MutableComponent headerTitle = CreateLang.translate("gui.stock_keeper.title")
 			.component();
-		graphics.drawString(font, headerTitle, x + windowWidth / 2 - font.width(headerTitle) / 2, y + 4, 0x714A40,
+		graphics.text(font, headerTitle, x + windowWidth / 2 - font.width(headerTitle) / 2, y + 4, 0x714A40,
 			false);
 		MutableComponent component =
 			CreateLang.translate(encodeRequester ? "gui.stock_keeper.configure" : "gui.stock_keeper.send")
@@ -594,14 +594,14 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			ms.pushPose();
 			ms.translate(alpha * alpha * 50, 0, 0);
 			if (successTicks < 10)
-				graphics.drawString(font, component, x + windowWidth - 42 - font.width(component) / 2,
+				graphics.text(font, component, x + windowWidth - 42 - font.width(component) / 2,
 					y + windowHeight - 35, new Color(0x252525).setAlpha(1 - alpha * alpha)
 						.getRGB(),
 					false);
 			ms.popPose();
 
 		} else {
-			graphics.drawString(font, component, x + windowWidth - 42 - font.width(component) / 2,
+			graphics.text(font, component, x + windowWidth - 42 - font.width(component) / 2,
 				y + windowHeight - 35, 0x252525, false);
 		}
 
@@ -616,10 +616,9 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 					.getRGB();
 				int w = font.width(msg) + 14;
 				AllGuiTextures.STOCK_KEEPER_REQUEST_BANNER_L.render(graphics, msgX - 8, msgY - 4);
-				UIRenderHelper.drawStretched(graphics, msgX, msgY - 4, w, 16, 0,
-					AllGuiTextures.STOCK_KEEPER_REQUEST_BANNER_M);
+				UIRenderHelper.drawStretched(graphics, msgX, msgY - 4, w, 16, AllGuiTextures.STOCK_KEEPER_REQUEST_BANNER_M);
 				AllGuiTextures.STOCK_KEEPER_REQUEST_BANNER_R.render(graphics, msgX + font.width(msg) + 10, msgY - 4);
-				graphics.drawString(font, msg, msgX + 5, msgY, c3, false);
+				graphics.text(font, msg, msgX + 5, msgY, c3, false);
 			}
 		}
 
@@ -648,7 +647,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		searchBox.render(graphics, mouseX, mouseY, partialTicks);
 		if (searchBox.getValue()
 			.isBlank() && !searchBox.isFocused())
-			graphics.drawString(font, searchBox.getMessage(),
+			graphics.text(font, searchBox.getMessage(),
 				x + windowWidth / 2 - font.width(searchBox.getMessage()) / 2, searchBox.getY(), 0xff4A2D31, false);
 
 		// Something isnt right
@@ -663,11 +662,11 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				for (int i = 0; i < split.size(); i++) {
 					FormattedCharSequence sequence = split.get(i);
 					int lineWidth = font.width(sequence);
-					graphics.drawString(font, sequence, x + windowWidth / 2 - lineWidth / 2 + 1,
+					graphics.text(font, sequence, x + windowWidth / 2 - lineWidth / 2 + 1,
 						itemsY + 20 + 1 + i * (font.lineHeight + 1), new Color(0x4A2D31).setAlpha(alpha)
 							.getRGB(),
 						false);
-					graphics.drawString(font, sequence, x + windowWidth / 2 - lineWidth / 2,
+					graphics.text(font, sequence, x + windowWidth / 2 - lineWidth / 2,
 						itemsY + 20 + i * (font.lineHeight + 1), new Color(0xF8F8EC).setAlpha(alpha)
 							.getRGB(),
 						false);
@@ -686,8 +685,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			if (!categories.isEmpty()) {
 				(categoryEntry.hidden ? AllGuiTextures.STOCK_KEEPER_CATEGORY_HIDDEN
 					: AllGuiTextures.STOCK_KEEPER_CATEGORY_SHOWN).render(graphics, itemsX, itemsY + categoryY + 6);
-				graphics.drawString(font, categoryEntry.name, itemsX + 10, itemsY + categoryY + 8, 0x4A2D31, false);
-				graphics.drawString(font, categoryEntry.name, itemsX + 9, itemsY + categoryY + 7, 0xF8F8EC, false);
+				graphics.text(font, categoryEntry.name, itemsX + 10, itemsY + categoryY + 8, 0x4A2D31, false);
+				graphics.text(font, categoryEntry.name, itemsX + 9, itemsY + categoryY + 7, 0xF8F8EC, false);
 				if (categoryEntry.hidden)
 					continue;
 			}
@@ -794,7 +793,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				if (lines.size() > 0)
 					lines.set(0, CreateLang.translateDirect("gui.stock_keeper.craft", lines.get(0)
 						.copy()));
-				graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+				graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
 			} else
 				graphics.renderTooltip(font, entry.stack, mouseX, mouseY);
 		}
@@ -804,7 +803,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			if (Mods.JEI.isLoaded() && mouseX > jeiSyncX && mouseX <= jeiSyncX + 15) {
 				SearchSyncMode mode = AllConfigs.client().syncRecipeViewerSearch.get();
 				String langKey = "gui.stock_keeper.jei_sync." + mode.getSerializedName();
-				graphics.renderComponentTooltip(font,
+				graphics.setComponentTooltipForNextFrame(font,
 					List.of(
 						CreateLang.translate(langKey)
 							.component(),
@@ -820,7 +819,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 			// Render tooltip of lock option
 			if (isAdmin && mouseX > lockX && mouseX <= lockX + 15) {
-				graphics.renderComponentTooltip(font,
+				graphics.setComponentTooltipForNextFrame(font,
 					List.of(
 						CreateLang.translate(isLocked ? "gui.stock_keeper.network_locked" : "gui.stock_keeper.network_open")
 							.component(),
@@ -841,7 +840,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		// Render tooltip of address input
 		if (addressBox.getValue()
 			.isBlank() && !addressBox.isFocused() && addressBox.isHovered()) {
-			graphics.renderComponentTooltip(font, List.of(CreateLang.translate("gui.factory_panel.restocker_address")
+			graphics.setComponentTooltipForNextFrame(font, List.of(CreateLang.translate("gui.factory_panel.restocker_address")
 						.color(ScrollInput.HEADER_RGB)
 						.component(),
 					CreateLang.translate("gui.schedule.lmb_edit")
@@ -891,7 +890,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		ms.pushPose();
 		ms.translate(0, 0, 190);
 		if (customCount != 0 || craftable)
-			graphics.renderItemDecorations(font, stackWithCount, 1, 1, "");
+			graphics.itemDecorations(font, stackWithCount, 1, 1, "");
 		ms.translate(0, 0, 10);
 		if (customCount > 1 || craftable)
 			drawItemCount(graphics, entry.count, customCount);
@@ -936,8 +935,6 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 					xOffset = 84;
 					break;
 			}
-
-			RenderSystem.enableBlend();
 			graphics.blit(NUMBERS.location, 14 + x, 10, 0, NUMBERS.getStartX() + xOffset, NUMBERS.getStartY(),
 				spriteWidth, NUMBERS.getHeight(), 256, 256);
 			x += spriteWidth - 1;
@@ -1205,7 +1202,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			.get(hoveredSlot.getSecond());
 
 		ItemStack itemStack = entry.stack;
-		int transfer = hasShiftDown() ? itemStack.getMaxStackSize() : hasControlDown() ? 10 : 1;
+		int transfer = net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? itemStack.getMaxStackSize() : net.minecraft.client.Minecraft.getInstance().hasControlDown() ? 10 : 1;
 
 		if (recipeClicked && entry instanceof CraftableBigItemStack cbis) {
 			if (rmb && cbis.count == 0) {
@@ -1260,7 +1257,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		Couple<Integer> hoveredSlot = getHoveredSlot((int) mouseX, (int) mouseY);
 		boolean noHover = hoveredSlot == noneHovered;
 
-		if (noHover || hoveredSlot.getFirst() >= 0 && !hasShiftDown() && getMaxScroll() != 0) {
+		if (noHover || hoveredSlot.getFirst() >= 0 && !net.minecraft.client.Minecraft.getInstance().hasShiftDown() && getMaxScroll() != 0) {
 			int maxScroll = getMaxScroll();
 			int direction = (int) (Math.ceil(Math.abs(scrollY)) * -Math.signum(scrollY));
 			float newTarget = Mth.clamp(Math.round(itemScroll.getChaseTarget() + direction), 0, maxScroll);
@@ -1276,7 +1273,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			.get(hoveredSlot.getSecond());
 
 		boolean remove = scrollY < 0;
-		int transfer = Mth.ceil(Math.abs(scrollY)) * (hasControlDown() ? 10 : 1);
+		int transfer = Mth.ceil(Math.abs(scrollY)) * (net.minecraft.client.Minecraft.getInstance().hasControlDown() ? 10 : 1);
 
 		if (recipeClicked && entry instanceof CraftableBigItemStack cbis) {
 			requestCraftable(cbis, remove ? -transfer : transfer);
@@ -1401,7 +1398,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			return true;
 		}
 
-		if (pKeyCode == GLFW.GLFW_KEY_ENTER && hasShiftDown()) {
+		if (pKeyCode == GLFW.GLFW_KEY_ENTER && net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
 			sendIt();
 			return true;
 		}

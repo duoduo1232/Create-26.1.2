@@ -91,7 +91,7 @@ public class ShaftBlock extends AbstractSimpleShaftBlock implements EncasableBlo
 			return InteractionResult.SUCCESS;
 		}
 
-		IPlacementHelper helper = PlacementHelpers.get(placementHelperId);
+		IPlacementHelper helper = PlacementHelpers.get().get(placementHelperId);
 		if (helper.matchesItem(stack))
 			return helper.getOffset(player, level, state, pos, hitResult)
 				.placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);

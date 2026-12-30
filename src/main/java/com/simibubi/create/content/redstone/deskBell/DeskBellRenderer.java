@@ -34,7 +34,7 @@ public class DeskBellRenderer extends SmartBlockEntityRenderer<DeskBellBlockEnti
 
 		Direction facing = blockState.getValue(DeskBellBlock.FACING);
 
-		CachedBuffers.partial(AllPartialModels.DESK_BELL_PLUNGER, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.DESK_BELL_PLUNGER, blockState)
 			.center()
 			.rotateYDegrees(AngleHelper.horizontalAngle(facing))
 			.rotateXDegrees(AngleHelper.verticalAngle(facing) + 90)
@@ -44,7 +44,7 @@ public class DeskBellRenderer extends SmartBlockEntityRenderer<DeskBellBlockEnti
 			.overlay(overlay)
 			.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 
-		CachedBuffers.partial(AllPartialModels.DESK_BELL_BELL, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.DESK_BELL_BELL, blockState)
 			.center()
 			.rotateYDegrees(AngleHelper.horizontalAngle(facing))
 			.rotateXDegrees(AngleHelper.verticalAngle(facing) + 90)

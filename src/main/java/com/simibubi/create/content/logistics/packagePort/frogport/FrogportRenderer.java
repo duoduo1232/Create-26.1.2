@@ -7,7 +7,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
@@ -26,7 +26,7 @@ public class FrogportRenderer extends SmartBlockEntityRenderer<FrogportBlockEnti
 	@Override
 	protected void renderSafe(FrogportBlockEntity blockEntity, float partialTicks, PoseStack ms,
 		MultiBufferSource buffer, int light, int overlay) {
-		SuperByteBuffer body = CachedBuffers.partial(AllPartialModels.FROGPORT_BODY, blockEntity.getBlockState());
+		CreateSuperByteBuffer body = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.FROGPORT_BODY, blockEntity.getBlockState());
 
 		float yaw = blockEntity.getYaw();
 
@@ -102,7 +102,7 @@ public class FrogportRenderer extends SmartBlockEntityRenderer<FrogportBlockEnti
 			.overlay(overlay)
 			.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 
-		SuperByteBuffer head = CachedBuffers.partial(blockEntity.goggles ? AllPartialModels.FROGPORT_HEAD_GOGGLES : AllPartialModels.FROGPORT_HEAD, blockEntity.getBlockState());
+		CreateSuperByteBuffer head = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(blockEntity.goggles ? AllPartialModels.FROGPORT_HEAD_GOGGLES : AllPartialModels.FROGPORT_HEAD, blockEntity.getBlockState());
 
 		head.center()
 			.rotateYDegrees(yaw)
@@ -116,7 +116,7 @@ public class FrogportRenderer extends SmartBlockEntityRenderer<FrogportBlockEnti
 			.overlay(overlay)
 			.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 
-		SuperByteBuffer tongue = CachedBuffers.partial(AllPartialModels.FROGPORT_TONGUE, blockEntity.getBlockState());
+		CreateSuperByteBuffer tongue = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.FROGPORT_TONGUE, blockEntity.getBlockState());
 
 		tongue.center()
 			.rotateYDegrees(yaw)
@@ -132,7 +132,7 @@ public class FrogportRenderer extends SmartBlockEntityRenderer<FrogportBlockEnti
 
 		// hat
 
-//		SuperByteBuffer hatBuffer = CachedBuffers.partial(AllPartialModels.TRAIN_HAT, blockEntity.getBlockState());
+//		CreateSuperByteBuffer hatBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.TRAIN_HAT, blockEntity.getBlockState());
 //		hatBuffer
 //			.translate(8 / 16f, 14 / 16f, 8 / 16f)
 //			.rotateYDegrees(yaw + 180)
@@ -156,15 +156,15 @@ public class FrogportRenderer extends SmartBlockEntityRenderer<FrogportBlockEnti
 		Identifier key = BuiltInRegistries.ITEM.getKey(blockEntity.animatedPackage.getItem());
 		if (key == BuiltInRegistries.ITEM.getDefaultKey())
 			return;
-		SuperByteBuffer rigBuffer =
-			CachedBuffers.partial(AllPartialModels.PACKAGE_RIGGING.get(key), blockEntity.getBlockState());
-		SuperByteBuffer boxBuffer =
-			CachedBuffers.partial(AllPartialModels.PACKAGES.get(key), blockEntity.getBlockState());
+		CreateSuperByteBuffer rigBuffer =
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.PACKAGE_RIGGING.get(key), blockEntity.getBlockState());
+		CreateSuperByteBuffer boxBuffer =
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.PACKAGES.get(key), blockEntity.getBlockState());
 
 		boolean animating = blockEntity.isAnimationInProgress();
 		boolean depositing = blockEntity.currentlyDepositing;
 
-		for (SuperByteBuffer buf : new SuperByteBuffer[] { boxBuffer, rigBuffer }) {
+		for (CreateSuperByteBuffer buf : new CreateSuperByteBuffer[] { boxBuffer, rigBuffer }) {
 			buf.translate(0, 3 / 16f, 0)
 				.translate(diff.normalize()
 					.scale(itemDistance)

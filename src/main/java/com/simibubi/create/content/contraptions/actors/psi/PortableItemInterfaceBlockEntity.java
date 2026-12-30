@@ -24,10 +24,10 @@ public class PortableItemInterfaceBlockEntity extends PortableStorageInterfaceBl
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.PORTABLE_STORAGE_INTERFACE.get(),
-				(be, context) -> be.capability
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.PORTABLE_STORAGE_INTERFACE.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.capability)
+	);
 	}
 
 	@Override

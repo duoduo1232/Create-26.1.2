@@ -83,7 +83,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 		int y = topPos;
 
 		BG.render(graphics, x, y);
-		graphics.drawString(font, title, x + 15, y + 4, 0x592424, false);
+		graphics.text(font, title, x + 15, y + 4, 0x592424, false);
 
 		int invX = leftPos;
 		int invY = topPos + imageHeight - PLAYER.getHeight();
@@ -109,20 +109,17 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 				String s = String.valueOf(count);
 				ms.pushPose();
 				ms.translate(0, 0, 100);
-				RenderSystem.enableDepthTest();
-				graphics.renderItem(minecraft.player, itemstack, i, j, 0);
-				graphics.renderItemDecorations(font, itemstack, i, j, s);
+				graphics.item(minecraft.player, itemstack, i, j, 0);
+				graphics.itemDecorations(font, itemstack, i, j, s);
 				ms.popPose();
 			}
 
 			if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
 				hoveredToolboxSlot = slot;
-				RenderSystem.disableDepthTest();
 				RenderSystem.colorMask(true, true, true, false);
 				int slotColor = this.getSlotColor(baseIndex);
-				graphics.fillGradient(i, j, i + 16, j + 16, slotColor, slotColor);
+				graphics.fillGradient(i, j, i + 16, j + 16, slotColor);
 				RenderSystem.colorMask(true, true, true, true);
-				RenderSystem.enableDepthTest();
 			}
 		}
 	}
@@ -138,7 +135,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 		GuiGameElement.of(AllBlocks.TOOLBOXES.get(color)
 			.getDefaultState())
-			.render(graphics);
+			.submit(graphics);
 
         TransformStack.of(ms)
 			.pushPose()

@@ -199,7 +199,7 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 			return;
 		tag.put("BoundLocation", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(boundLocation.getSecond()));
 		tag.putString("BoundDimension", boundLocation.getFirst()
-			.location()
+			.identifier()
 			.toString());
 	}
 

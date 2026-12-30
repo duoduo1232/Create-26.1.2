@@ -2,7 +2,6 @@ package com.simibubi.create.content.fluids.particle;
 
 import org.joml.Quaternionf;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -10,6 +9,7 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -71,32 +71,25 @@ public class BasinFluidParticle extends FluidStackParticle {
 				float fluidLevel = Mth.clamp(totalUnits / 2000, 0, 1);
 				y = 2 / 16f + basinPos.getY() + 12 / 16f * fluidLevel + yOffset;
 			}
-
 		}
 
 		if (targetPos != null) {
-			float progess = (1f * age) / lifetime;
+			float progress = (1f * age) / lifetime;
 			Vec3 currentPos = centerOfBasin.add(targetPos.subtract(centerOfBasin)
-				.scale(progess));
+				.scale(progress));
 			x = currentPos.x;
 			z = currentPos.z;
 		}
 	}
 
 	@Override
-	public void render(VertexConsumer vb, Camera info, float pt) {
-		Quaternionf rotation = info.rotation();
-		Quaternionf prevRotation = new Quaternionf(rotation);
-		rotation.set(-1, 0, 0, 1);
-		rotation.normalize();
-		super.render(vb, info, pt);
-		rotation.set(0, 0, 0, 1);
-		rotation.mul(prevRotation);
+	public void extract(QuadParticleRenderState state, Camera camera, float partialTick) {
+		Quaternionf flatRotation = new Quaternionf(-1, 0, 0, 1).normalize();
+		extractRotatedQuad(state, camera, flatRotation, partialTick);
 	}
 
 	@Override
 	protected boolean canEvaporate() {
 		return false;
 	}
-
 }

@@ -56,12 +56,12 @@ public class BlockEntityRenderHelper {
 				.translate(pos);
 
 			try {
-				int realLevelLight = LevelRenderer.getLightColor(realLevel, getLightPos(lightTransform, pos));
+				int realLevelLight = LevelRenderer.getLightCoords(realLevel, getLightPos(lightTransform, pos));
 
 				int light;
 				if (renderLevel != null) {
 					renderLevel.setExternalLight(realLevelLight);
-					light = LevelRenderer.getLightColor(renderLevel, pos);
+					light = LevelRenderer.getLightCoords(renderLevel, pos);
 				} else {
 					light = realLevelLight;
 				}

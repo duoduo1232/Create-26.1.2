@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 
 import dev.engine_room.flywheel.lib.transform.Transform;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
@@ -29,7 +29,7 @@ public class PostboxRenderer extends SmartBlockEntityRenderer<PostboxBlockEntity
             renderNameplateOnHover(blockEntity, Component.literal(blockEntity.addressFilter), 1, ms, buffer, light);
         }
 
-		SuperByteBuffer sbb = CachedBuffers.partial(AllPartialModels.POSTBOX_FLAG, blockEntity.getBlockState());
+		CreateSuperByteBuffer sbb = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.POSTBOX_FLAG, blockEntity.getBlockState());
 
 		sbb.light(light)
 			.overlay(overlay)

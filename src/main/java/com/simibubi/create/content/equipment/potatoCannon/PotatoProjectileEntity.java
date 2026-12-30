@@ -33,7 +33,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -66,15 +66,15 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		this.stack = stack;
 		type = PotatoCannonProjectileType.getTypeForItem(level().registryAccess(), stack.getItem())
 			.orElseGet(() -> level().registryAccess()
-				.registryOrThrow(CreateRegistries.POTATO_PROJECTILE_TYPE)
-				.getHolderOrThrow(AllPotatoProjectileTypes.FALLBACK))
+				.lookupOrThrow(CreateRegistries.POTATO_PROJECTILE_TYPE)
+				.getOrThrow(AllPotatoProjectileTypes.FALLBACK))
 			.value();
 	}
 
 	public void setEnchantmentEffectsFromCannon(ItemStack cannon) {
-		Registry<Enchantment> enchantmentRegistry = registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+		Registry<Enchantment> enchantmentRegistry = registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
-		int recovery = cannon.getEnchantmentLevel(enchantmentRegistry.getHolderOrThrow(AllEnchantments.POTATO_RECOVERY));
+		int recovery = cannon.getEnchantmentLevel(enchantmentRegistry.getOrThrow(AllEnchantments.POTATO_RECOVERY));
 
 		if (recovery > 0)
 			recoveryChance = .125f + recovery * .125f;
@@ -90,21 +90,21 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag nbt) {
-		setItem(com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(this.registryAccess(), nbt.getCompoundOrEmpty("Item")));
-		additionalDamageMult = nbt.getFloatOr("AdditionalDamage", 0F);
-		additionalKnockback = nbt.getFloatOr("AdditionalKnockback", 0F);
-		recoveryChance = nbt.getFloatOr("Recovery", 0F);
-		super.readAdditionalSaveData(nbt);
+	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+		setItem(input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+		additionalDamageMult = input.getFloatOr("AdditionalDamage", 0F);
+		additionalKnockback = input.getFloatOr("AdditionalKnockback", 0F);
+		recoveryChance = input.getFloatOr("Recovery", 0F);
+		super.readAdditionalSaveData(input);
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag nbt) {
-		nbt.put("Item", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(stack, this.registryAccess()));
-		nbt.putFloat("AdditionalDamage", additionalDamageMult);
-		nbt.putFloat("AdditionalKnockback", additionalKnockback);
-		nbt.putFloat("Recovery", recoveryChance);
-		super.addAdditionalSaveData(nbt);
+	protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+		if (!stack.isEmpty()) output.store("Item", ItemStack.CODEC, stack);
+		output.putFloat("AdditionalDamage", additionalDamageMult);
+		output.putFloat("AdditionalKnockback", additionalKnockback);
+		output.putFloat("Recovery", recoveryChance);
+		super.addAdditionalSaveData(output);
 	}
 
 	@Nullable
@@ -211,20 +211,20 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 
 		boolean onServer = !level().isClientSide();
 		DamageSource damageSource = causePotatoDamage();
-		if (onServer && !target.hurt(damageSource, damage)) {
+		if (onServer && level() instanceof net.minecraft.server.level.ServerLevel sl && !target.hurtServer(sl, damageSource, damage)) {
 			target.setRemainingFireTicks(k);
-			kill();
+			kill(sl);
 			return;
 		}
 
 		if (targetIsEnderman)
 			return;
 
-		if (!type.onEntityHit(stack, ray) && onServer) {
+		if (!type.onEntityHit(stack, ray) && onServer && level() instanceof net.minecraft.server.level.ServerLevel sl) {
 			if (random.nextDouble() <= recoveryChance) {
 				recoverItem();
 			} else {
-				spawnAtLocation(type.dropStack());
+				spawnAtLocation(sl, type.dropStack());
 			}
 		}
 
@@ -313,7 +313,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (!stack.isEmpty()) {
 			for (int i = 0; i < 7; i++) {
 				Vec3 m = VecHelper.offsetRandomly(Vec3.ZERO, this.random, .25f);
-				level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), hit.x, hit.y, hit.z, m.x, m.y,
+				level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack)), hit.x, hit.y, hit.z, m.x, m.y,
 					m.z);
 			}
 		}

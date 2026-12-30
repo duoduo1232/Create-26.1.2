@@ -23,10 +23,10 @@ public class PortableFluidInterfaceBlockEntity extends PortableStorageInterfaceB
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
-				AllBlockEntityTypes.PORTABLE_FLUID_INTERFACE.get(),
-				(be, context) -> be.capability
-		);
+		Capabilities.Fluid.BLOCK,
+		AllBlockEntityTypes.PORTABLE_FLUID_INTERFACE.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptFluid((be, context) -> be.capability)
+	);
 	}
 
 	@Override

@@ -36,7 +36,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber
@@ -80,7 +80,7 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 		}
 
 		Identifier placedDim = level.dimension()
-			.location();
+			.identifier();
 
 		if (!stack.has(AllDataComponents.CLICK_TO_LINK_DATA)) {
 			if (!isValidTarget(level, pos)) {
@@ -125,7 +125,7 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 
 		CompoundTag beTag = new CompoundTag();
 		beTag.put("TargetOffset", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(selectedPos.subtract(placedPos)));
-		NBTHelper.writeIdentifier(beTag, "TargetDimension", selectedDim);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeIdentifier(beTag, "TargetDimension", selectedDim);
 		BlockEntity.addEntityType(beTag, ((IBE<?>) this.getBlock()).getBlockEntityType());
 		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
 

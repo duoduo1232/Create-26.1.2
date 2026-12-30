@@ -62,14 +62,14 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
-				AllBlockEntityTypes.SPOUT.get(),
-				(be, context) -> {
+		Capabilities.Fluid.BLOCK,
+		AllBlockEntityTypes.SPOUT.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptFluid((be, context) -> {
 					if (context != Direction.DOWN)
 						return be.tank.getCapability();
 					return null;
-				}
-		);
+				})
+	);
 	}
 
 	@Override
@@ -261,6 +261,6 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		return containedFluidTooltip(tooltip, isPlayerSneaking,
-			level.getCapability(Capabilities.FluidHandler.BLOCK, worldPosition, null));
+			com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, worldPosition, null));
 	}
 }

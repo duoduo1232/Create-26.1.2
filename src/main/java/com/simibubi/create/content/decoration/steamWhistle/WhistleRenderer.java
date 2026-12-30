@@ -40,7 +40,7 @@ public class WhistleRenderer extends SafeBlockEntityRenderer<WhistleBlockEntity>
 			offset -= Math.sin(wiggleProgress * (2 * Mth.PI) * (4 - size.ordinal())) / 16f;
 		}
 
-		CachedBuffers.partial(mouth, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(mouth, blockState)
 			.center()
 			.rotateYDegrees(AngleHelper.horizontalAngle(direction))
 			.uncenter()

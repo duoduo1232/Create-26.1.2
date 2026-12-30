@@ -28,7 +28,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-public class SymmetryWandScreen extends AbstractSimiScreen {
+public class SymmetryWandScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	private AllGuiTextures background;
 
@@ -126,7 +126,7 @@ public class SymmetryWandScreen extends AbstractSimiScreen {
 		int y = guiTop;
 
 		background.render(graphics, x, y);
-		graphics.drawString(font, wand.getHoverName(),
+		graphics.text(font, wand.getHoverName(),
 			x + (background.getWidth() - font.width(wand.getHoverName())) / 2, y + 4, 0x592424, false);
 
 		renderBlock(graphics, x, y);
@@ -134,7 +134,7 @@ public class SymmetryWandScreen extends AbstractSimiScreen {
 			.scale(4)
 			.rotate(-70, 20, 20)
 			.at(x + 178, y + 448, -150)
-			.render(graphics);
+			.submit(graphics);
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {

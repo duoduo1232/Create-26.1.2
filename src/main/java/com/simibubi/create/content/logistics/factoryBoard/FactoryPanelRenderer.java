@@ -1,5 +1,4 @@
 package com.simibubi.create.content.logistics.factoryBoard;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import java.util.List;
 
@@ -13,7 +12,7 @@ import com.simibubi.create.foundation.render.RenderTypes;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -57,14 +56,14 @@ public class FactoryPanelRenderer extends SmartBlockEntityRenderer<FactoryPanelB
 		PartialModel partial = behaviour.redstonePowered || missingAddress ? AllPartialModels.FACTORY_PANEL_RED_LIGHT
 			: AllPartialModels.FACTORY_PANEL_LIGHT;
 
-		CachedBuffers.partial(partial, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partial, blockState)
 			.rotateCentered(yRot, Direction.UP)
 			.rotateCentered(xRot, Direction.EAST)
 			.rotateCentered(Mth.PI, Direction.UP)
 			.translate(behaviour.slot.xOffset * .5, 0, behaviour.slot.yOffset * .5)
 			.light(glow > 0.125f ? LightCoordsUtil.FULL_BRIGHT : light)
 			.overlay(overlay)
-			.renderInto(ms, buffer.getBuffer(RenderTypes.translucentMovingBlock()));
+			.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock()));
 
 		if (glow < .125f)
 			return;
@@ -73,7 +72,7 @@ public class FactoryPanelRenderer extends SmartBlockEntityRenderer<FactoryPanelB
 		glow = Mth.clamp(glow, -1, 1);
 		int color = (int) (200 * glow);
 
-		CachedBuffers.partial(partial, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partial, blockState)
 			.rotateCentered(yRot, Direction.UP)
 			.rotateCentered(xRot, Direction.EAST)
 			.rotateCentered(Mth.PI, Direction.UP)
@@ -144,7 +143,7 @@ public class FactoryPanelRenderer extends SmartBlockEntityRenderer<FactoryPanelB
 			PartialModel partial = (dots ? AllPartialModels.FACTORY_PANEL_DOTTED
 				: isArrowSegment ? AllPartialModels.FACTORY_PANEL_ARROWS : AllPartialModels.FACTORY_PANEL_LINES)
 					.get(pathReversed ? direction : direction.getOpposite());
-			SuperByteBuffer connectionSprite = CachedBuffers.partial(partial, blockState)
+			CreateSuperByteBuffer connectionSprite = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partial, blockState)
 				.rotateCentered(yRot, Direction.UP)
 				.rotateCentered(xRot, Direction.EAST)
 				.rotateCentered(Mth.PI, Direction.UP)
@@ -158,7 +157,7 @@ public class FactoryPanelRenderer extends SmartBlockEntityRenderer<FactoryPanelB
 			connectionSprite.color(color)
 				.light(light)
 				.overlay(overlay)
-				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
+				.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()));
 
 			if (pathReversed) {
 				currentX += direction.getStepX() * .5;

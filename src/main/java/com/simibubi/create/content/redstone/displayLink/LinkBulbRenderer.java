@@ -1,5 +1,4 @@
 package com.simibubi.create.content.redstone.displayLink;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -45,12 +44,12 @@ public class LinkBulbRenderer extends SafeBlockEntityRenderer<LinkWithBulbBlockE
 			.rotateXDegrees(-AngleHelper.verticalAngle(face) - 90)
 			.uncenter();
 
-		CachedBuffers.partial(AllPartialModels.DISPLAY_LINK_TUBE, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.DISPLAY_LINK_TUBE, blockState)
 			.translate(be.getBulbOffset(blockState))
 			.light(LightCoordsUtil.FULL_BRIGHT)
-			.renderInto(ms, buffer.getBuffer(RenderTypes.translucentMovingBlock()));
+			.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock()));
 
-		CachedBuffers.partial(AllPartialModels.DISPLAY_LINK_GLOW, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.DISPLAY_LINK_GLOW, blockState)
 			.translate(be.getBulbOffset(blockState))
 			.light(LightCoordsUtil.FULL_BRIGHT)
 			.color(color, color, color, 255)

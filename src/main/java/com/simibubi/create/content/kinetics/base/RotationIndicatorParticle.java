@@ -60,14 +60,14 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 	}
 
 	@Override
-	public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+	public void extract(net.minecraft.client.renderer.state.level.QuadParticleRenderState state, Camera renderInfo, float partialTicks) {
 		if (!isVisible)
 			return;
-		super.render(buffer, renderInfo, partialTicks);
+		super.extract(state, renderInfo, partialTicks);
 	}
 
 	public void move(double x, double y, double z) {
-		float time = AnimationTickHolder.getTicks(level);
+		float time = AnimationTickHolder.getTicks();
 		float angle = (float) ((time * speed) % 360) - (speed / 2 * age * (((float) age) / lifetime));
 		if (speed < 0 && axis.isVertical())
 			angle += 180;
@@ -85,7 +85,7 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 		}
 
 		public Particle createParticle(RotationIndicatorParticleData data, ClientLevel worldIn, double x, double y, double z,
-				double xSpeed, double ySpeed, double zSpeed) {
+				double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
 			Minecraft mc = Minecraft.getInstance();
 			LocalPlayer player = mc.player;
 			boolean visible = worldIn != mc.level || player != null && GogglesItem.isWearingGoggles(player);

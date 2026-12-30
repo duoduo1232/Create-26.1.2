@@ -97,7 +97,9 @@ public class ItemCopyingRecipe extends CustomRecipe {
 		return IntAttached.with(copyTargets, itemToCopy);
 	}
 
-	public RecipeSerializer<?> getSerializer() {
+	@SuppressWarnings("unchecked")
+	@Override
+	public RecipeSerializer<ItemCopyingRecipe> getSerializer() {
 		return AllRecipeTypes.ITEM_COPYING.getSerializer();
 	}
 

@@ -110,14 +110,14 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.DEPLOYER.get(),
-				(be, context) ->  {
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.DEPLOYER.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) ->  {
 					if (be.invHandler == null)
 						be.initHandler();
 					return be.invHandler;
-				}
-		);
+				})
+	);
 	}
 
 	@Override
@@ -380,7 +380,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 			owner = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(compound, "Owner");
 
 		deferredInventoryList = compound.getListOrEmpty("Inventory");
-		overflowItems = NBTHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
+		overflowItems = com.simibubi.create.foundation.utility.CreateNbtHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
 		if (compound.contains("HeldItem")) {
 			heldItem = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, compound.getCompoundOrEmpty("HeldItem"));
 		}
@@ -411,8 +411,8 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 			player.getInventory()
 				.save(invNBT);
 			compound.put("Inventory", invNBT);
-			compound.put("HeldItem", player.getMainHandItem().saveOptional(registries));
-			compound.put("Overflow", NBTHelper.writeItemList(overflowItems, registries));
+			compound.put("HeldItem", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(player.getMainHandItem(), registries));
+			compound.put("Overflow", com.simibubi.create.foundation.utility.CreateNbtHelper.writeItemList(overflowItems, registries));
 		} else if (deferredInventoryList != null) {
 			compound.put("Inventory", deferredInventoryList);
 		}
@@ -425,7 +425,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		compound.putFloat("Reach", reach);
 		if (player == null)
 			return;
-		compound.put("HeldItem", player.getMainHandItem().saveOptional(registries));
+		compound.put("HeldItem", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(player.getMainHandItem(), registries));
 		if (player.spawnedItemEffects != null) {
 			compound.put("Particle", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(player.spawnedItemEffects, registries));
 			player.spawnedItemEffects = null;

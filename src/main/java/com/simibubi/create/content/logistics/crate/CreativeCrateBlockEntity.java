@@ -32,10 +32,10 @@ public class CreativeCrateBlockEntity extends CrateBlockEntity implements Cleara
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.CREATIVE_CRATE.get(),
-				(be, context) -> be.inv
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.CREATIVE_CRATE.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.inv)
+	);
 	}
 
 	@Override

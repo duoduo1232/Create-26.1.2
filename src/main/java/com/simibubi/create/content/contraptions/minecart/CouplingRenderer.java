@@ -15,7 +15,7 @@ import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.client.outliner.Outliner;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -53,7 +53,7 @@ public class CouplingRenderer {
 			return;
 
 		Couple<Integer> lightValues =
-			carts.map(c -> LevelRenderer.getLightColor(world, BlockPos.containing(c.getBoundingBox()
+			carts.map(c -> LevelRenderer.getLightCoords(world, BlockPos.containing(c.getBoundingBox()
 				.getCenter())));
 
 		Vec3 center = carts.getFirst()
@@ -66,9 +66,9 @@ public class CouplingRenderer {
 
 		BlockState renderState = Blocks.AIR.defaultBlockState();
 		VertexConsumer builder = buffer.getBuffer(RenderTypes.solidMovingBlock());
-		SuperByteBuffer attachment = CachedBuffers.partial(AllPartialModels.COUPLING_ATTACHMENT, renderState);
-		SuperByteBuffer ring = CachedBuffers.partial(AllPartialModels.COUPLING_RING, renderState);
-		SuperByteBuffer connector = CachedBuffers.partial(AllPartialModels.COUPLING_CONNECTOR, renderState);
+		CreateSuperByteBuffer attachment = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.COUPLING_ATTACHMENT, renderState);
+		CreateSuperByteBuffer ring = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.COUPLING_RING, renderState);
+		CreateSuperByteBuffer connector = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.COUPLING_CONNECTOR, renderState);
 
 		Vec3 zero = Vec3.ZERO;
 		Vec3 firstEndpoint = transforms.getFirst()

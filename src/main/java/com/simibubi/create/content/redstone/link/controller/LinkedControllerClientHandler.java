@@ -222,8 +222,8 @@ public class LinkedControllerClientHandler {
 		if (MODE != Mode.BIND)
 			return;
 
-		PoseStack poseStack = guiGraphics.pose();
-		poseStack.pushPose();
+		org.joml.Matrix3x2fStack poseStack = guiGraphics.pose();
+		poseStack.pushMatrix();
 		Screen tooltipScreen = new Screen(CommonComponents.EMPTY) {
 		};
 		tooltipScreen.init(mc, width1, height1);
@@ -250,9 +250,9 @@ public class LinkedControllerClientHandler {
 		int y = height1 - height - 24;
 
 		// TODO
-		guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, list, x, y);
+		guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, list, x, y);
 
-		poseStack.popPose();
+		poseStack.popMatrix();
 	}
 
 	public enum Mode {

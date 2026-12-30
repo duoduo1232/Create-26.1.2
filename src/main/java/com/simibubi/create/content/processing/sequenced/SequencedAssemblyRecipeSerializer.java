@@ -14,7 +14,13 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
-public class SequencedAssemblyRecipeSerializer implements RecipeSerializer<SequencedAssemblyRecipe> {
+public class SequencedAssemblyRecipeSerializer {
+	public static final SequencedAssemblyRecipeSerializer INSTANCE = new SequencedAssemblyRecipeSerializer();
+
+	public static RecipeSerializer<SequencedAssemblyRecipe> asRecipeSerializer() {
+		return new RecipeSerializer<>(INSTANCE.codec(), INSTANCE.streamCodec());
+	}
+
 	private final MapCodec<SequencedAssemblyRecipe> CODEC = RecordCodecBuilder.mapCodec(
 		i -> i.group(
 			Ingredient.CODEC.fieldOf("ingredient").forGetter(SequencedAssemblyRecipe::getIngredient),
@@ -54,12 +60,10 @@ public class SequencedAssemblyRecipeSerializer implements RecipeSerializer<Seque
 		}
 	);
 
-	@Override
 	public @NotNull MapCodec<SequencedAssemblyRecipe> codec() {
 		return CODEC;
 	}
 
-	@Override
 	public @NotNull StreamCodec<RegistryFriendlyByteBuf, SequencedAssemblyRecipe> streamCodec() {
 		return STREAM_CODEC;
 	}

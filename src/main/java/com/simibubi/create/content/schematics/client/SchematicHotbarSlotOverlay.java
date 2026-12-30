@@ -14,12 +14,11 @@ public class SchematicHotbarSlotOverlay  {
 		Window mainWindow = Minecraft.getInstance().getWindow();
 		int x = mainWindow.getGuiScaledWidth() / 2 - 88;
 		int y = mainWindow.getGuiScaledHeight() - 19;
-		RenderSystem.enableDepthTest();
-		PoseStack ms = graphics.pose();
-		ms.pushPose();
-		ms.translate(0, 0, -300);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(0, 0);
 		AllGuiTextures.SCHEMATIC_SLOT.render(graphics, x + 20 * slot, y);
-		ms.popPose();
+		ms.popMatrix();
 	}
 
 }

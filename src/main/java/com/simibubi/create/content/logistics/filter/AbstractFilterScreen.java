@@ -72,13 +72,13 @@ public abstract class AbstractFilterScreen<F extends AbstractFilterMenu> extends
 		int y = topPos;
 
 		background.render(graphics, x, y);
-		graphics.drawString(font, title, x + (background.getWidth() - 8) / 2 - font.width(title) / 2, y + 4,
+		graphics.text(font, title, x + (background.getWidth() - 8) / 2 - font.width(title) / 2, y + 4,
 			getTitleColor(), false);
 
 		GuiGameElement.of(menu.contentHolder).<GuiGameElement
 			.GuiRenderBuilder>at(x + background.getWidth() + 8, y + background.getHeight() - 52, -200)
 			.scale(4)
-			.render(graphics);
+			.submit(graphics);
 	}
 
 	protected int getTitleColor() {
@@ -105,11 +105,11 @@ public abstract class AbstractFilterScreen<F extends AbstractFilterMenu> extends
 				button.setToolTip(button.getToolTip()
 					.get(0));
 				button.getToolTip()
-					.add(TooltipHelper.holdShift(Palette.YELLOW, hasShiftDown()));
+					.add(TooltipHelper.holdShift(Palette.YELLOW, net.minecraft.client.Minecraft.getInstance().hasShiftDown()));
 			}
 		}
 
-		if (hasShiftDown()) {
+		if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
 			List<MutableComponent> tooltipDescriptions = getTooltipDescriptions();
 			for (int i = 0; i < tooltipButtons.size(); i++)
 				fillToolTip(tooltipButtons.get(i), tooltipDescriptions.get(i));

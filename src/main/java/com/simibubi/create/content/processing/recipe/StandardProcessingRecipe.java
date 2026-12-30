@@ -40,7 +40,7 @@ public abstract class StandardProcessingRecipe<T extends RecipeInput> extends Pr
 		}
 	}
 
-	public static class Serializer<R extends StandardProcessingRecipe<?>> implements RecipeSerializer<R> {
+	public static class Serializer<R extends StandardProcessingRecipe<?>> {
 		private final Factory<R> factory;
 		private final MapCodec<R> codec;
 		private final StreamCodec<RegistryFriendlyByteBuf, R> streamCodec;
@@ -51,12 +51,10 @@ public abstract class StandardProcessingRecipe<T extends RecipeInput> extends Pr
 			this.streamCodec = ProcessingRecipe.streamCodec(factory, ProcessingRecipeParams.STREAM_CODEC);
 		}
 
-		@Override
 		public MapCodec<R> codec() {
 			return codec;
 		}
 
-		@Override
 		public StreamCodec<RegistryFriendlyByteBuf, R> streamCodec() {
 			return streamCodec;
 		}

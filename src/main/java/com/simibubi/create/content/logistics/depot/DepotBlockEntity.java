@@ -25,10 +25,10 @@ public class DepotBlockEntity extends SmartBlockEntity implements Clearable {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				AllBlockEntityTypes.DEPOT.get(),
-				(be, context) -> be.depotBehaviour.itemHandler
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.DEPOT.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.depotBehaviour.itemHandler)
+	);
 	}
 
 	@Override

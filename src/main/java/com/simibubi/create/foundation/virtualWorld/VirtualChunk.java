@@ -198,7 +198,7 @@ public class VirtualChunk extends LevelChunk {
 	}
 
 	@Override
-	public TicksToSave getTicksForSerialization() {
+	public PackedTicks getTicksForSerialization(long gameTime) {
 		throw new UnsupportedOperationException();
 	}
 

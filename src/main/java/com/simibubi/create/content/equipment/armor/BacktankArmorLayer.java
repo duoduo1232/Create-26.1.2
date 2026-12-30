@@ -7,7 +7,7 @@ import com.simibubi.create.foundation.mixin.accessor.EntityRenderDispatcherAcces
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -49,9 +49,9 @@ public class BacktankArmorLayer<T extends LivingEntity, M extends EntityModel<T>
 		VertexConsumer vc = ItemRenderer.getFoilBuffer(buffer, Sheets.cutoutBlockSheet(), false, hasGlint);
 		BlockState renderedState = item.getBlock().defaultBlockState()
 			.setValue(BacktankBlock.HORIZONTAL_FACING, Direction.SOUTH);
-		SuperByteBuffer backtank = CachedBuffers.block(renderedState);
-		SuperByteBuffer cogs = CachedBuffers.partial(BacktankRenderer.getCogsModel(renderedState), renderedState);
-		SuperByteBuffer nob = CachedBuffers.partial(BacktankRenderer.getShaftModel(renderedState), renderedState);
+		CreateSuperByteBuffer backtank = com.simibubi.create.foundation.render.CreateCachedBuffers.block(renderedState);
+		CreateSuperByteBuffer cogs = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(BacktankRenderer.getCogsModel(renderedState), renderedState);
+		CreateSuperByteBuffer nob = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(BacktankRenderer.getShaftModel(renderedState), renderedState);
 
 		ms.pushPose();
 
@@ -72,7 +72,7 @@ public class BacktankArmorLayer<T extends LivingEntity, M extends EntityModel<T>
 			.rotateYDegrees(180)
 			.uncenter()
 			.translate(0, 6.5f / 16, 11f / 16)
-			.rotate(AngleHelper.rad(2 * AnimationTickHolder.getRenderTime(entity.level()) % 360), Direction.EAST)
+			.rotate(AngleHelper.rad(2 * AnimationTickHolder.getRenderTime() % 360), Direction.EAST)
 			.translate(0, -6.5f / 16, -11f / 16);
 
 		cogs.disableDiffuse()

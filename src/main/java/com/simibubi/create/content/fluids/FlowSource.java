@@ -84,7 +84,7 @@ public abstract class FlowSource {
 				if (blockEntity != null) {
 					if (level instanceof ServerLevel serverLevel) {
 						fluidHandlerCache = ICapabilityProvider.of((invalidate) -> BlockCapabilityCache.create(
-							Capabilities.FluidHandler.BLOCK,
+							Capabilities.Fluid.BLOCK,
 							serverLevel,
 							blockEntity.getBlockPos(),
 							location.getOppositeFace(),
@@ -95,11 +95,7 @@ public abstract class FlowSource {
 							}
 						));
 					} else if (level instanceof PonderLevel) {
-						fluidHandlerCache = ICapabilityProvider.of(() -> level.getCapability(
-							Capabilities.FluidHandler.BLOCK,
-							blockEntity.getBlockPos(),
-							location.getOppositeFace()
-						));
+						fluidHandlerCache = ICapabilityProvider.of(() -> com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, blockEntity.getBlockPos(), location.getOppositeFace()));
 					}
 				}
 			}

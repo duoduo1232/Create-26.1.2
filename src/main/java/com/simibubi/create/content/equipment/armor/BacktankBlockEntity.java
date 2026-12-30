@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.armor;
 
+import net.minecraft.core.component.DataComponentGetter;
+
 import java.util.List;
 
 import com.simibubi.create.AllBlocks;
@@ -123,7 +125,7 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 		compound.putInt("CapacityEnchantment", capacityEnchantLevel);
 
 		if (this.customName != null)
-			compound.putString("CustomName", Component.Serializer.toJson(this.customName, registries));
+			compound.putString("CustomName", com.simibubi.create.foundation.utility.CreateComponentSerializer.toJson(this.customName, registries));
 
 		compound.put("Components", CatnipCodecUtils.encode(DataComponentPatch.CODEC, registries, componentPatch)
 			.orElse(new CompoundTag()));
@@ -137,8 +139,8 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 		airLevelTimer = compound.getIntOr("Timer", 0);
 		capacityEnchantLevel = compound.getIntOr("CapacityEnchantment", 0);
 
-		if (compound.contains("CustomName", 8))
-			this.customName = Component.Serializer.fromJson(compound.getStringOr("CustomName", ""), registries);
+		if (compound.contains("CustomName"))
+			this.customName = com.simibubi.create.foundation.utility.CreateComponentSerializer.fromJson(compound.getStringOr("CustomName", ""), registries);
 
 		componentPatch = CatnipCodecUtils.decode(DataComponentPatch.CODEC, registries, compound.getCompoundOrEmpty("Components")).orElse(DataComponentPatch.EMPTY);
 		if (prev != 0 && prev != airLevel && airLevel == BacktankUtil.maxAir(capacityEnchantLevel) && clientPacket)
@@ -146,7 +148,7 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 	}
 
 	@Override
-	protected void applyImplicitComponents(DataComponentInput componentInput) {
+	protected void applyImplicitComponents(DataComponentGetter componentInput) {
 		setAirLevel(componentInput.getOrDefault(AllDataComponents.BACKTANK_AIR, 0));
 	}
 

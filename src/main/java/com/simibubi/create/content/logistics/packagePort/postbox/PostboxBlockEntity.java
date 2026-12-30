@@ -48,10 +48,10 @@ public class PostboxBlockEntity extends PackagePortBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
-			AllBlockEntityTypes.PACKAGE_POSTBOX.get(),
-			(be, context) -> be.itemHandler
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.PACKAGE_POSTBOX.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.itemHandler)
+	);
 
 		// [26.1.2-port] CC:Tweaked peripheral capability disabled
 	}

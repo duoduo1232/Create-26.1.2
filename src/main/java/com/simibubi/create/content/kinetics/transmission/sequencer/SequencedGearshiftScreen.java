@@ -18,7 +18,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-public class SequencedGearshiftScreen extends AbstractSimiScreen {
+public class SequencedGearshiftScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	private final ItemStack renderedItem = AllBlocks.SEQUENCED_GEARSHIFT.asStack();
 	private final AllGuiTextures background = AllGuiTextures.SEQUENCER;
@@ -171,7 +171,7 @@ public class SequencedGearshiftScreen extends AbstractSimiScreen {
 				label(graphics, 127, yOffset - 1, instruction.speedModifier.label);
 		}
 
-		graphics.drawString(font, title, x + (background.getWidth() - 8) / 2 - font.width(title) / 2, y + 4, 0x592424, false);
+		graphics.text(font, title, x + (background.getWidth() - 8) / 2 - font.width(title) / 2, y + 4, 0x592424, false);
 		renderAdditional(graphics, mouseX, mouseY, partialTicks, x, y, background);
 	}
 
@@ -180,11 +180,11 @@ public class SequencedGearshiftScreen extends AbstractSimiScreen {
 		GuiGameElement.of(renderedItem).<GuiGameElement
 				.GuiRenderBuilder>at(guiLeft + background.getWidth() + 6, guiTop + background.getHeight() - 56, 100)
 			.scale(5)
-			.render(graphics);
+			.submit(graphics);
 	}
 
 	private void label(GuiGraphicsExtractor graphics, int x, int y, Component text) {
-		graphics.drawString(font, text, guiLeft + x, guiTop + 26 + y, 0xFFFFEE);
+		graphics.text(font, text, guiLeft + x, guiTop + 26 + y, 0xFFFFEE);
 	}
 
 	public void sendPacket() {

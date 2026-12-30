@@ -1,5 +1,4 @@
 package com.simibubi.create.content.redstone.nixieTube;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -126,7 +125,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 		int light, int overlay) {
 		BlockState blockState = be.getBlockState();
 		Direction facing = NixieTubeBlock.getFacing(blockState);
-		Vec3 observerVec = Minecraft.getInstance().cameraEntity.getEyePosition(partialTicks);
+		Vec3 observerVec = Minecraft.getInstance().getCameraEntity().getEyePosition(partialTicks);
 		var msr = TransformStack.of(ms);
 
 		if (facing == Direction.DOWN)
@@ -137,13 +136,13 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 		boolean invertTubes =
 			facing == Direction.DOWN || blockState.getValue(NixieTubeBlock.FACE) == DoubleAttachFace.WALL_REVERSED;
 
-		CachedBuffers.partial(AllPartialModels.SIGNAL_PANEL, blockState)
+		com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SIGNAL_PANEL, blockState)
 			.light(light)
-			.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
+			.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock()));
 
 		ms.pushPose();
 		ms.translate(1 / 2f, 7.5f / 16f, 1 / 2f);
-		float renderTime = AnimationTickHolder.getRenderTime(be.getLevel());
+		float renderTime = AnimationTickHolder.getRenderTime();
 		Vec3 lampVec = Vec3.atCenterOf(be.getBlockPos());
 		Vec3 diff = lampVec.subtract(observerVec);
 
@@ -166,11 +165,11 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 					float longSide = yellow ? 1 : 4;
 					float longSideGlow = yellow ? 2 : 5.125f;
 
-					CachedBuffers.partial(AllPartialModels.SIGNAL_WHITE_CUBE, blockState)
+					com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SIGNAL_WHITE_CUBE, blockState)
 						.light(0xf000f0)
 						.disableDiffuse()
 						.scale(vert ? longSide : 1, vert ? 1 : longSide, 1)
-						.renderInto(ms, buffer.getBuffer(RenderTypes.translucentMovingBlock()));
+						.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock()));
 
 					CachedBuffers
 						.partial(
@@ -210,11 +209,11 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 					float width = horiz ? tubeDisplay.glowWidth : tubeDisplay.glowHeight;
 					float height = horiz ? tubeDisplay.glowHeight : tubeDisplay.glowWidth;
 
-					CachedBuffers.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE_CUBE, blockState)
+					com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE_CUBE, blockState)
 						.light(0xf000f0)
 						.disableDiffuse()
 						.scale(width, height,  1)
-						.renderInto(ms, buffer.getBuffer(RenderTypes.translucentMovingBlock()));
+						.renderInto(ms, buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock()));
 
 					CachedBuffers
 						.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE_GLOW, blockState)

@@ -27,7 +27,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -128,6 +127,12 @@ public class ShoppingListItem extends Item {
 	}
 
 	@Override
+	public void appendHoverText(ItemStack _s, net.minecraft.world.item.Item.TooltipContext _ctx, net.minecraft.world.item.component.TooltipDisplay _td, java.util.function.Consumer<Component> _out, TooltipFlag _flag) {
+		java.util.List<Component> _list = new java.util.ArrayList<>();
+		this.appendHoverText(_s, _ctx, _list, _flag);
+		_list.forEach(_out);
+	}
+
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
 								TooltipFlag tooltipFlag) {
 		ShoppingList list = getList(stack);
@@ -182,14 +187,14 @@ public class ShoppingListItem extends Item {
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
+	public InteractionResult use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
 		if (pUsedHand == InteractionHand.OFF_HAND || pPlayer == null || !pPlayer.isShiftKeyDown())
-			return new InteractionResultHolder<>(InteractionResult.PASS, pPlayer.getItemInHand(pUsedHand));
+			return InteractionResult.PASS;
 
 		CreateLang.translate("table_cloth.shopping_list_discarded")
 			.sendStatus(pPlayer);
 		pPlayer.playSound(SoundEvents.BOOK_PAGE_TURN);
-		return new InteractionResultHolder<>(InteractionResult.SUCCESS, ItemStack.EMPTY);
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

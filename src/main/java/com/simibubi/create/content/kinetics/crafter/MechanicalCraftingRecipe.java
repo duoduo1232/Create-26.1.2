@@ -32,7 +32,7 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 	}
 
 	private static MechanicalCraftingRecipe fromShaped(ShapedRecipe recipe, boolean acceptMirrored) {
-		return new MechanicalCraftingRecipe(recipe.getGroup(), recipe.category(), ((ShapedRecipeAccessor) recipe).create$getPattern(), recipe.getResultItem(null), acceptMirrored);
+		return new MechanicalCraftingRecipe(recipe.getGroup(), recipe.category(), ((ShapedRecipeAccessor) recipe).create$getPattern(), com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, null), acceptMirrored);
 	}
 
 	@Override
@@ -69,18 +69,19 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 		return true;
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
-	public RecipeType<?> getType() {
+	public RecipeType<net.minecraft.world.item.crafting.CraftingRecipe> getType() {
 		return AllRecipeTypes.MECHANICAL_CRAFTING.getType();
 	}
 
-	@Override
 	public boolean isSpecial() {
 		return true;
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
-	public @NotNull RecipeSerializer<?> getSerializer() {
+	public @NotNull RecipeSerializer<net.minecraft.world.item.crafting.ShapedRecipe> getSerializer() {
 		return AllRecipeTypes.MECHANICAL_CRAFTING.getSerializer();
 	}
 
@@ -88,24 +89,22 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 		return acceptMirrored;
 	}
 
-	public static class Serializer implements RecipeSerializer<MechanicalCraftingRecipe> {
+	public static class Serializer {
 		public static final MapCodec<MechanicalCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 			RecipeSerializer.SHAPED_RECIPE.codec().forGetter(t -> t),
 			Codec.BOOL.fieldOf("accept_mirrored").forGetter(MechanicalCraftingRecipe::acceptsMirrored)
 		).apply(instance, MechanicalCraftingRecipe::fromShaped));
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, MechanicalCraftingRecipe> STREAM_CODEC = StreamCodec.composite(
-			ShapedRecipe.Serializer.STREAM_CODEC, i -> i,
+			ShapedRecipe.STREAM_CODEC, i -> i,
 			ByteBufCodecs.BOOL, i -> i.acceptMirrored,
 			MechanicalCraftingRecipe::fromShaped
 		);
 
-		@Override
 		public @NotNull MapCodec<MechanicalCraftingRecipe> codec() {
 			return CODEC;
 		}
 
-		@Override
 		public @NotNull StreamCodec<RegistryFriendlyByteBuf, MechanicalCraftingRecipe> streamCodec() {
 			return STREAM_CODEC;
 		}

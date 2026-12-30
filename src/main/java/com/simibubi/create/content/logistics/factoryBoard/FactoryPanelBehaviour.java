@@ -151,7 +151,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 	}
 
 	@Nullable
-	public static FactoryPanelBehaviour at(BlockAndTintGetter world, FactoryPanelConnection connection) {
+	public static FactoryPanelBehaviour at(net.minecraft.world.level.BlockGetter world, FactoryPanelConnection connection) {
 		Object cached = connection.cachedSource.get();
 		if (cached instanceof FactoryPanelBehaviour fbe && !fbe.blockEntity.isRemoved())
 			return fbe;
@@ -161,7 +161,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 	}
 
 	@Nullable
-	public static FactoryPanelBehaviour at(BlockAndTintGetter world, FactoryPanelPosition pos) {
+	public static FactoryPanelBehaviour at(net.minecraft.world.level.BlockGetter world, FactoryPanelPosition pos) {
 		if (world instanceof Level l && !l.isLoaded(pos.pos()))
 			return null;
 		if (!(world.getBlockEntity(pos.pos()) instanceof FactoryPanelBlockEntity fpbe))
@@ -809,7 +809,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 			return;
 
 		CompoundTag panelTag = new CompoundTag();
-		panelTag.put("Filter", getFilter().saveOptional(registries));
+		panelTag.put("Filter", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(getFilter(), registries));
 		panelTag.putBoolean("UpTo", upTo);
 		panelTag.putInt("FilterAmount", count);
 		panelTag.putUUID("Freq", network);
@@ -846,7 +846,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		panelTag.putInt("RecipeOutput", recipeOutput);
 		panelTag.putInt("PromiseClearingInterval", promiseClearingInterval);
 		panelTag.putUUID("Freq", network);
-		panelTag.put("Craft", NBTHelper.writeItemList(activeCraftingArrangement, registries));
+		panelTag.put("Craft", com.simibubi.create.foundation.utility.CreateNbtHelper.writeItemList(activeCraftingArrangement, registries));
 
 		if (panelBE().restocker && !clientPacket)
 			panelTag.put("Promises", restockerPromises.write(registries));
@@ -863,20 +863,20 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		}
 
 		active = true;
-		filter = FilterItemStack.of(registries, panelTag.getCompound("Filter"));
-		count = panelTag.getInt("FilterAmount");
-		upTo = panelTag.getBoolean("UpTo");
-		timer = panelTag.getInt("Timer");
-		lastReportedLevelInStorage = panelTag.getInt("LastLevel");
-		lastReportedPromises = panelTag.getInt("LastPromised");
-		lastReportedUnloadedLinks = panelTag.getInt("LastUnloadedLinks");
-		satisfied = panelTag.getBoolean("Satisfied");
-		promisedSatisfied = panelTag.getBoolean("PromisedSatisfied");
-		waitingForNetwork = panelTag.getBoolean("Waiting");
-		redstonePowered = panelTag.getBoolean("RedstonePowered");
-		promiseClearingInterval = panelTag.getInt("PromiseClearingInterval");
+		filter = FilterItemStack.of(registries, panelTag.getCompoundOrEmpty("Filter"));
+		count = panelTag.getIntOr("FilterAmount", 0);
+		upTo = panelTag.getBooleanOr("UpTo", false);
+		timer = panelTag.getIntOr("Timer", 0);
+		lastReportedLevelInStorage = panelTag.getIntOr("LastLevel", 0);
+		lastReportedPromises = panelTag.getIntOr("LastPromised", 0);
+		lastReportedUnloadedLinks = panelTag.getIntOr("LastUnloadedLinks", 0);
+		satisfied = panelTag.getBooleanOr("Satisfied", false);
+		promisedSatisfied = panelTag.getBooleanOr("PromisedSatisfied", false);
+		waitingForNetwork = panelTag.getBooleanOr("Waiting", false);
+		redstonePowered = panelTag.getBooleanOr("RedstonePowered", false);
+		promiseClearingInterval = panelTag.getIntOr("PromiseClearingInterval", 0);
 		if (panelTag.hasUUID("Freq"))
-			network = panelTag.getUUID("Freq");
+			network = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(panelTag, "Freq");
 
 		targeting.clear();
 		targeting.addAll(CatnipCodecUtils.decode(CatnipCodecs.set(FactoryPanelPosition.CODEC), registries, panelTag.get("Targeting")).orElse(Set.of()));
@@ -889,12 +889,12 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		CatnipCodecUtils.decode(Codec.list(FactoryPanelConnection.CODEC), registries, panelTag.get("TargetedByLinks")).orElse(List.of())
 			.forEach(c -> targetedByLinks.put(c.from.pos(), c));
 
-		activeCraftingArrangement = NBTHelper.readItemList(panelTag.getList("Craft", Tag.TAG_COMPOUND), registries);
-		recipeAddress = panelTag.getString("RecipeAddress");
-		recipeOutput = panelTag.getInt("RecipeOutput");
+		activeCraftingArrangement = com.simibubi.create.foundation.utility.CreateNbtHelper.readItemList(panelTag.getListOrEmpty("Craft"), registries);
+		recipeAddress = panelTag.getStringOr("RecipeAddress", "");
+		recipeOutput = panelTag.getIntOr("RecipeOutput", 0);
 
 		if (nbt.getBooleanOr("Restocker", false) && !clientPacket) {
-			restockerPromises = RequestPromiseQueue.read(panelTag.getCompound("Promises"), registries, () -> {
+			restockerPromises = RequestPromiseQueue.read(panelTag.getCompoundOrEmpty("Promises"), registries, () -> {
 			});
 			promisePrimedForMarkDirty = false;
 		}

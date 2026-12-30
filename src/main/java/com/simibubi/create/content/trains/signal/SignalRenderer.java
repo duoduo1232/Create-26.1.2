@@ -38,13 +38,13 @@ public class SignalRenderer extends SafeBlockEntityRenderer<SignalBlockEntity> {
 		SignalState signalState = be.getState();
 		OverlayState overlayState = be.getOverlay();
 
-		float renderTime = AnimationTickHolder.getRenderTime(be.getLevel());
+		float renderTime = AnimationTickHolder.getRenderTime();
 		if (signalState.isRedLight(renderTime))
-			CachedBuffers.partial(AllPartialModels.SIGNAL_ON, blockState)
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SIGNAL_ON, blockState)
 				.light(LightCoordsUtil.FULL_BLOCK)
 				.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 		else
-			CachedBuffers.partial(AllPartialModels.SIGNAL_OFF, blockState)
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SIGNAL_OFF, blockState)
 				.light(light)
 				.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 

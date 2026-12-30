@@ -250,7 +250,7 @@ public class CreateGameTestHelper extends GameTestHelper {
 		BlockEntity be = getBlockEntity(pos);
 		if (be == null)
 			fail("BlockEntity not present");
-		IFluidHandler handler = be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
+		IFluidHandler handler = com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(be.getLevel(), be.getBlockPos(), null);
 		if (handler == null)
 			fail("handler not present");
 		return handler;
@@ -318,7 +318,7 @@ public class CreateGameTestHelper extends GameTestHelper {
 		BlockEntity be = getBlockEntity(pos);
 		if (be == null)
 			fail("BlockEntity not present");
-		IItemHandler handler = be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null);
+		IItemHandler handler = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(be.getLevel(), be.getBlockPos(), null);
 		if (handler == null)
 			fail("handler not present");
 		return handler;

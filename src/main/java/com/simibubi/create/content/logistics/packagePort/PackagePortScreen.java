@@ -125,7 +125,7 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
 				.isEmpty()) {
 				text = icon.getHoverName()
 					.getString();
-				graphics.drawString(font, text, nameBoxX(text, addressBox), y - 11, 0x3D3C48, false);
+				graphics.text(font, text, nameBoxX(text, addressBox), y - 11, 0x3D3C48, false);
 			}
 			AllGuiTextures.FROGPORT_EDIT_NAME.render(graphics, nameBoxX(text, addressBox) + font.width(text) + 5,
 				y - 14);
@@ -134,7 +134,7 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
 		GuiGameElement.of(icon).<GuiGameElement
 			.GuiRenderBuilder>at(x + background.getWidth() + 6, y + background.getHeight() - 56, -200)
 			.scale(4)
-			.render(graphics);
+			.submit(graphics);
 
 		int invX = leftPos + 30;
 		int invY = topPos + 8 + imageHeight - AllGuiTextures.PLAYER_INVENTORY.getHeight();
@@ -146,10 +146,10 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
 		x += 13;
 		y += 58;
 		AllGuiTextures.FROGPORT_SLOT.render(graphics, x, y);
-		graphics.renderItem(menu.contentHolder.target.getIcon(), x + 1, y + 1);
+		graphics.item(menu.contentHolder.target.getIcon(), x + 1, y + 1);
 
 		if (addressBox.isHovered()) {
-			graphics.renderComponentTooltip(font, List.of(CreateLang.translate("gui.package_port.catch_packages")
+			graphics.setComponentTooltipForNextFrame(font, List.of(CreateLang.translate("gui.package_port.catch_packages")
 				.color(AbstractSimiWidget.HEADER_RGB)
 				.component(),
 				CreateLang.translate("gui.package_port.catch_packages_empty")

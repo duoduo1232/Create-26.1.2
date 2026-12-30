@@ -19,7 +19,7 @@ import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.nbt.NBTHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -57,15 +57,15 @@ public class PortableStorageInterfaceRenderer extends SafeBlockEntityRenderer<Po
 		float progress = animation.getValue(renderPartialTicks);
 		boolean lit = animation.settled();
 		render(blockState, lit, progress, matrices.getModel(),
-			sbb -> sbb.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
-				.useLevelLight(context.world, matrices.getWorld())
+			sbb -> sbb.light(LevelRenderer.getLightCoords(renderWorld, context.localPos))
+				.useLevelLight(com.simibubi.create.foundation.render.CreateBlockAndTintGetter.wrap(context.world), matrices.getWorld())
 				.renderInto(matrices.getViewProjection(), vb));
 	}
 
 	private static void render(BlockState blockState, boolean lit, float progress, PoseStack local,
-		Consumer<SuperByteBuffer> drawCallback) {
-		SuperByteBuffer middle = CachedBuffers.partial(getMiddleForState(blockState, lit), blockState);
-		SuperByteBuffer top = CachedBuffers.partial(getTopForState(blockState), blockState);
+		Consumer<CreateSuperByteBuffer> drawCallback) {
+		CreateSuperByteBuffer middle = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(getMiddleForState(blockState, lit), blockState);
+		CreateSuperByteBuffer top = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(getTopForState(blockState), blockState);
 
 		if (local != null) {
 			middle.transform(local);
@@ -81,7 +81,7 @@ public class PortableStorageInterfaceRenderer extends SafeBlockEntityRenderer<Po
 		drawCallback.accept(top);
 	}
 
-	private static void rotateToFacing(SuperByteBuffer buffer, Direction facing) {
+	private static void rotateToFacing(CreateSuperByteBuffer buffer, Direction facing) {
 		buffer.center()
 			.rotateYDegrees(AngleHelper.horizontalAngle(facing))
 			.rotateXDegrees(facing == Direction.UP ? 0 : facing == Direction.DOWN ? 180 : 90)

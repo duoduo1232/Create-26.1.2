@@ -27,14 +27,14 @@ public class CreativeFluidTankBlockEntity extends FluidTankBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
-				AllBlockEntityTypes.CREATIVE_FLUID_TANK.get(),
-				(be, context) -> {
+		Capabilities.Fluid.BLOCK,
+		AllBlockEntityTypes.CREATIVE_FLUID_TANK.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptFluid((be, context) -> {
 					if (be.fluidCapability == null)
 						be.refreshCapability();
 					return be.fluidCapability;
-				}
-		);
+				})
+	);
 	}
 
 	@Override

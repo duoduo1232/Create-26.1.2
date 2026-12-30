@@ -10,7 +10,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -55,7 +55,7 @@ import net.minecraft.util.StringUtil;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class ClipboardScreen extends AbstractSimiScreen {
+public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 	public ClipboardContent content;
 
 	public BlockPos targetedBlock;
@@ -157,7 +157,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 		frameTick++;
 
 		if (targetedBlock != null) {
-			if (!minecraft.player.canInteractWithBlock(targetedBlock, 10)) {
+			if (!minecraft.player.isWithinBlockInteractionRange(targetedBlock, 10)) {
 				minecraft.setScreen(null);
 				return;
 			}
@@ -281,7 +281,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 		int y = guiTop - 8;
 
 		AllGuiTextures.CLIPBOARD.render(graphics, x, y);
-		graphics.drawString(font, Component.translatable("book.pageIndicator", currentPage + 1, getNumPages()),
+		graphics.text(font, Component.translatable("book.pageIndicator", currentPage + 1, getNumPages()),
 			x + 150, y + 9, 0x43ffffff, false);
 
 		for (int i = 0; i < currentEntries.size(); i++) {
@@ -295,15 +295,14 @@ public class ClipboardScreen extends AbstractSimiScreen {
 				.isBlank();
 
 			if (isAddress) {
-				RenderSystem.enableBlend();
 				(checked ? AllGuiTextures.CLIPBOARD_ADDRESS_INACTIVE : AllGuiTextures.CLIPBOARD_ADDRESS)
 					.render(graphics, x + 44, y + 50);
 				text = Component.literal(string.substring(1)
 					.stripLeading());
 			} else {
-				graphics.drawString(font, "\u25A1", x + 45, y + 51, checked ? 0x668D7F6B : 0xff8D7F6B, false);
+				graphics.text(font, "\u25A1", x + 45, y + 51, checked ? 0x668D7F6B : 0xff8D7F6B, false);
 				if (checked)
-					graphics.drawString(font, "\u2714", x + 45, y + 50, 0x31B25D, false);
+					graphics.text(font, "\u2714", x + 45, y + 50, 0x31B25D, false);
 			}
 
 			List<FormattedCharSequence> split = font.split(text, 150 - iconOffset);
@@ -313,11 +312,11 @@ public class ClipboardScreen extends AbstractSimiScreen {
 			}
 
 			if (!clipboardEntry.icon.isEmpty())
-				graphics.renderItem(clipboardEntry.icon, x + 54, y + 50);
+				graphics.item(clipboardEntry.icon, x + 54, y + 50);
 
 			for (FormattedCharSequence sequence : split) {
 				if (i != editingIndex)
-					graphics.drawString(font, sequence, x + 58 + iconOffset, y + 50,
+					graphics.text(font, sequence, x + 58 + iconOffset, y + 50,
 						checked ? isAddress ? 0x668D7F6B : 0x31B25D : 0x311A00, false);
 				y += 9;
 			}
@@ -331,7 +330,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 		DisplayCache cache = getDisplayCache();
 
 		for (LineInfo line : cache.lines)
-			graphics.drawString(font, line.asComponent, line.x, line.y, 0x311A00, false);
+			graphics.text(font, line.asComponent, line.x, line.y, 0x311A00, false);
 
 		renderHighlight(cache.selection);
 		renderCursor(graphics, cache.cursor, cache.cursorAtEnd);
@@ -428,10 +427,10 @@ public class ClipboardScreen extends AbstractSimiScreen {
 			switch (pKeyCode) {
 			case 257:
 			case 335:
-				if (hasShiftDown()) {
+				if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
 					editContext.insertText("\n");
 					return true;
-				} else if (!hasControlDown()) {
+				} else if (!net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
 					if (currentEntries.size() <= editingIndex + 1
 						|| !currentEntries.get(editingIndex + 1).text.getString()
 							.isEmpty())
@@ -454,7 +453,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 					editingIndex = Math.max(0, editingIndex - 1);
 					editContext.setCursorToEnd();
 					return true;
-				} else if (hasControlDown()) {
+				} else if (net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
 					int prevPos = editContext.getCursorPos();
 					editContext.moveByWords(-1);
 					if (prevPos != editContext.getCursorPos())
@@ -464,7 +463,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 				editContext.removeCharsFromCursor(-1);
 				return true;
 			case 261:
-				if (hasControlDown()) {
+				if (net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
 					int prevPos = editContext.getCursorPos();
 					editContext.moveByWords(1);
 					if (prevPos != editContext.getCursorPos())
@@ -474,18 +473,18 @@ public class ClipboardScreen extends AbstractSimiScreen {
 				editContext.removeCharsFromCursor(1);
 				return true;
 			case 262:
-				if (hasControlDown()) {
-					editContext.moveByWords(1, Screen.hasShiftDown());
+				if (net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
+					editContext.moveByWords(1, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 					return true;
 				}
-				editContext.moveByChars(1, Screen.hasShiftDown());
+				editContext.moveByChars(1, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 				return true;
 			case 263:
-				if (hasControlDown()) {
-					editContext.moveByWords(-1, Screen.hasShiftDown());
+				if (net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
+					editContext.moveByWords(-1, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 					return true;
 				}
-				editContext.moveByChars(-1, Screen.hasShiftDown());
+				editContext.moveByChars(-1, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 				return true;
 			case 264:
 				keyDown();
@@ -516,20 +515,20 @@ public class ClipboardScreen extends AbstractSimiScreen {
 	private void changeLine(int pYChange) {
 		int i = editContext.getCursorPos();
 		int j = getDisplayCache().changeLine(i, pYChange);
-		editContext.setCursorPos(j, Screen.hasShiftDown());
+		editContext.setCursorPos(j, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 	}
 
 	private void keyHome() {
 		int i = editContext.getCursorPos();
 		int j = getDisplayCache().findLineStart(i);
-		editContext.setCursorPos(j, Screen.hasShiftDown());
+		editContext.setCursorPos(j, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 	}
 
 	private void keyEnd() {
 		DisplayCache cache = getDisplayCache();
 		int i = editContext.getCursorPos();
 		int j = cache.findLineEnd(i);
-		editContext.setCursorPos(j, Screen.hasShiftDown());
+		editContext.setCursorPos(j, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 	}
 
 	private void renderCursor(GuiGraphicsExtractor graphics, Pos2i pCursorPos, boolean pIsEndOfText) {
@@ -539,15 +538,13 @@ public class ClipboardScreen extends AbstractSimiScreen {
 		if (!pIsEndOfText) {
 			graphics.fill(pCursorPos.x, pCursorPos.y - 1, pCursorPos.x + 1, pCursorPos.y + 9, -16777216);
 		} else {
-			graphics.drawString(font, "_", (float) pCursorPos.x, (float) pCursorPos.y, 0, false);
+			graphics.text(font, "_", (float) pCursorPos.x, (float) pCursorPos.y, 0, false);
 		}
 	}
 
 	private void renderHighlight(Rect2i[] pSelected) {
 		Tesselator tesselator = Tesselator.getInstance();
 		BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-		RenderSystem.setShader(GameRenderer::getPositionShader);
-		RenderSystem.setShaderColor(0.0F, 0.0F, 255.0F, 255.0F);
 //		RenderSystem.disableTexture();
 		RenderSystem.enableColorLogicOp();
 		RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
@@ -641,7 +638,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 					editContext.selectAll();
 				}
 			} else {
-				editContext.setCursorPos(j, Screen.hasShiftDown());
+				editContext.setCursorPos(j, net.minecraft.client.Minecraft.getInstance().hasShiftDown());
 			}
 
 			clearDisplayCache();

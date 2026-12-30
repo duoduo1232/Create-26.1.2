@@ -30,19 +30,17 @@ public class ItemIcon implements IDrawable {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = graphics.pose();
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
 		if (stack == null) {
 			stack = supplier.get();
 		}
-
-		RenderSystem.enableDepthTest();
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset + 1, yOffset + 1, 0);
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset + 1, yOffset + 1);
 
 		GuiGameElement.of(stack)
-			.render(graphics);
+			.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 

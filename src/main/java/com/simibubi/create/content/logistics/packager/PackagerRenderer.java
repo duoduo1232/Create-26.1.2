@@ -11,7 +11,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -42,7 +42,7 @@ public class PackagerRenderer extends SmartBlockEntityRenderer<PackagerBlockEnti
 		if (!VisualizationManager.supportsVisualization(be.getLevel())) {
 			var hatchModel = getHatchModel(be);
 
-			SuperByteBuffer sbb = CachedBuffers.partial(hatchModel, blockState);
+			CreateSuperByteBuffer sbb = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(hatchModel, blockState);
 			sbb.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 					.scale(.49999f))
 				.rotateYCenteredDegrees(AngleHelper.horizontalAngle(facing))
@@ -50,7 +50,7 @@ public class PackagerRenderer extends SmartBlockEntityRenderer<PackagerBlockEnti
 				.light(light)
 				.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 
-			sbb = CachedBuffers.partial(getTrayModel(blockState), blockState);
+			sbb = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(getTrayModel(blockState), blockState);
 			sbb.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 					.scale(trayOffset))
 				.rotateYCenteredDegrees(facing.toYRot())

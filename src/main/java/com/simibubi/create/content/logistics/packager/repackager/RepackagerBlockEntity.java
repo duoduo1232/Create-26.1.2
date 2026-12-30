@@ -142,10 +142,10 @@ public class RepackagerBlockEntity extends PackagerBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
-			AllBlockEntityTypes.REPACKAGER.get(),
-			(be, context) -> be.inventory
-		);
+		Capabilities.Item.BLOCK,
+		AllBlockEntityTypes.REPACKAGER.get(),
+		com.simibubi.create.foundation.capability.CreateLegacyCaps.adaptItem((be, context) -> be.inventory)
+	);
 
 		// [26.1.2-port] CC:Tweaked peripheral capability disabled
 	}

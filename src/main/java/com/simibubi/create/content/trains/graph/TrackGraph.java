@@ -571,8 +571,8 @@ public class TrackGraph {
 		int i = 0;
 		for (Tag t : nodesList) {
 			CompoundTag nodeTag = (CompoundTag) t;
-			TrackNodeLocation location = TrackNodeLocation.read(nodeTag.getCompound("Location"), dimensions);
-			Vec3 normal = VecHelper.readNBT(nodeTag.getList("Normal", Tag.TAG_DOUBLE));
+			TrackNodeLocation location = TrackNodeLocation.read(nodeTag.getCompoundOrEmpty("Location"), dimensions);
+			Vec3 normal = VecHelper.readNBT(nodeTag.getListOrEmpty("Normal"));
 			graph.loadNode(location, nextNodeId(), normal);
 			indexTracker.put(i, graph.locateNode(location));
 			i++;
@@ -586,9 +586,9 @@ public class TrackGraph {
 
 			if (!nodeTag.contains("Connections"))
 				continue;
-			NBTHelper.iterateCompoundList(nodeTag.getList("Connections", Tag.TAG_COMPOUND), c -> {
+			NBTHelper.iterateCompoundList(nodeTag.getListOrEmpty("Connections"), c -> {
 				TrackNode node2 = indexTracker.get(c.getInt("To"));
-				TrackEdge edge = TrackEdge.read(node1, node2, c.getCompound("EdgeData"), graph, dimensions);
+				TrackEdge edge = TrackEdge.read(node1, node2, c.getCompoundOrEmpty("EdgeData"), graph, dimensions);
 				graph.putConnection(node1, node2, edge);
 			});
 		}

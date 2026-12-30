@@ -56,7 +56,7 @@ public class StationSummaryDisplaySource extends DisplaySource {
 	@Override
 	public List<List<MutableComponent>> provideFlapDisplayText(DisplayLinkContext context, DisplayTargetStats stats) {
 		String filter = context.sourceConfig()
-			.getString("Filter");
+			.getStringOr("Filter", "");
 		boolean hasPlatform = filter.contains("*");
 
 		List<List<MutableComponent>> list = new ArrayList<>();

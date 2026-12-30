@@ -54,7 +54,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
-public class RadialWrenchMenu extends AbstractSimiScreen {
+public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateSimiScreen {
 
 	public static final Map<Property<?>, String> VALID_PROPERTIES = new HashMap<>();
 
@@ -186,13 +186,10 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 		int x = this.width / 2;
 		int y = this.height / 2;
 
-		PoseStack ms = graphics.pose();
+		org.joml.Matrix3x2fStack ms = graphics.pose();
 
-		ms.pushPose();
-		ms.translate(x, y, 0);
-
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
+		ms.pushMatrix();
+		ms.translate(x, y);
 
 		int mouseOffsetX = mouseX - this.width / 2;
 		int mouseOffsetY = mouseY - this.height / 2;
@@ -216,22 +213,22 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 		UIRenderHelper.streak(graphics, 180, 0, 0, 32, 65, Color.BLACK.setAlpha(0.8f));
 
 		if (selectedPropertyIndex > 0) {
-			iconScroll.at(-14, -46).render(graphics);
-			iconUp.at(-1, -46).render(graphics);
-			graphics.drawCenteredString(font, propertiesForState.get(selectedPropertyIndex - 1).getValue(), 0, -30, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+			iconScroll.at(-14, -46).submit(graphics);
+			iconUp.at(-1, -46).submit(graphics);
+			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex - 1).getValue(), 0, -30, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 		}
 
 		if (selectedPropertyIndex < propertiesForState.size() - 1) {
-			iconScroll.at(-14, 30).render(graphics);
-			iconDown.at(-1, 30).render(graphics);
-			graphics.drawCenteredString(font, propertiesForState.get(selectedPropertyIndex + 1).getValue(), 0, 22, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+			iconScroll.at(-14, 30).submit(graphics);
+			iconDown.at(-1, 30).submit(graphics);
+			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex + 1).getValue(), 0, 22, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 		}
 
-		graphics.drawCenteredString(font, "Currently", 0, -13, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
-		graphics.drawCenteredString(font, "Changing:", 0, -3, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
-		graphics.drawCenteredString(font, propertyLabel, 0, 7, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+		graphics.centeredText(font, "Currently", 0, -13, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+		graphics.centeredText(font, "Changing:", 0, -3, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+		graphics.centeredText(font, propertyLabel, 0, 7, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 
-		ms.popPose();
+		ms.popMatrix();
 
 	}
 
@@ -281,7 +278,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 						.rotateBlock(player.getXRot(), player.getYRot() + 180, 0f)
 						.scale(24)
 						.at(-12, 12)
-						.render(graphics)
+						.submit(graphics)
 				);
 			} catch (Exception e) {
 				Create.LOGGER.warn("Failed to render blockstate in RadialWrenchMenu", e);
@@ -293,7 +290,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 			poseStack.translate(0, 0, 50);
 
 			if (i == selectedStateIndex) {
-				graphics.drawCenteredString(font, blockState.getValue(property).toString(), 0, 15, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
+				graphics.centeredText(font, blockState.getValue(property).toString(), 0, 15, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 			}
 
 			poseStack.popPose();
@@ -329,8 +326,6 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 			.rotateZ((float) -theta)
 			.translateY(innerRadius + 3)
 			.translateZ(15);
-
-		RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
 		Tesselator tesselator = Tesselator.getInstance();
 		BufferBuilder bufferbuilder = tesselator.begin(Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
@@ -383,7 +378,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 		Color color = BACKGROUND_COLOR
 			.scaleAlpha(Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f));
 
-		guiGraphics.fillGradient(0, 0, this.width, this.height, color.getRGB(), color.getRGB());
+		guiGraphics.fillGradient(0, 0, this.width, this.height, color.getRGB());
 	}
 
 	@Override

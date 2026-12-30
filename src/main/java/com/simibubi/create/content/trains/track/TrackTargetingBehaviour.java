@@ -126,7 +126,7 @@ public class TrackTargetingBehaviour<T extends TrackEdgePoint> extends BlockEnti
 			CompoundTag bezierNbt = nbt.getCompoundOrEmpty("Bezier");
 			BlockPos key = NBTHelper.readBlockPos(bezierNbt, "Key");
 			targetBezier = new BezierTrackPointLocation(key.offset(getPos()),
-				bezierNbt.getInt("Segment"));
+				bezierNbt.getIntOr("Segment", 0));
 		}
 		super.read(nbt, registries, clientPacket);
 	}
@@ -331,11 +331,11 @@ public class TrackTargetingBehaviour<T extends TrackEdgePoint> extends BlockEnti
 		var msr = TransformStack.of(ms);
 		PartialModel partial = track.prepareTrackOverlay(msr, level, pos, trackState, bezier, direction, type);
 		if (partial != null)
-			CachedBuffers.partial(partial, trackState)
+			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partial, trackState)
 				.translate(.5, 0, .5)
 				.scale(scale)
 				.translate(-.5, 0, -.5)
-				.light(LevelRenderer.getLightColor(level, pos))
+				.light(LevelRenderer.getLightCoords(level, pos))
 				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 		ms.popPose();
 	}

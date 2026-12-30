@@ -101,9 +101,9 @@ public record ItemDescription(ImmutableList<Component> lines, ImmutableList<Comp
 	}
 
 	public ImmutableList<Component> getCurrentLines() {
-		if (Screen.hasShiftDown()) {
+		if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
 			return linesOnShift;
-		} else if (Screen.hasControlDown()) {
+		} else if (net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
 			return linesOnCtrl;
 		} else {
 			return lines;

@@ -190,14 +190,14 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 		if (!data.contains("ContraptionDismountLocation"))
 			return position;
 
-		position = VecHelper.readNBT(data.getList("ContraptionDismountLocation", Tag.TAG_DOUBLE));
+		position = VecHelper.readNBT(data.getListOrEmpty("ContraptionDismountLocation"));
 		data.remove("ContraptionDismountLocation");
 		entityLiving.setOnGround(false);
 
 		if (!data.contains("ContraptionMountLocation"))
 			return position;
 
-		Vec3 prevPosition = VecHelper.readNBT(data.getList("ContraptionMountLocation", Tag.TAG_DOUBLE));
+		Vec3 prevPosition = VecHelper.readNBT(data.getListOrEmpty("ContraptionMountLocation"));
 		data.remove("ContraptionMountLocation");
 		if (entityLiving instanceof Player player && !prevPosition.closerThan(position, 5000))
 			AllAdvancements.LONG_TRAVEL.awardTo(player);
@@ -333,7 +333,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	public boolean canInteractWithBlock(Player player, Vec3 localPos, double distance) {
 		BlockPos pos = BlockPos.containing(toGlobalVector(localPos, 0));
-		return player.canInteractWithBlock(pos, distance);
+		return player.isWithinBlockInteractionRange(pos, distance);
 	}
 
 	public Vec3 toGlobalVector(Vec3 localVec, float partialTicks) {

@@ -10,7 +10,7 @@ import com.simibubi.create.content.kinetics.gauge.GaugeBlock.Type;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -46,9 +46,9 @@ public class GaugeRenderer extends ShaftRenderer<GaugeBlockEntity> {
 		BlockState gaugeState = be.getBlockState();
 
         PartialModel partialModel = (type == Type.SPEED ? AllPartialModels.GAUGE_HEAD_SPEED : AllPartialModels.GAUGE_HEAD_STRESS);
-		SuperByteBuffer headBuffer =
-				CachedBuffers.partial(partialModel, gaugeState);
-		SuperByteBuffer dialBuffer = CachedBuffers.partial(AllPartialModels.GAUGE_DIAL, gaugeState);
+		CreateSuperByteBuffer headBuffer =
+				com.simibubi.create.foundation.render.CreateCachedBuffers.partial(partialModel, gaugeState);
+		CreateSuperByteBuffer dialBuffer = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.GAUGE_DIAL, gaugeState);
 
 		float dialPivot = 5.75f / 16;
 		float progress = Mth.lerp(partialTicks, be.prevDialState, be.dialState);
@@ -69,7 +69,7 @@ public class GaugeRenderer extends ShaftRenderer<GaugeBlockEntity> {
 		}
 	}
 
-	protected SuperByteBuffer rotateBufferTowards(SuperByteBuffer buffer, Direction target) {
+	protected CreateSuperByteBuffer rotateBufferTowards(CreateSuperByteBuffer buffer, Direction target) {
 		return buffer.rotateCentered((float) ((-target.toYRot() - 90) / 180 * Math.PI), Direction.UP);
 	}
 

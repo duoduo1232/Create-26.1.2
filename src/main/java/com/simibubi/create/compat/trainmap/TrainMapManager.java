@@ -98,7 +98,6 @@ public class TrainMapManager {
 		boolean enabled = AllConfigs.client().showTrainMapOverlay.get();
 		if (CreateClient.RAILWAYS.trackNetworks.isEmpty())
 			return;
-		RenderSystem.enableBlend();
 		PoseStack pose = graphics.pose();
 		pose.pushPose();
 		pose.translate(0, 0, 300);
@@ -244,7 +243,6 @@ public class TrainMapManager {
 	private static Object drawPoints(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
 		PoseStack pose = graphics.pose();
-		RenderSystem.enableDepthTest();
 
 		for (TrackGraph graph : CreateClient.RAILWAYS.trackNetworks.values()) {
 			for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
@@ -312,8 +310,6 @@ public class TrainMapManager {
 	private static Object drawTrains(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
 		PoseStack pose = graphics.pose();
-		RenderSystem.enableDepthTest();
-		RenderSystem.enableBlend();
 
 		int spriteYOffset = -3;
 
@@ -732,7 +728,7 @@ public class TrainMapManager {
 	}
 
 	private static int mapYtoAlpha(double y) {
-		int minY = Minecraft.getInstance().level.getMinBuildHeight();
+		int minY = Minecraft.getInstance().level.getMinY();
 		return Mth.clamp(32 + Mth.floor((y - minY) / 4.0), 0, 255);
 	}
 

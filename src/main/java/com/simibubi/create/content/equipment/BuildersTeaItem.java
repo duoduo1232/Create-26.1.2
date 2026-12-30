@@ -5,7 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ItemItemUseAnimationation;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
 public class BuildersTeaItem extends Item {
@@ -32,7 +32,7 @@ public class BuildersTeaItem extends Item {
 	}
 
 	@Override
-	public ItemUseAnimation getItemUseAnimationation(ItemStack stack) {
+	public ItemUseAnimation getUseAnimation(ItemStack stack) {
 		return ItemUseAnimation.DRINK;
 	}
 }

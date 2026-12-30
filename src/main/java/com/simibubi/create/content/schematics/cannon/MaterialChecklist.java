@@ -93,10 +93,10 @@ public class MaterialChecklist {
 		List<Item> keys = new ArrayList<>(Sets.union(required.keySet(), damageRequired.keySet()));
 		Collections.sort(keys, (item1, item2) -> {
 			Locale locale = Locale.ENGLISH;
-			String name1 = item1.getDescription()
+			String name1 = net.minecraft.network.chat.Component.translatable(item1.getDescriptionId())
 				.getString()
 				.toLowerCase(locale);
-			String name2 = item2.getDescription()
+			String name2 = net.minecraft.network.chat.Component.translatable(item2.getDescriptionId())
 				.getString()
 				.toLowerCase(locale);
 			return name1.compareTo(name2);
@@ -171,10 +171,10 @@ public class MaterialChecklist {
 		List<Item> keys = new ArrayList<>(Sets.union(required.keySet(), damageRequired.keySet()));
 		Collections.sort(keys, (item1, item2) -> {
 			Locale locale = Locale.ENGLISH;
-			String name1 = item1.getDescription()
+			String name1 = net.minecraft.network.chat.Component.translatable(item1.getDescriptionId())
 				.getString()
 				.toLowerCase(locale);
-			String name2 = item2.getDescription()
+			String name2 = net.minecraft.network.chat.Component.translatable(item2.getDescriptionId())
 				.getString()
 				.toLowerCase(locale);
 			return name1.compareTo(name2);
@@ -241,7 +241,7 @@ public class MaterialChecklist {
         MutableComponent tc = Component.empty();
 		tc.append(Component.translatable(item.getDescriptionId())
 			.setStyle(Style.EMPTY
-				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(item)))));
+				.withHoverEvent(new HoverEvent.ShowItem(item))));
 
 		if (!unfinished && forBook)
 			tc.append(" \u2714");

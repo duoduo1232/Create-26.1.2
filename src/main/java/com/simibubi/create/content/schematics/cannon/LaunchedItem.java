@@ -85,9 +85,9 @@ public abstract class LaunchedItem {
 
 	void readNBT(CompoundTag c, HolderLookup.Provider registries, HolderGetter<Block> holderGetter) {
 		target = NBTHelper.readBlockPos(c, "Target");
-		ticksRemaining = c.getInt("TicksLeft");
-		totalTicks = c.getInt("TotalTicks");
-		stack = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, c.getCompound("Stack"));
+		ticksRemaining = c.getIntOr("TicksLeft", 0);
+		totalTicks = c.getIntOr("TotalTicks", 0);
+		stack = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, c.getCompoundOrEmpty("Stack"));
 	}
 
 	public static class ForBlockState extends LaunchedItem {
@@ -120,7 +120,7 @@ public abstract class LaunchedItem {
 		void readNBT(CompoundTag nbt, HolderLookup.Provider registries, HolderGetter<Block> holderGetter) {
 			super.readNBT(nbt, registries, holderGetter);
 			state = NbtUtils.readBlockState(holderGetter, nbt.getCompoundOrEmpty("BlockState"));
-			if (nbt.contains("Data", Tag.TAG_COMPOUND)) {
+			if (nbt.contains("Data")) {
 				data = nbt.getCompoundOrEmpty("Data");
 			}
 		}

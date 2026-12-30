@@ -8,7 +8,7 @@ import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
@@ -31,13 +31,13 @@ public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity> {
 	}
 
 	@Override
-	protected SuperByteBuffer renderRope(PulleyBlockEntity be) {
-		return CachedBuffers.block(AllBlocks.ROPE.getDefaultState());
+	protected CreateSuperByteBuffer renderRope(PulleyBlockEntity be) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.block(AllBlocks.ROPE.getDefaultState());
 	}
 
 	@Override
-	protected SuperByteBuffer renderMagnet(PulleyBlockEntity be) {
-		return CachedBuffers.block(AllBlocks.PULLEY_MAGNET.getDefaultState());
+	protected CreateSuperByteBuffer renderMagnet(PulleyBlockEntity be) {
+		return com.simibubi.create.foundation.render.CreateCachedBuffers.block(AllBlocks.PULLEY_MAGNET.getDefaultState());
 	}
 
 	@Override

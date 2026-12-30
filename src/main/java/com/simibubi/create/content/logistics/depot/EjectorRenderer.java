@@ -12,7 +12,7 @@ import dev.engine_room.flywheel.lib.transform.Rotate;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import dev.engine_room.flywheel.lib.transform.Translate;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.data.IntAttached;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.math.AngleHelper;
@@ -32,7 +32,6 @@ public class EjectorRenderer extends ShaftRenderer<EjectorBlockEntity> {
 		super(context);
 	}
 
-	@Override
 	public boolean shouldRenderOffScreen(EjectorBlockEntity p_188185_1_) {
 		return true;
 	}
@@ -46,7 +45,7 @@ public class EjectorRenderer extends ShaftRenderer<EjectorBlockEntity> {
 		float angle = lidProgress * 70;
 
 		if (!VisualizationManager.supportsVisualization(be.getLevel())) {
-			SuperByteBuffer model = CachedBuffers.partial(AllPartialModels.EJECTOR_TOP, be.getBlockState());
+			CreateSuperByteBuffer model = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.EJECTOR_TOP, be.getBlockState());
 			applyLidAngle(be, angle, model);
 			model.light(light)
 					.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));

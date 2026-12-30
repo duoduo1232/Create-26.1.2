@@ -181,12 +181,12 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
 	@Override
 	public void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		ItemStack stack = menu.ghostInventory.getStackInSlot(1);
-		PoseStack matrixStack = graphics.pose();
-		matrixStack.pushPose();
-		matrixStack.translate(0, 0, 150);
-		graphics.renderItemDecorations(font, stack, leftPos + 16, topPos + 62,
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(0, 0);
+		graphics.itemDecorations(font, stack, leftPos + 16, topPos + 62,
 			String.valueOf(selectedAttributes.size() - 1));
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 
 		super.renderForeground(graphics, mouseX, mouseY, partialTicks);
 	}
@@ -203,12 +203,12 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
 	protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
 			if (this.hoveredSlot.index == 37) {
-				graphics.renderComponentTooltip(font, selectedAttributes, mouseX, mouseY);
+				graphics.setComponentTooltipForNextFrame(font, selectedAttributes, mouseX, mouseY);
 				return;
 			}
 			graphics.renderTooltip(font, this.hoveredSlot.getItem(), mouseX, mouseY);
 		}
-		super.renderTooltip(graphics, mouseX, mouseY);
+		super.extractTooltip(graphics, mouseX, mouseY);
 	}
 
 	@Override

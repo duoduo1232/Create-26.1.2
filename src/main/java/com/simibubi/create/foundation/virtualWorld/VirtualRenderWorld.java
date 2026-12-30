@@ -57,7 +57,7 @@ import net.minecraft.world.ticks.LevelTickAccess;
 
 import net.neoforged.neoforge.model.data.ModelData;
 
-public class VirtualRenderWorld extends Level implements VisualizationLevel {
+public class VirtualRenderWorld extends Level implements VisualizationLevel, net.minecraft.client.renderer.block.BlockAndTintGetter {
 	protected final Level level;
 	protected final int minBuildHeight;
 	protected final int height;
@@ -79,7 +79,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 	private int externalPackedLight = 0;
 
 	public VirtualRenderWorld(Level level, int minBuildHeight, int height, Vec3i biomeOffset, Runnable onBlockUpdated) {
-		super((WritableLevelData) level.getLevelData(), level.dimension(), level.registryAccess(), level.dimensionTypeRegistration(), level.getProfilerSupplier(),
+		super((WritableLevelData) level.getLevelData(), level.dimension(), level.registryAccess(), level.dimensionTypeRegistration(),
 			true, false, 0, 0);
 		this.level = level;
 		this.minBuildHeight = nextMultipleOf16(minBuildHeight);
@@ -292,7 +292,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 	}
 
 	@Override
-	public int getMinBuildHeight() {
+	public int getMinY() {
 		return minBuildHeight;
 	}
 
@@ -342,8 +342,18 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 	}
 
 	@Override
-	public RecipeManager getRecipeManager() {
-		return level.getRecipeManager();
+	public net.minecraft.world.level.CardinalLighting cardinalLighting() {
+		return net.minecraft.world.level.CardinalLighting.DEFAULT;
+	}
+
+	@Override
+	public int getBlockTint(BlockPos pos, net.minecraft.world.level.ColorResolver colorResolver) {
+		return 0xFFFFFF;
+	}
+
+	@Override
+	public net.minecraft.world.item.crafting.RecipeAccess recipeAccess() {
+		return level.recipeAccess();
 	}
 
 	@Override
@@ -372,23 +382,8 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 	}
 
 	@Override
-	public void setDayTimeFraction(float v) {
-		level.setDayTimeFraction(v);
-	}
-
-	@Override
-	public void setDayTimePerTick(float v) {
-		level.setDayTimePerTick(v);
-	}
-
-	@Override
-	public float getDayTimeFraction() {
-		return level.getDayTimeFraction();
-	}
-
-	@Override
-	public float getDayTimePerTick() {
-		return level.getDayTimePerTick();
+	public net.minecraft.world.level.block.entity.FuelValues fuelValues() {
+		return level.fuelValues();
 	}
 
 	// ADDITIONAL OVERRRIDES
@@ -482,7 +477,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 
 	@Override
 	public int getMaxBuildHeight() {
-		return this.getMinBuildHeight() + this.getHeight();
+		return this.getMinY() + this.getHeight();
 	}
 
 	@Override
@@ -492,7 +487,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 
 	@Override
 	public int getMinSection() {
-		return SectionPos.blockToSectionCoord(this.getMinBuildHeight());
+		return SectionPos.blockToSectionCoord(this.getMinY());
 	}
 
 	@Override
@@ -507,7 +502,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 
 	@Override
 	public boolean isOutsideBuildHeight(int y) {
-		return y < this.getMinBuildHeight() || y >= this.getMaxBuildHeight();
+		return y < this.getMinY() || y >= this.getMaxBuildHeight();
 	}
 
 	@Override
