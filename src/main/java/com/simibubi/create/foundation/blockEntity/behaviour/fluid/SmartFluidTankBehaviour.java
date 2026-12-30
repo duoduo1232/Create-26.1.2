@@ -222,6 +222,30 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 			return super.drain(maxDrain, action);
 		}
 
+		@Override
+		public boolean canInsertTank(int tank) {
+			return insertionAllowed && super.canInsertTank(tank);
+		}
+
+		@Override
+		public boolean canExtractTank(int tank) {
+			return extractionAllowed && super.canExtractTank(tank);
+		}
+
+		@Override
+		public int fillTank(int tank, FluidStack resource, FluidAction action) {
+			if (!insertionAllowed)
+				return 0;
+			return super.fillTank(tank, resource, action);
+		}
+
+		@Override
+		public FluidStack drainTank(int tank, FluidStack resource, FluidAction action) {
+			if (!extractionAllowed)
+				return FluidStack.EMPTY;
+			return super.drainTank(tank, resource, action);
+		}
+
 	}
 
 	public class TankSegment {
