@@ -160,7 +160,7 @@ public class BeltScenes {
 				.withItem(new ItemStack(Items.BLUE_DYE));
 		scene.idle(7);
 		scene.world().modifyBlockEntityNBT(util.select().fromTo(0, 1, 2, 4, 1, 2), BeltBlockEntity.class,
-			nbt -> NBTHelper.writeEnum(nbt, "Dye", DyeColor.BLUE));
+			nbt -> com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "Dye", DyeColor.BLUE));
 		scene.idle(20);
 		scene.overlay().showText(80)
 			.colored(PonderPalette.BLUE)
@@ -425,7 +425,7 @@ public class BeltScenes {
 		scene.idle(7);
 		scene.world().modifyBlock(beltPos2, s -> s.setValue(BeltBlock.CASING, true), true);
 		scene.world().modifyBlockEntityNBT(util.select().position(beltPos2), BeltBlockEntity.class, nbt -> {
-			NBTHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.ANDESITE);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.ANDESITE);
 		});
 		scene.idle(20);
 
@@ -460,7 +460,7 @@ public class BeltScenes {
 			scene.idle(4);
 			scene.world().modifyBlock(pos, s -> s.setValue(BeltBlock.CASING, true), true);
 			scene.world().modifyBlockEntityNBT(util.select().position(pos), BeltBlockEntity.class, nbt -> {
-				NBTHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.ANDESITE);
+				com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.ANDESITE);
 			});
 		}
 		for (BlockPos pos : brassBelts) {

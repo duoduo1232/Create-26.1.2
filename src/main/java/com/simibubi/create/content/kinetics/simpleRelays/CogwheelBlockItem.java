@@ -15,7 +15,6 @@ import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.placement.IPlacementHelper;
 import net.createmod.catnip.api.placement.PlacementHelpers;
 import net.createmod.catnip.api.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -70,8 +69,7 @@ public class CogwheelBlockItem extends BlockItem {
 		return super.onItemUseFirst(stack, context);
 	}
 
-	@MethodsReturnNonnullByDefault
-	private static class SmallCogHelper extends DiagonalCogHelper {
+		private static class SmallCogHelper extends DiagonalCogHelper {
 
 		@Override
 		public Predicate<ItemStack> getItemPredicate() {
@@ -109,8 +107,7 @@ public class CogwheelBlockItem extends BlockItem {
 		}
 	}
 
-	@MethodsReturnNonnullByDefault
-	private static class LargeCogHelper extends DiagonalCogHelper {
+		private static class LargeCogHelper extends DiagonalCogHelper {
 
 		@Override
 		public Predicate<ItemStack> getItemPredicate() {
@@ -149,8 +146,7 @@ public class CogwheelBlockItem extends BlockItem {
 		}
 	}
 
-	@MethodsReturnNonnullByDefault
-	public abstract static class DiagonalCogHelper implements IPlacementHelper {
+		public abstract static class DiagonalCogHelper implements IPlacementHelper {
 
 		@Override
 		public Predicate<BlockState> getStatePredicate() {
@@ -193,8 +189,7 @@ public class CogwheelBlockItem extends BlockItem {
 		}
 	}
 
-	@MethodsReturnNonnullByDefault
-	public static class IntegratedLargeCogHelper implements IPlacementHelper {
+		public static class IntegratedLargeCogHelper implements IPlacementHelper {
 
 		@Override
 		public Predicate<ItemStack> getItemPredicate() {
@@ -248,8 +243,7 @@ public class CogwheelBlockItem extends BlockItem {
 
 	}
 
-	@MethodsReturnNonnullByDefault
-	public static class IntegratedSmallCogHelper implements IPlacementHelper {
+		public static class IntegratedSmallCogHelper implements IPlacementHelper {
 
 		@Override
 		public Predicate<ItemStack> getItemPredicate() {

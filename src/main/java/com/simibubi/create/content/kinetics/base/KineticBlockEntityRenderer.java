@@ -1,4 +1,5 @@
 package com.simibubi.create.content.kinetics.base;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -28,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 
 public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends SafeBlockEntityRenderer<T> {
 
@@ -66,7 +67,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends Sa
 		for (RenderType type : REVERSED_CHUNK_BUFFER_LAYERS)
 			if (typeSet.contains(type))
 				return type;
-		return RenderType.cutoutMipped();
+		return RenderTypes.cutoutMovingBlock();
 	}
 
 	protected SuperByteBuffer getRotatedModel(T be, BlockState state) {

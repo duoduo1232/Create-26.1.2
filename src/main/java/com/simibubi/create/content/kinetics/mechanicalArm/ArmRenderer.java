@@ -1,4 +1,5 @@
 package com.simibubi.create.content.kinetics.mechanicalArm;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -49,7 +50,7 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 		BakedModel bakedModel = itemRenderer.getModel(item, be.getLevel(), null, 0);
 		boolean isBlockItem = hasItem && (item.getItem() instanceof BlockItem) && bakedModel.isGui3d();
 
-		VertexConsumer builder = buffer.getBuffer(be.goggles ? RenderType.cutout() : RenderType.solid());
+		VertexConsumer builder = buffer.getBuffer(be.goggles ? RenderTypes.cutoutMovingBlock() : RenderTypes.solidMovingBlock());
 		BlockState blockState = be.getBlockState();
 
 		PoseStack msLocal = new PoseStack();

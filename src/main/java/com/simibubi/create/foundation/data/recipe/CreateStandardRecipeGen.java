@@ -43,7 +43,6 @@ import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.criterion.ItemPredicate;
@@ -1712,8 +1711,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 	}
 
 	@ParametersAreNonnullByDefault
-	@MethodsReturnNonnullByDefault
-	private static class ModdedCookingRecipeOutputShim implements Recipe<RecipeInput> {
+		private static class ModdedCookingRecipeOutputShim implements Recipe<RecipeInput> {
 
 		private static final Map<RecipeType<?>, Serializer> serializers = new ConcurrentHashMap<>();
 
@@ -1813,8 +1811,7 @@ public final class CreateStandardRecipeGen extends BaseRecipeProvider {
 	}
 
 	@ParametersAreNonnullByDefault
-	@MethodsReturnNonnullByDefault
-	private record ModdedCookingRecipeOutput(RecipeOutput wrapped,
+		private record ModdedCookingRecipeOutput(RecipeOutput wrapped,
 											 Identifier outputOverride) implements RecipeOutput {
 
 		@Override

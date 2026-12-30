@@ -272,19 +272,19 @@ public class SignalBoundary extends TrackEdgePoint {
 		for (int i = 1; i <= 2; i++)
 			if (nbt.contains("Tiles" + i)) {
 				boolean first = i == 1;
-				NBTHelper.iterateCompoundList(nbt.getList("Tiles" + i, Tag.TAG_COMPOUND), c -> blockEntities.get(first)
+				NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Tiles" + i), c -> blockEntities.get(first)
 					.put(NBTHelper.readBlockPos(c, "Pos"), c.getBoolean("Power")));
 			}
 
 		for (int i = 1; i <= 2; i++)
 			if (nbt.contains("Group" + i))
-				groups.set(i == 1, nbt.getUUID("Group" + i));
+				groups.set(i == 1, com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(nbt, "Group" + i));
 		for (int i = 1; i <= 2; i++)
 			sidesToUpdate.set(i == 1, nbt.contains("Update" + i));
 		for (int i = 1; i <= 2; i++)
-			types.set(i == 1, NBTHelper.readEnum(nbt, "Type" + i, SignalType.class));
+			types.set(i == 1, com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(nbt, "Type" + i, SignalType.class));
 		for (int i = 1; i <= 2; i++)
-			cachedStates.set(i == 1, NBTHelper.readEnum(nbt, "State" + i, SignalState.class));
+			cachedStates.set(i == 1, com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(nbt, "State" + i, SignalState.class));
 	}
 
 	@Override
@@ -305,20 +305,20 @@ public class SignalBoundary extends TrackEdgePoint {
 				nbt.put("Tiles" + i, NBTHelper.writeCompoundList(blockEntities.get(i == 1)
 					.entrySet(), e -> {
 						CompoundTag c = new CompoundTag();
-						c.put("Pos", NbtUtils.writeBlockPos(e.getKey()));
+						c.put("Pos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(e.getKey()));
 						c.putBoolean("Power", e.getValue());
 						return c;
 					}));
 		for (int i = 1; i <= 2; i++)
 			if (groups.get(i == 1) != null)
-				nbt.putUUID("Group" + i, groups.get(i == 1));
+				com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(nbt, "Group" + i, groups.get(i == 1));
 		for (int i = 1; i <= 2; i++)
 			if (sidesToUpdate.get(i == 1))
 				nbt.putBoolean("Update" + i, true);
 		for (int i = 1; i <= 2; i++)
-			NBTHelper.writeEnum(nbt, "Type" + i, types.get(i == 1));
+			com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "Type" + i, types.get(i == 1));
 		for (int i = 1; i <= 2; i++)
-			NBTHelper.writeEnum(nbt, "State" + i, cachedStates.get(i == 1));
+			com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "State" + i, cachedStates.get(i == 1));
 	}
 
 	@Override

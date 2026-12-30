@@ -55,6 +55,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.bus.api.EventPriority;
+import net.createmod.catnip.net.base.CatnipPacketRegistry;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
@@ -110,6 +111,7 @@ public class Create {
 		LOGGER.info("{} {} initializing! Commit hash: {}", NAME, CreateBuildInfo.VERSION, CreateBuildInfo.GIT_COMMIT);
 		ModLoadingContext modLoadingContext = ModLoadingContext.get();
 
+		modEventBus.addListener(CatnipPacketRegistry::onRegisterPayloadHandlers);
 		REGISTRATE.registerEventListeners(modEventBus);
 
 		AllSoundEvents.prepare();

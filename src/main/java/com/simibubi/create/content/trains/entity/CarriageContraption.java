@@ -189,14 +189,14 @@ public class CarriageContraption extends Contraption {
 	@Override
 	public CompoundTag writeNBT(HolderLookup.Provider registries, boolean spawnPacket) {
 		CompoundTag tag = super.writeNBT(registries, spawnPacket);
-		NBTHelper.writeEnum(tag, "AssemblyDirection", getAssemblyDirection());
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "AssemblyDirection", getAssemblyDirection());
 		tag.putBoolean("FrontControls", forwardControls);
 		tag.putBoolean("BackControls", backwardControls);
 		tag.putBoolean("FrontBlazeConductor", blockConductors.getFirst());
 		tag.putBoolean("BackBlazeConductor", blockConductors.getSecond());
 		ListTag list = NBTHelper.writeCompoundList(conductorSeats.entrySet(), e -> {
 			CompoundTag compoundTag = new CompoundTag();
-			compoundTag.put("Pos", NbtUtils.writeBlockPos(e.getKey()));
+			compoundTag.put("Pos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(e.getKey()));
 			compoundTag.putBoolean("Forward", e.getValue()
 				.getFirst());
 			compoundTag.putBoolean("Backward", e.getValue()
@@ -210,13 +210,13 @@ public class CarriageContraption extends Contraption {
 
 	@Override
 	public void readNBT(Level world, CompoundTag nbt, boolean spawnData) {
-		assemblyDirection = NBTHelper.readEnum(nbt, "AssemblyDirection", Direction.class);
-		forwardControls = nbt.getBoolean("FrontControls");
-		backwardControls = nbt.getBoolean("BackControls");
+		assemblyDirection = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(nbt, "AssemblyDirection", Direction.class);
+		forwardControls = nbt.getBooleanOr("FrontControls", false);
+		backwardControls = nbt.getBooleanOr("BackControls", false);
 		blockConductors =
-			Couple.create(nbt.getBoolean("FrontBlazeConductor"), nbt.getBoolean("BackBlazeConductor"));
+			Couple.create(nbt.getBooleanOr("FrontBlazeConductor", false), nbt.getBooleanOr("BackBlazeConductor", false));
 		conductorSeats.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("ConductorSeats", Tag.TAG_COMPOUND),
+		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("ConductorSeats"),
 			c -> conductorSeats.put(NBTHelper.readBlockPos(c, "Pos"),
 				Couple.create(c.getBoolean("Forward"), c.getBoolean("Backward"))));
 		soundQueue.deserialize(nbt);

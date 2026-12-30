@@ -139,7 +139,7 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (player == null || player.isCrouching())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		DyeColor color = DyeColor.getColor(stack);
 		if (color != null && color != this.color) {
@@ -152,7 +152,7 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 		}
 
 		if (player instanceof FakePlayer)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 

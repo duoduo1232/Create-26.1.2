@@ -1,4 +1,5 @@
 package com.simibubi.create.content.trains.entity;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import java.util.Collection;
 import java.util.List;
@@ -12,7 +13,7 @@ import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,7 @@ public class CarriageCouplingRenderer {
 
 	public static void renderAll(PoseStack ms, MultiBufferSource buffer, Vec3 camera) {
 		Collection<Train> trains = CreateClient.RAILWAYS.trains.values();
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
 		BlockState air = Blocks.AIR.defaultBlockState();
 		float partialTicks = AnimationTickHolder.getPartialTicks();
 		Level level = Minecraft.getInstance().level;
@@ -117,7 +118,7 @@ public class CarriageCouplingRenderer {
 
 	public static int getPackedLightCoords(Entity pEntity, float pPartialTicks) {
 		BlockPos blockpos = BlockPos.containing(pEntity.getLightProbePosition(pPartialTicks));
-		return LightTexture.pack(getBlockLightLevel(pEntity, blockpos), getSkyLightLevel(pEntity, blockpos));
+		return LightCoordsUtil.pack(getBlockLightLevel(pEntity, blockpos), getSkyLightLevel(pEntity, blockpos));
 	}
 
 	protected static int getSkyLightLevel(Entity pEntity, BlockPos pPos) {

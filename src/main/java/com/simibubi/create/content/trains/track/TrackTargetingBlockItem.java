@@ -76,7 +76,7 @@ public class TrackTargetingBlockItem extends BlockItem {
 		if (player.isShiftKeyDown() && stack.has(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS)) {
 			if (level.isClientSide())
 				return InteractionResult.SUCCESS;
-			player.displayClientMessage(CreateLang.translateDirect("track_target.clear"), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("track_target.clear"));
 			stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS);
 			stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_DIRECTION);
 			stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
@@ -97,8 +97,8 @@ public class TrackTargetingBlockItem extends BlockItem {
 			withGraphLocation(level, pos, front, null, type, (overlap, location) -> result.setValue(overlap));
 
 			if (result.getValue().feedback != null) {
-				player.displayClientMessage(CreateLang.translateDirect(result.getValue().feedback)
-					.withStyle(ChatFormatting.RED), true);
+				player.sendOverlayMessage(CreateLang.translateDirect(result.getValue().feedback)
+					.withStyle(ChatFormatting.RED));
 				AllSoundEvents.DENY.play(level, null, pos, .5f, 1);
 				return InteractionResult.FAIL;
 			}
@@ -106,14 +106,14 @@ public class TrackTargetingBlockItem extends BlockItem {
 			stack.set(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS, pos);
 			stack.set(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_DIRECTION, front);
 			stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
-			player.displayClientMessage(CreateLang.translateDirect("track_target.set"), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("track_target.set"));
 			AllSoundEvents.CONTROLLER_CLICK.play(level, null, pos, 1, 1);
 			return InteractionResult.SUCCESS;
 		}
 
 		if (!stack.has(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS)) {
-			player.displayClientMessage(CreateLang.translateDirect("track_target.missing")
-				.withStyle(ChatFormatting.RED), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("track_target.missing")
+				.withStyle(ChatFormatting.RED));
 			return InteractionResult.FAIL;
 		}
 
@@ -126,8 +126,8 @@ public class TrackTargetingBlockItem extends BlockItem {
 		boolean bezier = stack.has(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
 
 		if (!selectedPos.closerThan(placedPos, bezier ? AllConfigs.server().trains.maxTrackPlacementLength.get() + 16 : 16)) {
-			player.displayClientMessage(CreateLang.translateDirect("track_target.too_far")
-				.withStyle(ChatFormatting.RED), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("track_target.too_far")
+				.withStyle(ChatFormatting.RED));
 			return InteractionResult.FAIL;
 		}
 
@@ -136,12 +136,12 @@ public class TrackTargetingBlockItem extends BlockItem {
 				stack.get(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
 			CompoundTag bezierNbt = new CompoundTag();
 			bezierNbt.putInt("Segment", bezierTrackPointLocation.segment());
-			bezierNbt.put("Key", NbtUtils.writeBlockPos(bezierTrackPointLocation.curveTarget()
+			bezierNbt.put("Key", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(bezierTrackPointLocation.curveTarget()
 				.subtract(placedPos)));
 			blockEntityData.put("Bezier", bezierNbt);
 		}
 
-		blockEntityData.put("TargetTrack", NbtUtils.writeBlockPos(selectedPos.subtract(placedPos)));
+		blockEntityData.put("TargetTrack", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(selectedPos.subtract(placedPos)));
 		blockEntityData.putString("id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
 		BlockEntity.addEntityType(blockEntityData, ((IBE<?>) this.getBlock()).getBlockEntityType());
 
@@ -162,8 +162,8 @@ public class TrackTargetingBlockItem extends BlockItem {
 			itemInHand.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_DIRECTION);
 			itemInHand.remove(AllDataComponents.TRACK_TARGETING_ITEM_BEZIER);
 		}
-		player.displayClientMessage(CreateLang.translateDirect("track_target.success")
-			.withStyle(ChatFormatting.GREEN), true);
+		player.sendOverlayMessage(CreateLang.translateDirect("track_target.success")
+			.withStyle(ChatFormatting.GREEN));
 
 		if (type == EdgePointType.SIGNAL)
 			AllAdvancements.SIGNAL.awardTo(player);
@@ -185,7 +185,7 @@ public class TrackTargetingBlockItem extends BlockItem {
 			.dot(selection.direction()) < 0;
 
 		CatnipServices.NETWORK.sendToServer(new CurvedTrackSelectionPacket(be.getBlockPos(), loc.curveTarget(),
-			front, loc.segment(), player.getInventory().selected));
+			front, loc.segment(), player.getInventory().getSelectedSlot()));
 		return true;
 	}
 

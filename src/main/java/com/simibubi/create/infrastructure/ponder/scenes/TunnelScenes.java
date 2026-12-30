@@ -57,7 +57,7 @@ public class TunnelScenes {
 		for (int i = 0; i < 3; i++) {
 			scene.world().cycleBlockProperty(util.grid().at(1 + i, 1, 2), BeltBlock.CASING);
 			scene.world().modifyBlockEntityNBT(util.select().position(1 + i, 1, 2), BeltBlockEntity.class,
-				nbt -> NBTHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.ANDESITE), true);
+				nbt -> com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.ANDESITE), true);
 			scene.idle(4);
 		}
 
@@ -130,7 +130,7 @@ public class TunnelScenes {
 		for (int i = 0; i < 3; i++) {
 			scene.world().cycleBlockProperty(util.grid().at(2 + i, 1, 2), BeltBlock.CASING);
 			scene.world().modifyBlockEntityNBT(util.select().position(2 + i, 1, 2), BeltBlockEntity.class,
-				nbt -> NBTHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.BRASS), true);
+				nbt -> com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "Casing", BeltBlockEntity.CasingType.BRASS), true);
 			scene.idle(4);
 		}
 
@@ -338,7 +338,7 @@ public class TunnelScenes {
 
 	protected static Vec3 getTunnelFilterVec(BlockPos pos, Direction d) {
 		return VecHelper.getCenterOf(pos)
-			.add(Vec3.atLowerCornerOf(d.getNormal())
+			.add(Vec3.atLowerCornerOf(d.getUnitVec3i())
 				.scale(.5))
 			.add(0, 0.3, 0);
 	}

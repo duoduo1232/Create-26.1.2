@@ -28,13 +28,13 @@ public class DoorControlBehaviour extends BlockEntityBehaviour {
 
 	@Override
 	public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-		NBTHelper.writeEnum(nbt, "DoorControl", mode);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "DoorControl", mode);
 		super.write(nbt, registries, clientPacket);
 	}
 
 	@Override
 	public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-		mode = NBTHelper.readEnum(nbt, "DoorControl", DoorControl.class);
+		mode = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(nbt, "DoorControl", DoorControl.class);
 		super.read(nbt, registries, clientPacket);
 	}
 

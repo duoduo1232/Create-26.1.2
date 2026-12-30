@@ -266,28 +266,28 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		if (lid.settled()) {
 			if (openTracker.openCount > 0 && lid.getChaseTarget() == 0) {
 				level.playLocalSound(vec.x, vec.y, vec.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.25F,
-					level.random.nextFloat() * 0.1F + 1.2F, true);
+					level.getRandom().nextFloat() * 0.1F + 1.2F, true);
 				level.playLocalSound(vec.x, vec.y, vec.z, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.1F,
-					level.random.nextFloat() * 0.1F + 1.1F, true);
+					level.getRandom().nextFloat() * 0.1F + 1.1F, true);
 			}
 			if (openTracker.openCount == 0 && lid.getChaseTarget() == 1)
 				level.playLocalSound(vec.x, vec.y, vec.z, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.1F,
-					level.random.nextFloat() * 0.1F + 1.1F, true);
+					level.getRandom().nextFloat() * 0.1F + 1.1F, true);
 
 		} else if (openTracker.openCount == 0 && lid.getChaseTarget() == 0 && lid.getValue(0) > 1 / 16f
 			&& lid.getValue(1) < 1 / 16f)
 			level.playLocalSound(vec.x, vec.y, vec.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.25F,
-				level.random.nextFloat() * 0.1F + 1.2F, true);
+				level.getRandom().nextFloat() * 0.1F + 1.2F, true);
 	}
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		inventory.deserializeNBT(registries, compound.getCompound("Inventory"));
+		inventory.deserializeNBT(registries, compound.getCompoundOrEmpty("Inventory"));
 		super.read(compound, registries, clientPacket);
 		if (compound.contains("UniqueId", 11))
-			this.uniqueId = compound.getUUID("UniqueId");
+			this.uniqueId = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(compound, "UniqueId");
 		if (compound.contains("CustomName", 8))
-			this.customName = Component.Serializer.fromJson(compound.getString("CustomName"), registries);
+			this.customName = Component.Serializer.fromJson(compound.getStringOr("CustomName", ""), registries);
 	}
 
 	@Override
@@ -296,7 +296,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 			uniqueId = UUID.randomUUID();
 
 		compound.put("Inventory", inventory.serializeNBT(registries));
-		compound.putUUID("UniqueId", uniqueId);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(compound, "UniqueId", uniqueId);
 
 		if (customName != null)
 			compound.putString("CustomName", Component.Serializer.toJson(customName, registries));

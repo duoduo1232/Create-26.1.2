@@ -21,7 +21,7 @@ public class FanProcessing {
 			CompoundTag compound = entity.getPersistentData()
 				.getCompound("CreateData");
 			if (compound.contains("Processing")) {
-				CompoundTag processing = compound.getCompound("Processing");
+				CompoundTag processing = compound.getCompoundOrEmpty("Processing");
 
 				if (AllFanProcessingTypes.parseLegacy(processing.getString("Type")) != type)
 					return type.canProcess(entity.getItem(), entity.level());
@@ -88,7 +88,7 @@ public class FanProcessing {
 
 		if (!nbt.contains("CreateData"))
 			nbt.put("CreateData", new CompoundTag());
-		CompoundTag createData = nbt.getCompound("CreateData");
+		CompoundTag createData = nbt.getCompoundOrEmpty("CreateData");
 
 		if (!createData.contains("Processing"))
 			createData.put("Processing", new CompoundTag());

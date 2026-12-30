@@ -212,9 +212,9 @@ public class LogisticallyLinkedBehaviour extends BlockEntityBehaviour {
 	public boolean mayInteractMessage(Player player) {
 		boolean mayInteract = Create.LOGISTICS.mayInteract(freqId, player);
 		if (!mayInteract)
-			player.displayClientMessage(CreateLang.translate("logistically_linked.protected")
+			player.sendOverlayMessage(CreateLang.translate("logistically_linked.protected")
 				.style(ChatFormatting.RED)
-				.component(), true);
+				.component());
 		return mayInteract;
 	}
 
@@ -233,13 +233,13 @@ public class LogisticallyLinkedBehaviour extends BlockEntityBehaviour {
 
 	@Override
 	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-		tag.putUUID("Freq", freqId);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Freq", freqId);
 	}
 
 	@Override
 	public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(tag, registries, clientPacket);
-		tag.putUUID("Freq", freqId);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Freq", freqId);
 		tag.putInt("Power", redstonePower);
 		tag.putBoolean("Added", addedGlobally);
 	}
@@ -247,10 +247,10 @@ public class LogisticallyLinkedBehaviour extends BlockEntityBehaviour {
 	@Override
 	public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
-		if (tag.hasUUID("Freq"))
-			freqId = tag.getUUID("Freq");
-		redstonePower = tag.getInt("Power");
-		addedGlobally = tag.getBoolean("Added");
+		if (com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))
+			freqId = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Freq");
+		redstonePower = tag.getIntOr("Power", 0);
+		addedGlobally = tag.getBooleanOr("Added", false);
 	}
 
 	@Override

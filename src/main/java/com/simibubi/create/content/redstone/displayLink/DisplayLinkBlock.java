@@ -160,7 +160,7 @@ public class DisplayLinkBlock extends WrenchableDirectionalBlock implements IBE<
 		if (!(player instanceof LocalPlayer))
 			return;
 		if (be.targetOffset.equals(BlockPos.ZERO)) {
-			player.displayClientMessage(CreateLang.translateDirect("display_link.invalid"), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("display_link.invalid"));
 			return;
 		}
 		ScreenOpener.open(new DisplayLinkScreen(be));

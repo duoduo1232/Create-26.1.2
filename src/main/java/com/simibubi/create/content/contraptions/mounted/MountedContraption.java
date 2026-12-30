@@ -129,13 +129,13 @@ public class MountedContraption extends Contraption {
 	@Override
 	public CompoundTag writeNBT(HolderLookup.Provider registries, boolean spawnPacket) {
 		CompoundTag tag = super.writeNBT(registries, spawnPacket);
-		NBTHelper.writeEnum(tag, "RotationMode", rotationMode);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "RotationMode", rotationMode);
 		return tag;
 	}
 
 	@Override
 	public void readNBT(Level world, CompoundTag nbt, boolean spawnData) {
-		rotationMode = NBTHelper.readEnum(nbt, "RotationMode", CartMovementMode.class);
+		rotationMode = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(nbt, "RotationMode", CartMovementMode.class);
 		super.readNBT(world, nbt, spawnData);
 	}
 

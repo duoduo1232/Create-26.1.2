@@ -86,7 +86,7 @@ public class RollerBlock extends AttachedActorBlock implements IBE<RollerBlockEn
 			}
 		}
 
-		return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	private static class PlacementHelper extends PoleHelper<Direction> {

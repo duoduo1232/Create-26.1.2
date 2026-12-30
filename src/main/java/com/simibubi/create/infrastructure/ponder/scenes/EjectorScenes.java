@@ -63,7 +63,7 @@ public class EjectorScenes {
 		scene.idle(7);
 		scene.world().setKineticSpeed(ejectorS, 0);
 		scene.world().modifyBlockEntityNBT(ejectorS, EjectorBlockEntity.class, nbt -> {
-			NBTHelper.writeEnum(nbt, "State", EjectorBlockEntity.State.RETRACTING);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "State", EjectorBlockEntity.State.RETRACTING);
 			nbt.putFloat("ForceAngle", 1);
 		});
 		scene.world().showSection(ejectorS, Direction.DOWN);

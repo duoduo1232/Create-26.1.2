@@ -35,10 +35,10 @@ public class LogisticallyLinkedClientHandler {
 			return;
 
 		CompoundTag tag = mainHandItem.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))
 			return;
 
-		UUID uuid = tag.getUUID("Freq");
+		UUID uuid = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Freq");
 		previouslyHeldFrequency = uuid;
 
 		for (LogisticallyLinkedBehaviour behaviour : LogisticallyLinkedBehaviour.getAllPresent(uuid, false, true)) {

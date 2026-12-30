@@ -1,4 +1,5 @@
 package com.simibubi.create.content.kinetics.belt;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import java.util.Random;
 import java.util.function.Supplier;
@@ -78,7 +79,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 
 			PoseStack localTransforms = new PoseStack();
 			var msr = TransformStack.of(localTransforms);
-			VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+			VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
 			float renderTick = AnimationTickHolder.getRenderTime(be.getLevel());
 
 			msr.center()
@@ -202,7 +203,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 		ms.pushPose();
 
 		Direction beltFacing = be.getBeltFacing();
-		Vec3i directionVec = beltFacing.getNormal();
+		Vec3i directionVec = beltFacing.getUnitVec3i();
 		Vec3 beltStartOffset = Vec3.atLowerCornerOf(directionVec)
 			.scale(-.5)
 			.add(.5, 15 / 16f, .5);

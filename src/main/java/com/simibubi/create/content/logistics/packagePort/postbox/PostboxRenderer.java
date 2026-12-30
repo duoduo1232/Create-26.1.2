@@ -1,4 +1,5 @@
 package com.simibubi.create.content.logistics.packagePort.postbox;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -38,7 +39,7 @@ public class PostboxRenderer extends SmartBlockEntityRenderer<PostboxBlockEntity
 
 		transformFlag(sbb, blockEntity, partialTicks);
 
-		sbb.renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+		sbb.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 	}
 
 	public static void transformFlag(Transform<?> flag, PostboxBlockEntity be, float partialTicks) {

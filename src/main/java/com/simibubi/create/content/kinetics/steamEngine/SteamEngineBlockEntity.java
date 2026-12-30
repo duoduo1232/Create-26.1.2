@@ -224,14 +224,14 @@ public class SteamEngineBlockEntity extends SmartBlockEntity implements IHaveGog
 
 		Direction facing = SteamEngineBlock.getFacing(getBlockState());
 
-		Vec3 offset = VecHelper.rotate(new Vec3(0, 0, 1).add(VecHelper.offsetRandomly(Vec3.ZERO, level.random, 1)
+		Vec3 offset = VecHelper.rotate(new Vec3(0, 0, 1).add(VecHelper.offsetRandomly(Vec3.ZERO, level.getRandom(), 1)
 			.multiply(1, 1, 0)
 			.normalize()
 			.scale(.5f)), AngleHelper.verticalAngle(facing), Axis.X);
 		offset = VecHelper.rotate(offset, AngleHelper.horizontalAngle(facing), Axis.Y);
 		Vec3 v = offset.scale(.5f)
 			.add(Vec3.atCenterOf(worldPosition));
-		Vec3 m = offset.subtract(Vec3.atLowerCornerOf(facing.getNormal())
+		Vec3 m = offset.subtract(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 			.scale(.75f));
 		level.addParticle(new SteamJetParticleData(1), v.x, v.y, v.z, m.x, m.y, m.z);
 

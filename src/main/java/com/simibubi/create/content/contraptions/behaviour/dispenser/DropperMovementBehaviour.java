@@ -13,7 +13,7 @@ import com.simibubi.create.foundation.item.ItemHelper;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +31,7 @@ public class DropperMovementBehaviour implements MovementBehaviour {
 		if (storage == null)
 			return;
 
-		int slot = getSlot(storage, context.world.random, context.contraption.getStorage().getAllItems());
+		int slot = getSlot(storage, context.world.getRandom(), context.contraption.getStorage().getAllItems());
 		if (slot == -1) {
 			// all slots empty
 			failDispense(context, pos);

@@ -2,10 +2,10 @@ package com.simibubi.create.foundation.blockEntity;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,10 +16,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
-@MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 public abstract class SyncedBlockEntity extends BlockEntity {
+	private static final String CREATE_DATA_KEY = "CreateData";
+
 	public SyncedBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
 	}
@@ -35,14 +38,38 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-		readClient(tag, registries);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		CompoundTag tag = input.read(CREATE_DATA_KEY, CompoundTag.CODEC).orElseGet(CompoundTag::new);
+		loadAdditional(tag, input.lookup());
 	}
 
 	@Override
-	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
-		CompoundTag tag = pkt.getTag();
-		readClient(tag == null ? new CompoundTag() : tag, registries);
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		CompoundTag tag = new CompoundTag();
+		saveAdditional(tag, level != null ? level.registryAccess() : RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+		if (!tag.isEmpty()) {
+			output.store(CREATE_DATA_KEY, CompoundTag.CODEC, tag);
+		}
+	}
+
+	@Override
+	public void handleUpdateTag(ValueInput input) {
+		CompoundTag tag = input.read(CREATE_DATA_KEY, CompoundTag.CODEC).orElseGet(CompoundTag::new);
+		readClient(tag, input.lookup());
+	}
+
+	@Override
+	public void onDataPacket(Connection net, ValueInput input) {
+		CompoundTag tag = input.read(CREATE_DATA_KEY, CompoundTag.CODEC).orElseGet(CompoundTag::new);
+		readClient(tag, input.lookup());
+	}
+
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+	}
+
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 	}
 
 	// Special handling for client update packets

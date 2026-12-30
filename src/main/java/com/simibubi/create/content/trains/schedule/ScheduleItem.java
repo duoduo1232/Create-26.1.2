@@ -97,28 +97,28 @@ public class ScheduleItem extends Item implements MenuProvider, SupportsItemCopy
 				.get(seatIndex);
 			Couple<Boolean> directions = cc.conductorSeats.get(seatPos);
 			if (directions == null) {
-				pPlayer.displayClientMessage(CreateLang.translateDirect("schedule.non_controlling_seat"), true);
+				pPlayer.sendOverlayMessage(CreateLang.translateDirect("schedule.non_controlling_seat"));
 				AllSoundEvents.DENY.playOnServer(pPlayer.level(), pPlayer.blockPosition(), 1, 1);
 				return InteractionResult.SUCCESS;
 			}
 
 			if (train.runtime.getSchedule() != null) {
 				AllSoundEvents.DENY.playOnServer(pPlayer.level(), pPlayer.blockPosition(), 1, 1);
-				pPlayer.displayClientMessage(CreateLang.translateDirect("schedule.remove_with_empty_hand"), true);
+				pPlayer.sendOverlayMessage(CreateLang.translateDirect("schedule.remove_with_empty_hand"));
 				return InteractionResult.SUCCESS;
 			}
 
 			if (schedule.entries.isEmpty()) {
 				AllSoundEvents.DENY.playOnServer(pPlayer.level(), pPlayer.blockPosition(), 1, 1);
-				pPlayer.displayClientMessage(CreateLang.translateDirect("schedule.no_stops"), true);
+				pPlayer.sendOverlayMessage(CreateLang.translateDirect("schedule.no_stops"));
 				return InteractionResult.SUCCESS;
 			}
 
 			train.runtime.setSchedule(schedule, false);
 			AllAdvancements.CONDUCTOR.awardTo(pPlayer);
 			AllSoundEvents.CONFIRM.playOnServer(pPlayer.level(), pPlayer.blockPosition(), 1, 1);
-			pPlayer.displayClientMessage(CreateLang.translateDirect("schedule.applied_to_train")
-				.withStyle(ChatFormatting.GREEN), true);
+			pPlayer.sendOverlayMessage(CreateLang.translateDirect("schedule.applied_to_train")
+				.withStyle(ChatFormatting.GREEN));
 			pStack.shrink(1);
 			pPlayer.setItemInHand(pUsedHand, pStack.isEmpty() ? ItemStack.EMPTY : pStack);
 		}

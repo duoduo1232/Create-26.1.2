@@ -149,7 +149,7 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 				Player pPlayer = pContext.getPlayer();
 
 				if (fpbe.addPanel(targetedSlot, networkFromStack) && pPlayer != null) {
-					pPlayer.displayClientMessage(CreateLang.translateDirect("logistically_linked.connected"), true);
+					pPlayer.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.connected"));
 
 					if (!pPlayer.isCreative()) {
 						panelItem.shrink(1);
@@ -218,7 +218,7 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (player == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 		if (!AllBlocks.FACTORY_GAUGE.isIn(stack))
@@ -229,8 +229,8 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 
 		if (!FactoryPanelBlockItem.isTuned(stack)) {
 			AllSoundEvents.DENY.playOnServer(level, pos);
-			player.displayClientMessage(CreateLang.translate("factory_panel.tune_before_placing")
-				.component(), true);
+			player.sendOverlayMessage(CreateLang.translate("factory_panel.tune_before_placing")
+				.component());
 			return InteractionResult.FAIL;
 		}
 
@@ -238,7 +238,7 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 		withBlockEntityDo(level, pos, fpbe -> {
 			if (!fpbe.addPanel(newSlot, LogisticallyLinkedBlockItem.networkFromStack(FactoryPanelBlockItem.fixCtrlCopiedStack(stack))))
 				return;
-			player.displayClientMessage(CreateLang.translateDirect("logistically_linked.connected"), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.connected"));
 			level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS);
 			if (player.isCreative())
 				return;

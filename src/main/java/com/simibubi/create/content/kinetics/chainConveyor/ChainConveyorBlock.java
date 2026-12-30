@@ -58,7 +58,7 @@ public class ChainConveyorBlock extends KineticBlock implements IBE<ChainConveyo
 			return InteractionResult.SUCCESS;
 		if (AllBlocks.PACKAGE_FROGPORT.isIn(stack))
 			return InteractionResult.SUCCESS;
-		return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	@Override

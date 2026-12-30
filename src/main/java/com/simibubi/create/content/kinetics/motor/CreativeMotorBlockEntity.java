@@ -14,7 +14,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
 
-import dan200.computercraft.api.peripheral.PeripheralCapability;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
@@ -41,13 +40,7 @@ public class CreativeMotorBlockEntity extends GeneratingKineticBlockEntity {
 	}
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-		if (Mods.COMPUTERCRAFT.isLoaded()) {
-			event.registerBlockEntity(
-				PeripheralCapability.get(),
-				AllBlockEntityTypes.MOTOR.get(),
-				(be, context) -> be.computerBehaviour.getPeripheralCapability()
-			);
-		}
+		// [26.1.2-port] CC:Tweaked peripheral capability disabled
 	}
 
 	@Override
@@ -86,7 +79,7 @@ public class CreativeMotorBlockEntity extends GeneratingKineticBlockEntity {
 		@Override
 		public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
 			Direction facing = state.getValue(CreativeMotorBlock.FACING);
-			return super.getLocalOffset(level, pos, state).add(Vec3.atLowerCornerOf(facing.getNormal())
+			return super.getLocalOffset(level, pos, state).add(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 				.scale(-1 / 16f));
 		}
 

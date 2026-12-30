@@ -76,7 +76,7 @@ public class ClipboardBlockEntity extends SmartBlockEntity {
 				.ifPresent(encoded -> tag.put("components", encoded));
 
 			if (lastEdit != null)
-				tag.putUUID("LastEdit", lastEdit);
+				com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "LastEdit", lastEdit);
 		}
 	}
 
@@ -86,7 +86,7 @@ public class ClipboardBlockEntity extends SmartBlockEntity {
 
 		if (clientPacket) {
 			if (tag.contains("components"))
-				DataComponentMap.CODEC.decode(registries.createSerializationContext(NbtOps.INSTANCE), tag.getCompound("components"))
+				DataComponentMap.CODEC.decode(registries.createSerializationContext(NbtOps.INSTANCE), tag.getCompoundOrEmpty("components"))
 					.result()
 					.map(Pair::getFirst)
 					.ifPresent(this::setComponents);
@@ -100,7 +100,7 @@ public class ClipboardBlockEntity extends SmartBlockEntity {
 		Minecraft mc = Minecraft.getInstance();
 		if (!(mc.screen instanceof ClipboardScreen cs))
 			return;
-		if (tag.contains("LastEdit") && tag.getUUID("LastEdit")
+		if (tag.contains("LastEdit") && com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "LastEdit")
 			.equals(mc.player.getUUID()))
 			return;
 		if (!worldPosition.equals(cs.targetedBlock))

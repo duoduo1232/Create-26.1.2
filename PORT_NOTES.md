@@ -19,12 +19,15 @@ This branch is an **in-progress, unofficial Minecraft `26.1.2` / NeoForge `26.1.
   - `JEI 29.54.0.123`, `Curios 15.0.1+26.1.2`
 - ✅ `META-INF/accesstransformer.cfg` updated (`createMinecraftArtifacts` passes on MC `26.1.2` / NeoForge `26.1.2.130`).
 - ✅ `CreateExternalAssets` loader wired into `CreateClient`.
-- ✅ First mechanical pass completed across 1,134 Java files (2,141 Catnip/Ponder/Flywheel import remaps + 2,503 MC `26.1.2` renames).
-- ⏳ Remaining `:compileJava` errors: capped at `5,000` (est. 8,000–12,000 full):
-  - `Catnip 1.0.52` Services / Config / Networking v2 rewrite (~650+ hits)
-  - `CompoundTag` `Optional` getters & `ValueInput`/`ValueOutput` (~1,144+ hits)
-  - NeoForge Transfer API, `ModelData`/`BakedModel`, `BlockEntityRenderer` render states, `ArmorItem`/`armortrim`, `LayeredDraw`, `Level.random` -> `getRandom()`, `Inventory.selected`
-  - 70 Mixins & 2,625 generated JSONs not yet migrated/tested.
+- ✅ Local Catnip 1.x compat layer implemented under `net.createmod.catnip.*` (`CatnipServices`, `ConfigBase`, `ConfigAnnotations`, `BasePacketPayload`/`ServerboundPacketPayload`/`ClientboundPacketPayload`/`CatnipPacketRegistry`, `TriState`, `ConflictSafeKeyMapping`).
+- ✅ `CreateNbtHelper` (`writeEnum`/`readEnum`, `putUUID`/`getUUID`/`hasUUID`, `writeBlockPos`, `saveOptional`/`parseOptional`), `SyncedBlockEntity` `ValueInput`/`ValueOutput` ↔ `CompoundTag` bridge, and `CreateLang.CreateLangBuilder.forGoggles` added.
+- ✅ Mechanical migrations completed (Catnip/Ponder/Flywheel remaps, MC `26.1.2` renames, `ModelData` package move, `BlockAndTintGetter`, `Util`, `BakedQuad`, `ArmorMaterial`, `LightCoordsUtil`, `ItemUseAnimation`, `ContainerInput`, `FogRenderer`, `RenderTypes`, `getUnitVec3i()`, `sendOverlayMessage`/`sendSystemMessage`, `TRY_WITH_EMPTY_HAND`, `getRandom()`, `getSelectedSlot()`, `CC:Tweaked` peripheral strip, `gametest` excluded).
+- ⏳ Remaining `:compileJava` errors: **`2,578`** (down from `5,000+` capped / est. 8,000–12,000!) across **`576` of `2,016`** Java files:
+  - Datagen/Generators/Providers (`RegistrateBlockstateProvider`, `ModelFile`, `ConfiguredModel`, `RegistrateRecipeProvider`): ~309 errors
+  - `BakedModel` / `BlockStateModel` / `BakedModelWrapper` & renderers (`AllBlockEntityTypes` 100 errors): ~150+ errors
+  - `Capabilities.ItemHandler`/`FluidHandler` → `Capabilities.Item`/`Fluid` Transfer API: ~86+ errors
+  - `InteractionResultHolder`, `ArmorItem`, `INBTSerializable`/`IAttachmentSerializer`, `RecipeSerializer` record conversion (5 files), remaining `CompoundTag` `Optional` getters.
+  - 70 Mixins & 2,625 generated JSONs not yet audited/tested.
 
 ## Credits
 

@@ -83,7 +83,7 @@ public class ScheduleItemEntityInteraction {
 			if (onServer) {
 				train.runtime.paused = false;
 				AllSoundEvents.CONFIRM.playOnServer(player.level(), player.blockPosition(), 1, 1);
-				player.displayClientMessage(CreateLang.translateDirect("schedule.continued"), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("schedule.continued"));
 			}
 
 			player.getCooldowns()
@@ -97,7 +97,7 @@ public class ScheduleItemEntityInteraction {
 		if (!itemInHand.isEmpty()) {
 			if (onServer) {
 				AllSoundEvents.DENY.playOnServer(player.level(), player.blockPosition(), 1, 1);
-				player.displayClientMessage(CreateLang.translateDirect("schedule.remove_with_empty_hand"), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("schedule.remove_with_empty_hand"));
 			}
 			event.setCancellationResult(InteractionResult.SUCCESS);
 			event.setCanceled(true);
@@ -106,10 +106,9 @@ public class ScheduleItemEntityInteraction {
 
 		if (onServer) {
 			AllSoundEvents.playItemPickup(player);
-			player.displayClientMessage(
+			player.sendOverlayMessage(
 				CreateLang.translateDirect(
-					train.runtime.isAutoSchedule ? "schedule.auto_removed_from_train" : "schedule.removed_from_train"),
-				true);
+					train.runtime.isAutoSchedule ? "schedule.auto_removed_from_train" : "schedule.removed_from_train"));
 
 			player.getInventory()
 				.placeItemBackInInventory(train.runtime.returnSchedule(player.registryAccess()));

@@ -88,7 +88,7 @@ public abstract class FunnelBlock extends AbstractDirectionalFunnelBlock {
 		boolean shouldntInsertItem = AllBlocks.MECHANICAL_ARM.isIn(stack) || !canInsertIntoFunnel(state);
 
 		if (AllItems.WRENCH.isIn(stack))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		if (hitResult.getDirection() == getFunnelFacing(state) && !shouldntInsertItem) {
 			if (!level.isClientSide())
@@ -101,7 +101,7 @@ public abstract class FunnelBlock extends AbstractDirectionalFunnelBlock {
 			return InteractionResult.SUCCESS;
 		}
 
-		return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	@Override
@@ -124,7 +124,7 @@ public abstract class FunnelBlock extends AbstractDirectionalFunnelBlock {
 
 		Direction direction = getFunnelFacing(state);
 		Vec3 openPos = VecHelper.getCenterOf(pos)
-			.add(Vec3.atLowerCornerOf(direction.getNormal())
+			.add(Vec3.atLowerCornerOf(direction.getUnitVec3i())
 				.scale(entityIn instanceof ItemEntity ? -.25f : -.125f));
 		Vec3 diff = entityIn.position()
 			.subtract(openPos);

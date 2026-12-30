@@ -38,36 +38,36 @@ public class LogisticsNetwork {
 
 	public CompoundTag write(HolderLookup.Provider registries) {
 		CompoundTag tag = new CompoundTag();
-		tag.putUUID("Id", id);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Id", id);
 		tag.put("Promises", panelPromises.write(registries));
 
 		tag.put("Links", NBTHelper.writeCompoundList(totalLinks, p -> {
 			CompoundTag nbt = new CompoundTag();
-			nbt.put("Pos", NbtUtils.writeBlockPos(p.pos()));
+			nbt.put("Pos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(p.pos()));
 			if (p.dimension() != Level.OVERWORLD)
 				NBTHelper.writeIdentifier(nbt, "Dim", p.dimension().location());
 			return nbt;
 		}));
 
 		if (owner != null)
-			tag.putUUID("Owner", owner);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Owner", owner);
 
 		tag.putBoolean("Locked", locked);
 		return tag;
 	}
 
 	public static LogisticsNetwork read(CompoundTag tag, HolderLookup.Provider registries) {
-		LogisticsNetwork network = new LogisticsNetwork(tag.getUUID("Id"));
-		network.panelPromises = RequestPromiseQueue.read(tag.getCompound("Promises"), registries, Create.LOGISTICS::markDirty);
+		LogisticsNetwork network = new LogisticsNetwork(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Id"));
+		network.panelPromises = RequestPromiseQueue.read(tag.getCompoundOrEmpty("Promises"), registries, Create.LOGISTICS::markDirty);
 
-		NBTHelper.iterateCompoundList(tag.getList("Links", Tag.TAG_COMPOUND), nbt -> {
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Links"), nbt -> {
 			network.totalLinks.add(GlobalPos.of(nbt.contains("Dim")
 				? ResourceKey.create(Registries.DIMENSION, NBTHelper.readIdentifier(nbt, "Dim"))
 				: Level.OVERWORLD, NBTHelper.readBlockPos(nbt, "Pos")));
 		});
 
-		network.owner = tag.contains("Owner") ? tag.getUUID("Owner") : null;
-		network.locked = tag.getBoolean("Locked");
+		network.owner = tag.contains("Owner") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Owner") : null;
+		network.locked = tag.getBooleanOr("Locked", false);
 
 		return network;
 	}

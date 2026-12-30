@@ -91,16 +91,16 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag nbt) {
-		setItem(ItemStack.parseOptional(this.registryAccess(), nbt.getCompound("Item")));
-		additionalDamageMult = nbt.getFloat("AdditionalDamage");
-		additionalKnockback = nbt.getFloat("AdditionalKnockback");
-		recoveryChance = nbt.getFloat("Recovery");
+		setItem(com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(this.registryAccess(), nbt.getCompoundOrEmpty("Item")));
+		additionalDamageMult = nbt.getFloatOr("AdditionalDamage", 0F);
+		additionalKnockback = nbt.getFloatOr("AdditionalKnockback", 0F);
+		recoveryChance = nbt.getFloatOr("Recovery", 0F);
 		super.readAdditionalSaveData(nbt);
 	}
 
 	@Override
 	public void addAdditionalSaveData(CompoundTag nbt) {
-		nbt.put("Item", stack.saveOptional(this.registryAccess()));
+		nbt.put("Item", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(stack, this.registryAccess()));
 		nbt.putFloat("AdditionalDamage", additionalDamageMult);
 		nbt.putFloat("AdditionalKnockback", additionalKnockback);
 		nbt.putFloat("Recovery", recoveryChance);

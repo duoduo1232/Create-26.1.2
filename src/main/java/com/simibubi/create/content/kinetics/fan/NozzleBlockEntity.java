@@ -57,8 +57,8 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 		super.read(compound, registries, clientPacket);
 		if (!clientPacket)
 			return;
-		range = compound.getFloat("Range");
-		pushing = compound.getBoolean("Pushing");
+		range = compound.getFloatOr("Range", 0F);
+		pushing = compound.getBooleanOr("Pushing", false);
 	}
 
 	@Override
@@ -78,9 +78,9 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 
 		Vec3 center = VecHelper.getCenterOf(worldPosition);
 		if (level.isClientSide() && range != 0) {
-			if (level.random.nextInt(
+			if (level.getRandom().nextInt(
 				Mth.clamp((AllConfigs.server().kinetics.fanPushDistance.get() - (int) range), 1, 10)) == 0) {
-				Vec3 start = VecHelper.offsetRandomly(center, level.random, pushing ? 1 : range / 2);
+				Vec3 start = VecHelper.offsetRandomly(center, level.getRandom(), pushing ? 1 : range / 2);
 				Vec3 motion = center.subtract(start)
 					.normalize()
 					.scale(Mth.clamp(range * (pushing ? .025f : 1f), 0, .5f) * (pushing ? -1 : 1));

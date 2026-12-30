@@ -65,20 +65,20 @@ public class NixieTubeBlock extends DoubleFaceAttachedBlock
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (player.isShiftKeyDown())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		NixieTubeBlockEntity nixie = getBlockEntity(level, pos);
 
 		if (nixie == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		// Refuse interaction if nixie tube is in a computer-controlled row
 		if (isInComputerControlledRow(level, pos))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		if (stack.isEmpty()) {
 			if (nixie.reactsToRedstone())
-				return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
 			nixie.clearCustomText();
 			updateDisplayedRedstoneValue(state, level, pos);
 			return InteractionResult.SUCCESS;
@@ -89,7 +89,7 @@ public class NixieTubeBlock extends DoubleFaceAttachedBlock
 		DyeColor dye = DyeColor.getColor(stack);
 
 		if (!display && dye == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		Component component = stack.getOrDefault(DataComponents.CUSTOM_NAME, Component.empty());
 

@@ -92,7 +92,7 @@ public class ToolboxHandlerClient {
 					continue;
 
 				CatnipServices.NETWORK.sendToServer(
-					new ToolboxEquipPacket(toolboxBlockEntity.getBlockPos(), comp, player.getInventory().selected));
+					new ToolboxEquipPacket(toolboxBlockEntity.getBlockPos(), comp, player.getInventory().getSelectedSlot()));
 				return true;
 			}
 
@@ -121,11 +121,11 @@ public class ToolboxHandlerClient {
 		CompoundTag compound = player.getPersistentData()
 			.getCompound("CreateToolboxData");
 
-		String slotKey = String.valueOf(player.getInventory().selected);
+		String slotKey = String.valueOf(player.getInventory().getSelectedSlot());
 		boolean equipped = compound.contains(slotKey);
 
 		if (equipped) {
-			BlockPos pos = NBTHelper.readBlockPos(compound.getCompound(slotKey), "Pos");
+			BlockPos pos = NBTHelper.readBlockPos(compound.getCompoundOrEmpty(slotKey), "Pos");
 			double max = ToolboxHandler.getMaxRange(player);
 			boolean canReachToolbox = ToolboxHandler.distance(player.position(), pos) < max * max;
 
@@ -134,7 +134,7 @@ public class ToolboxHandlerClient {
 				if (blockEntity instanceof ToolboxBlockEntity) {
 					RadialToolboxMenu screen = new RadialToolboxMenu(toolboxes,
 						RadialToolboxMenu.State.SELECT_ITEM_UNEQUIP, (ToolboxBlockEntity) blockEntity);
-					screen.prevSlot(compound.getCompound(slotKey)
+					screen.prevSlot(compound.getCompoundOrEmpty(slotKey)
 						.getInt("Slot"));
 					ScreenOpener.open(screen);
 					return;
@@ -182,7 +182,7 @@ public class ToolboxHandlerClient {
 			String key = String.valueOf(slot);
 			if (!compound.contains(key))
 				continue;
-			BlockPos pos = NBTHelper.readBlockPos(compound.getCompound(key), "Pos");
+			BlockPos pos = NBTHelper.readBlockPos(compound.getCompoundOrEmpty(key), "Pos");
 			double max = ToolboxHandler.getMaxRange(player);
 			boolean selected = player.getInventory().selected == slot;
 			int offset = selected ? 1 : 0;

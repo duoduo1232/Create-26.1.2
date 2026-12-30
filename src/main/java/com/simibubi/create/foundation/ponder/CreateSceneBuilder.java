@@ -241,7 +241,7 @@ public class CreateSceneBuilder extends PonderSceneBuilder {
 
 		public void setFilterData(Selection selection, Class<? extends BlockEntity> teType, ItemStack filter) {
 			modifyBlockEntityNBT(selection, teType, nbt -> {
-				nbt.put("Filter", filter.saveOptional(world().getHolderLookupProvider()));
+				nbt.put("Filter", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(filter, world().getHolderLookupProvider()));
 			});
 		}
 
@@ -249,8 +249,8 @@ public class CreateSceneBuilder extends PonderSceneBuilder {
 								int targetedPoint) {
 			modifyBlockEntityNBT(scene.getSceneBuildingUtil().select().position(armLocation), ArmBlockEntity.class,
 				compound -> {
-					NBTHelper.writeEnum(compound, "Phase", phase);
-					compound.put("HeldItem", heldItem.saveOptional(world().getHolderLookupProvider()));
+					com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(compound, "Phase", phase);
+					compound.put("HeldItem", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(heldItem, world().getHolderLookupProvider()));
 					compound.putInt("TargetPointIndex", targetedPoint);
 					compound.putFloat("MovementProgress", 0);
 				});
@@ -287,7 +287,7 @@ public class CreateSceneBuilder extends PonderSceneBuilder {
 
 		public void changeSignalState(BlockPos position, SignalBlockEntity.SignalState state) {
 			modifyBlockEntityNBT(getScene().getSceneBuildingUtil().select().position(position), SignalBlockEntity.class,
-				c -> NBTHelper.writeEnum(c, "State", state));
+				c -> com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(c, "State", state));
 		}
 
 		public void setDisplayBoardText(BlockPos position, int line, Component text) {

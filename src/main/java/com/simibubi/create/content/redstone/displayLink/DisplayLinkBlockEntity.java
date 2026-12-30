@@ -18,7 +18,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.nbt.NBTHelper;
-import dan200.computercraft.api.peripheral.PeripheralCapability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -54,13 +53,7 @@ public class DisplayLinkBlockEntity extends LinkWithBulbBlockEntity  implements 
 	}
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-		if (Mods.COMPUTERCRAFT.isLoaded()) {
-			event.registerBlockEntity(
-					PeripheralCapability.get(),
-					AllBlockEntityTypes.DISPLAY_LINK.get(),
-					(be, context) -> be.computerBehaviour.getPeripheralCapability()
-			);
-		}
+		// [26.1.2-port] CC:Tweaked peripheral capability disabled
 	}
 
 	@Override
@@ -160,7 +153,7 @@ public class DisplayLinkBlockEntity extends LinkWithBulbBlockEntity  implements 
 	}
 
 	private void writeGatheredData(CompoundTag tag) {
-		tag.put("TargetOffset", NbtUtils.writeBlockPos(targetOffset));
+		tag.put("TargetOffset", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(targetOffset));
 		tag.putInt("TargetLine", targetLine);
 
 		if (activeSource != null) {
@@ -177,14 +170,14 @@ public class DisplayLinkBlockEntity extends LinkWithBulbBlockEntity  implements 
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
 		targetOffset = NBTHelper.readBlockPos(tag, "TargetOffset");
-		targetLine = tag.getInt("TargetLine");
+		targetLine = tag.getIntOr("TargetLine", 0);
 
 		if (clientPacket && tag.contains("TargetType"))
-			activeTarget = DisplayTarget.get(Identifier.tryParse(tag.getString("TargetType")));
+			activeTarget = DisplayTarget.get(Identifier.tryParse(tag.getStringOr("TargetType", "")));
 		if (!tag.contains("Source"))
 			return;
 
-		CompoundTag data = tag.getCompound("Source");
+		CompoundTag data = tag.getCompoundOrEmpty("Source");
 		activeSource = DisplaySource.get(Identifier.tryParse(data.getString("Id")));
 		sourceConfig = new CompoundTag();
 		if (activeSource != null)

@@ -1,4 +1,5 @@
 package com.simibubi.create.content.processing.burner;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +20,7 @@ import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -95,7 +96,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 		if (modelTransform != null)
 			blazeBuffer.transform(modelTransform);
 		blazeBuffer.translate(0, headY, 0);
-		draw(blazeBuffer, horizontalAngle, ms, bufferSource.getBuffer(RenderType.solid()));
+		draw(blazeBuffer, horizontalAngle, ms, bufferSource.getBuffer(RenderTypes.solidMovingBlock()));
 
 		if (drawGoggles) {
 			PartialModel gogglesModel = blazeModel == AllPartialModels.BLAZE_INERT
@@ -105,7 +106,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 			if (modelTransform != null)
 				gogglesBuffer.transform(modelTransform);
 			gogglesBuffer.translate(0, headY + 8 / 16f, 0);
-			draw(gogglesBuffer, horizontalAngle, ms, bufferSource.getBuffer(RenderType.solid()));
+			draw(gogglesBuffer, horizontalAngle, ms, bufferSource.getBuffer(RenderTypes.solidMovingBlock()));
 		}
 
 		if (drawHat != null) {
@@ -121,11 +122,11 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 			} else {
 				hatBuffer.translateY(0.75f);
 			}
-			VertexConsumer cutout = bufferSource.getBuffer(RenderType.cutoutMipped());
+			VertexConsumer cutout = bufferSource.getBuffer(RenderTypes.cutoutMovingBlock());
 			hatBuffer
 					.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
 					.translate(0.5f, 0, 0.5f)
-					.light(LightTexture.FULL_BRIGHT)
+					.light(LightCoordsUtil.FULL_BRIGHT)
 					.renderInto(ms, cutout);
 		}
 
@@ -139,15 +140,15 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 			if (modelTransform != null)
 				rodsBuffer.transform(modelTransform);
 			rodsBuffer.translate(0, offset1 + animation + .125f, 0)
-					.light(LightTexture.FULL_BRIGHT)
-					.renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
+					.light(LightCoordsUtil.FULL_BRIGHT)
+					.renderInto(ms, bufferSource.getBuffer(RenderTypes.solidMovingBlock()));
 
 			SuperByteBuffer rodsBuffer2 = CachedBuffers.partial(rodsModel2, blockState);
 			if (modelTransform != null)
 				rodsBuffer2.transform(modelTransform);
 			rodsBuffer2.translate(0, offset2 + animation - 3 / 16f, 0)
-					.light(LightTexture.FULL_BRIGHT)
-					.renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
+					.light(LightCoordsUtil.FULL_BRIGHT)
+					.renderInto(ms, bufferSource.getBuffer(RenderTypes.solidMovingBlock()));
 		}
 
 		if (canDrawFlame && blockAbove) {
@@ -179,7 +180,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 				flameBuffer.transform(modelTransform);
 			flameBuffer.shiftUVScrolling(spriteShift, (float) uScroll, (float) vScroll);
 
-			VertexConsumer cutout = bufferSource.getBuffer(RenderType.cutoutMipped());
+			VertexConsumer cutout = bufferSource.getBuffer(RenderTypes.cutoutMovingBlock());
 			draw(flameBuffer, horizontalAngle, ms, cutout);
 		}
 
@@ -199,7 +200,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 
 	private static void draw(SuperByteBuffer buffer, float horizontalAngle, PoseStack ms, VertexConsumer vc) {
 		buffer.rotateCentered(horizontalAngle, Direction.UP)
-				.light(LightTexture.FULL_BRIGHT)
+				.light(LightCoordsUtil.FULL_BRIGHT)
 				.renderInto(ms, vc);
 	}
 }

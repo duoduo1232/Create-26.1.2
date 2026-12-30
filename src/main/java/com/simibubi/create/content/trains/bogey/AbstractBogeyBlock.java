@@ -168,7 +168,7 @@ public abstract class AbstractBogeyBlock<T extends AbstractBogeyBlockEntity> ext
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (level.isClientSide())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		if (!player.isShiftKeyDown() && stack.is(AllItems.WRENCH.get()) && !player.getCooldowns().isOnCooldown(stack.getItem())
 				&& AllBogeyStyles.BOGEY_STYLES.size() > 1) {
@@ -185,7 +185,7 @@ public abstract class AbstractBogeyBlock<T extends AbstractBogeyBlockEntity> ext
 
 			BogeyStyle style = this.getNextStyle(currentStyle);
 			if (style == currentStyle)
-				return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 			Set<BogeySizes.BogeySize> validSizes = style.validSizes();
 
@@ -207,16 +207,16 @@ public abstract class AbstractBogeyBlock<T extends AbstractBogeyBlockEntity> ext
 						return InteractionResult.FAIL;
 					bogeyBlockEntity.setBogeyData(oldData);
 				}
-				player.displayClientMessage(CreateLang.translateDirect("bogey.style.updated_style")
-						.append(": ").append(style.displayName), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("bogey.style.updated_style")
+						.append(": ").append(style.displayName));
 			} else {
 				CompoundTag oldData = sbbe.getBogeyData();
 				level.setBlock(pos, this.getStateOfSize(sbbe, size), Block.UPDATE_ALL);
 				if (!(level.getBlockEntity(pos) instanceof AbstractBogeyBlockEntity bogeyBlockEntity))
 					return InteractionResult.FAIL;
 				bogeyBlockEntity.setBogeyData(oldData);
-				player.displayClientMessage(CreateLang.translateDirect("bogey.style.updated_style_and_size")
-						.append(": ").append(style.displayName), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("bogey.style.updated_style_and_size")
+						.append(": ").append(style.displayName));
 			}
 
 			return InteractionResult.CONSUME;
@@ -228,7 +228,7 @@ public abstract class AbstractBogeyBlock<T extends AbstractBogeyBlockEntity> ext
 	// Allows for custom interactions with bogey block to be added simply
 	protected InteractionResult onInteractWithBogey(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
 													BlockHitResult hit) {
-		return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	/**

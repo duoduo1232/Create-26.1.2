@@ -1,4 +1,5 @@
 package com.simibubi.create.content.contraptions.chassis;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -43,7 +44,7 @@ public class StickerRenderer extends SafeBlockEntityRenderer<StickerBlockEntity>
 			.translate(0, (offset * offset) * 4 / 16f, 0);
 
 		head.light(light)
-			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+			.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 	}
 
 }

@@ -1,4 +1,5 @@
 package com.simibubi.create.content.decoration.slidingDoor;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -43,10 +44,10 @@ public class SlidingDoorRenderer extends SafeBlockEntityRenderer<SlidingDoorBloc
 		float value = be.animation.getValue(partialTicks);
 		float value2 = Mth.clamp(value * 10, 0, 1);
 
-		VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
-		Vec3 offset = Vec3.atLowerCornerOf(movementDirection.getNormal())
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.cutoutMovingBlock());
+		Vec3 offset = Vec3.atLowerCornerOf(movementDirection.getUnitVec3i())
 			.scale(value * value * 13 / 16f)
-			.add(Vec3.atLowerCornerOf(facing.getNormal())
+			.add(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 				.scale(value2 * 1 / 32f));
 
 		if (((SlidingDoorBlock) blockState.getBlock()).isFoldingDoor()) {
@@ -59,7 +60,7 @@ public class SlidingDoorRenderer extends SafeBlockEntityRenderer<SlidingDoorBloc
 				float f = flip ? -1 : 1;
 
 				partial.translate(0, -1 / 512f, 0)
-					.translate(Vec3.atLowerCornerOf(facing.getNormal())
+					.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 						.scale(value2 * 1 / 32f));
 				partial.rotateCentered(
 					Mth.DEG_TO_RAD * AngleHelper.horizontalAngle(facing.getClockWise()), Direction.UP);

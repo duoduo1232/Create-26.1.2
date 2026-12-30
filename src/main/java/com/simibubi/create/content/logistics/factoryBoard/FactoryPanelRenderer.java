@@ -1,4 +1,5 @@
 package com.simibubi.create.content.logistics.factoryBoard;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import java.util.List;
 
@@ -14,7 +15,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.theme.Color;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
@@ -61,9 +62,9 @@ public class FactoryPanelRenderer extends SmartBlockEntityRenderer<FactoryPanelB
 			.rotateCentered(xRot, Direction.EAST)
 			.rotateCentered(Mth.PI, Direction.UP)
 			.translate(behaviour.slot.xOffset * .5, 0, behaviour.slot.yOffset * .5)
-			.light(glow > 0.125f ? LightTexture.FULL_BRIGHT : light)
+			.light(glow > 0.125f ? LightCoordsUtil.FULL_BRIGHT : light)
 			.overlay(overlay)
-			.renderInto(ms, buffer.getBuffer(RenderType.translucent()));
+			.renderInto(ms, buffer.getBuffer(RenderTypes.translucentMovingBlock()));
 
 		if (glow < .125f)
 			return;
@@ -77,7 +78,7 @@ public class FactoryPanelRenderer extends SmartBlockEntityRenderer<FactoryPanelB
 			.rotateCentered(xRot, Direction.EAST)
 			.rotateCentered(Mth.PI, Direction.UP)
 			.translate(behaviour.slot.xOffset * .5, 0, behaviour.slot.yOffset * .5)
-			.light(LightTexture.FULL_BRIGHT)
+			.light(LightCoordsUtil.FULL_BRIGHT)
 			.color(color, color, color, 255)
 			.overlay(overlay)
 			.renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
@@ -157,7 +158,7 @@ public class FactoryPanelRenderer extends SmartBlockEntityRenderer<FactoryPanelB
 			connectionSprite.color(color)
 				.light(light)
 				.overlay(overlay)
-				.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 
 			if (pathReversed) {
 				currentX += direction.getStepX() * .5;

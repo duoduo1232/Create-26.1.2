@@ -156,9 +156,9 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 		boolean onClient = level.isClientSide();
 
 		if (stack.isEmpty())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (!player.isCreative() && !creative)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		FluidExchange exchange = null;
 		FluidTankBlockEntity be = ConnectivityHandler.partAt(getBlockEntityType(), level, pos);
@@ -167,7 +167,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 
 		IFluidHandler tankCapability = level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
 		if (tankCapability == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		FluidStack prevFluidInTank = tankCapability.getFluidInTank(0)
 			.copy();
 
@@ -180,7 +180,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 			if (GenericItemEmptying.canItemBeEmptied(level, stack)
 				|| GenericItemFilling.canItemBeFilled(level, stack))
 				return InteractionResult.SUCCESS;
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 
 		SoundEvent soundevent = null;
@@ -217,7 +217,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 				.clamp(1 - (1f * fluidInTank.getAmount() / (FluidTankBlockEntity.getCapacityMultiplier() * 16)), 0, 1);
 			pitch /= 1.5f;
 			pitch += .5f;
-			pitch += (level.random.nextFloat() - .5f) / 4f;
+			pitch += (level.getRandom().nextFloat() - .5f) / 4f;
 			level.playSound(null, pos, soundevent, SoundSource.BLOCKS, .5f, pitch);
 		}
 

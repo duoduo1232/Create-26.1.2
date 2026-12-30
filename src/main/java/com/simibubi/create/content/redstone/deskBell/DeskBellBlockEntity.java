@@ -63,7 +63,7 @@ public class DeskBellBlockEntity extends SmartBlockEntity {
 	@Override
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
-		blockStateTimer = tag.getInt("Timer");
+		blockStateTimer = tag.getIntOr("Timer", 0);
 		if (clientPacket && tag.contains("Ding"))
 			ding();
 	}
@@ -76,7 +76,7 @@ public class DeskBellBlockEntity extends SmartBlockEntity {
 			return;
 		}
 
-		animationOffset = level.random.nextFloat() * 2 * Mth.PI;
+		animationOffset = level.getRandom().nextFloat() * 2 * Mth.PI;
 		animation.startWithValue(1)
 			.chase(0, 0.05, Chaser.LINEAR);
 	}

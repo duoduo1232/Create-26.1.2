@@ -1,4 +1,5 @@
 package com.simibubi.create.content.fluids.spout;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -83,7 +84,7 @@ public class SpoutRenderer extends SafeBlockEntityRenderer<SpoutBlockEntity> {
 		for (PartialModel bit : BITS) {
 			CachedBuffers.partial(bit, be.getBlockState())
 					.light(light)
-					.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+					.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 			ms.translate(0, -3 * squeeze / 32f, 0);
 		}
 		ms.popPose();

@@ -183,7 +183,7 @@ public class MinecartContraptionItem extends Item {
 		if (itemstack.has(AllDataComponents.MINECRAFT_CONTRAPTION_DATA)) {
 			CompoundTag contraptionTag = itemstack.get(AllDataComponents.MINECRAFT_CONTRAPTION_DATA);
 
-			Direction intialOrientation = NBTHelper.readEnum(contraptionTag, "InitialOrientation", Direction.class);
+			Direction intialOrientation = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(contraptionTag, "InitialOrientation", Direction.class);
 
 			Contraption mountedContraption = Contraption.fromNBT(world, contraptionTag, false);
 			OrientedContraptionEntity contraptionEntity =
@@ -232,8 +232,8 @@ public class MinecartContraptionItem extends Item {
 
 		if (ContraptionMovementSetting.isNoPickup(contraption.getBlocks()
 			.values())) {
-			player.displayClientMessage(CreateLang.translateDirect("contraption.minecart_contraption_illegal_pickup")
-				.withStyle(ChatFormatting.RED), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("contraption.minecart_contraption_illegal_pickup")
+				.withStyle(ChatFormatting.RED));
 			return;
 		}
 
@@ -252,10 +252,10 @@ public class MinecartContraptionItem extends Item {
 		ItemStack generatedStack = create(type, oce);
 		generatedStack.set(DataComponents.CUSTOM_NAME, entity.getCustomName());
 
-		if (ContraptionPickupLimiting.isTooLargeForPickup(generatedStack.saveOptional(event.getLevel().registryAccess()))) {
+		if (ContraptionPickupLimiting.isTooLargeForPickup(com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(generatedStack, event.getLevel().registryAccess()))) {
 			MutableComponent message = CreateLang.translateDirect("contraption.minecart_contraption_too_big")
 				.withStyle(ChatFormatting.RED);
-			player.displayClientMessage(message, true);
+			player.sendOverlayMessage(message);
 			return;
 		}
 
@@ -297,7 +297,7 @@ public class MinecartContraptionItem extends Item {
 		tag.remove("Pos");
 		tag.remove("Motion");
 
-		NBTHelper.writeEnum(tag, "InitialOrientation", entity.getInitialOrientation());
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "InitialOrientation", entity.getInitialOrientation());
 
 		stack.set(AllDataComponents.MINECRAFT_CONTRAPTION_DATA, tag);
 		return stack;

@@ -198,9 +198,9 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		activeFuel = FuelType.values()[compound.getInt("fuelLevel")];
-		remainingBurnTime = compound.getInt("burnTimeRemaining");
-		isCreative = compound.getBoolean("isCreative");
+		activeFuel = FuelType.values()[compound.getIntOr("fuelLevel", 0)];
+		remainingBurnTime = compound.getIntOr("burnTimeRemaining", 0);
+		isCreative = compound.getBooleanOr("isCreative", false);
 		goggles = compound.contains("Goggles");
 		hat = compound.contains("TrainHat");
 		super.read(compound, registries, clientPacket);
@@ -300,7 +300,7 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 
 		if (prev != getHeatLevelFromBlock())
 			level.playSound(null, worldPosition, SoundEvents.BLAZE_AMBIENT, SoundSource.BLOCKS,
-				.125f + level.random.nextFloat() * .125f, 1.15f - level.random.nextFloat() * .25f);
+				.125f + level.getRandom().nextFloat() * .125f, 1.15f - level.getRandom().nextFloat() * .25f);
 
 		return true;
 	}
@@ -336,7 +336,7 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 
 	protected void playSound() {
 		level.playSound(null, worldPosition, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS,
-			.125f + level.random.nextFloat() * .125f, .75f - level.random.nextFloat() * .25f);
+			.125f + level.getRandom().nextFloat() * .125f, .75f - level.getRandom().nextFloat() * .25f);
 	}
 
 	protected HeatLevel getHeatLevel() {
@@ -390,7 +390,7 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 
 	public void spawnParticleBurst(boolean soulFlame) {
 		Vec3 c = VecHelper.getCenterOf(worldPosition);
-		RandomSource r = level.random;
+		RandomSource r = level.getRandom();
 		for (int i = 0; i < 20; i++) {
 			Vec3 offset = VecHelper.offsetRandomly(Vec3.ZERO, r, .5f)
 				.multiply(1, .25f, 1)

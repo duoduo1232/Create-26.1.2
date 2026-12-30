@@ -19,7 +19,6 @@ import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.placement.IPlacementHelper;
 import net.createmod.catnip.api.placement.PlacementHelpers;
 import net.createmod.catnip.api.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -117,7 +116,7 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (player.isShiftKeyDown())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
 		if (placementHelper.matchesItem(stack))
@@ -127,22 +126,22 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 		FlapDisplayBlockEntity flapBE = getBlockEntity(level, pos);
 
 		if (flapBE == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		flapBE = flapBE.getController();
 		if (flapBE == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		double yCoord = hitResult.getLocation()
 			.add(Vec3.atLowerCornerOf(hitResult.getDirection()
 					.getOpposite()
-					.getNormal())
+					.getUnitVec3i())
 				.scale(.125f)).y;
 
 		int lineIndex = flapBE.getLineIndexAt(yCoord);
 
 		if (stack.isEmpty()) {
 			if (!flapBE.isSpeedRequirementFulfilled())
-				return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
 			flapBE.applyTextManually(lineIndex, null);
 			return InteractionResult.SUCCESS;
 		}
@@ -160,9 +159,9 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 		DyeColor dye = DyeColor.getColor(stack);
 
 		if (!display && dye == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (dye == null && !flapBE.isSpeedRequirementFulfilled())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 
@@ -333,8 +332,7 @@ public class FlapDisplayBlock extends HorizontalKineticBlock
 
 	private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
 
-	@MethodsReturnNonnullByDefault
-	private static class PlacementHelper implements IPlacementHelper {
+		private static class PlacementHelper implements IPlacementHelper {
 		@Override
 		public Predicate<ItemStack> getItemPredicate() {
 			return AllBlocks.DISPLAY_BOARD::isIn;

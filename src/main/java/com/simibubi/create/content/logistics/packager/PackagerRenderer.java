@@ -1,4 +1,5 @@
 package com.simibubi.create.content.logistics.packager;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
@@ -42,25 +43,25 @@ public class PackagerRenderer extends SmartBlockEntityRenderer<PackagerBlockEnti
 			var hatchModel = getHatchModel(be);
 
 			SuperByteBuffer sbb = CachedBuffers.partial(hatchModel, blockState);
-			sbb.translate(Vec3.atLowerCornerOf(facing.getNormal())
+			sbb.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 					.scale(.49999f))
 				.rotateYCenteredDegrees(AngleHelper.horizontalAngle(facing))
 				.rotateXCenteredDegrees(AngleHelper.verticalAngle(facing))
 				.light(light)
-				.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+				.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 
 			sbb = CachedBuffers.partial(getTrayModel(blockState), blockState);
-			sbb.translate(Vec3.atLowerCornerOf(facing.getNormal())
+			sbb.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 					.scale(trayOffset))
 				.rotateYCenteredDegrees(facing.toYRot())
 				.light(light)
-				.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 		}
 
 		if (!renderedBox.isEmpty()) {
 			ms.pushPose();
 			var msr = TransformStack.of(ms);
-			msr.translate(Vec3.atLowerCornerOf(facing.getNormal())
+			msr.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 					.scale(trayOffset))
 				.translate(.5f, .5f, .5f)
 				.rotateYDegrees(facing.toYRot())

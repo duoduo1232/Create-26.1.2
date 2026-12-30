@@ -18,7 +18,6 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.utility.DynamicComponent;
 
-import dan200.computercraft.api.peripheral.PeripheralCapability;
 import net.createmod.catnip.api.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -99,13 +98,7 @@ public class NixieTubeBlockEntity extends SmartBlockEntity {
 	}
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-		if (Mods.COMPUTERCRAFT.isLoaded()) {
-			event.registerBlockEntity(
-				PeripheralCapability.get(),
-				AllBlockEntityTypes.NIXIE_TUBE.get(),
-				(be, context) -> be.computerBehaviour.getPeripheralCapability()
-			);
-		}
+		// [26.1.2-port] CC:Tweaked peripheral capability disabled
 	}
 
 	@Override
@@ -220,7 +213,7 @@ public class NixieTubeBlockEntity extends SmartBlockEntity {
 
 			if (component.isValid()) {
 				customText = Optional.of(component);
-				nixieIndex = nbt.getInt("CustomTextIndex");
+				nixieIndex = nbt.getIntOr("CustomTextIndex", 0);
 			} else {
 				customText = Optional.empty();
 				nixieIndex = 0;
@@ -231,7 +224,7 @@ public class NixieTubeBlockEntity extends SmartBlockEntity {
 		}
 
 		if (customText.isEmpty())
-			redstoneStrength = nbt.getInt("RedstoneStrength");
+			redstoneStrength = nbt.getIntOr("RedstoneStrength", 0);
 		if (clientPacket || isVirtual()) {
 			if (nbt.contains("ComputerSignal")) {
 				byte[] encodedComputerSignal = nbt.getByteArray("ComputerSignal");

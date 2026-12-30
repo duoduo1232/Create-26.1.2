@@ -73,7 +73,7 @@ public class GantryShaftBlock extends DirectionalKineticBlock implements IBE<Gan
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
 		if (!placementHelper.matchesItem(stack))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		return placementHelper.getOffset(player, level, state, pos, hitResult)
 			.placeInWorld(level, ((BlockItem) stack.getItem()), player, hand, hitResult);

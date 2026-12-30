@@ -1,4 +1,5 @@
 package com.simibubi.create.content.contraptions.actors.roller;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
@@ -35,13 +36,13 @@ public class RollerRenderer extends SmartBlockEntityRenderer<RollerBlockEntity> 
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 
 		BlockState blockState = be.getBlockState();
-		VertexConsumer vc = buffer.getBuffer(RenderType.cutoutMipped());
+		VertexConsumer vc = buffer.getBuffer(RenderTypes.cutoutMovingBlock());
 
 		ms.pushPose();
 		ms.translate(0, -0.25, 0);
 		SuperByteBuffer superBuffer = CachedBuffers.partial(AllPartialModels.ROLLER_WHEEL, blockState);
 		Direction facing = blockState.getValue(RollerBlock.FACING);
-		superBuffer.translate(Vec3.atLowerCornerOf(facing.getNormal())
+		superBuffer.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 			.scale(17 / 16f));
 		HarvesterRenderer.transform(be.getLevel(), facing, superBuffer, be.getAnimatedSpeed(), Vec3.ZERO);
 		superBuffer.translate(0, -.5, .5)
@@ -60,7 +61,7 @@ public class RollerRenderer extends SmartBlockEntityRenderer<RollerBlockEntity> 
 		ContraptionMatrices matrices, MultiBufferSource buffers) {
 		BlockState blockState = context.state;
 		Direction facing = blockState.getValue(HORIZONTAL_FACING);
-		VertexConsumer vc = buffers.getBuffer(RenderType.cutoutMipped());
+		VertexConsumer vc = buffers.getBuffer(RenderTypes.cutoutMovingBlock());
 		SuperByteBuffer superBuffer = CachedBuffers.partial(AllPartialModels.ROLLER_WHEEL, blockState);
 		float speed = (float) (!VecHelper.isVecPointingTowards(context.relativeMotion, facing.getOpposite())
 			? context.getAnimationSpeed()
@@ -69,7 +70,7 @@ public class RollerRenderer extends SmartBlockEntityRenderer<RollerBlockEntity> 
 			speed = 0;
 
 		superBuffer.transform(matrices.getModel())
-			.translate(Vec3.atLowerCornerOf(facing.getNormal())
+			.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 				.scale(17 / 16f));
 		HarvesterRenderer.transform(context.world, facing, superBuffer, speed, Vec3.ZERO);
 

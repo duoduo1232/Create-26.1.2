@@ -60,7 +60,7 @@ public class StockTickerBlock extends HorizontalDirectionalBlock implements IBE<
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (stack.getItem() instanceof LogisticallyLinkedBlockItem)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		return onBlockEntityUseItemOn(level, pos, stbe -> {
 			if (!stbe.behaviour.mayInteractMessage(player))

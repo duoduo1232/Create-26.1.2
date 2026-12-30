@@ -32,7 +32,7 @@ public class FilterItemStack {
 	}
 
 	public static FilterItemStack of(HolderLookup.Provider registries, CompoundTag tag) {
-		return of(ItemStack.parseOptional(registries, tag));
+		return of(com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, tag));
 	}
 
 	public static FilterItemStack empty() {
@@ -44,7 +44,7 @@ public class FilterItemStack {
 	}
 
 	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-		return (CompoundTag) filterItemStack.saveOptional(registries);
+		return (CompoundTag) com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(filterItemStack, registries);
 	}
 
 	public ItemStack item() {

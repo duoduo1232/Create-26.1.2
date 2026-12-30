@@ -53,7 +53,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(compound, registries, clientPacket);
 		if (clientPacket && compound.contains("Animation")) {
-			animationType = NBTHelper.readEnum(compound, "Animation", Animation.class);
+			animationType = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(compound, "Animation", Animation.class);
 			animationProgress.startWithValue(0);
 		}
 	}
@@ -61,7 +61,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 	@Override
 	public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		if (clientPacket && sendAnimationUpdate)
-			NBTHelper.writeEnum(compound, "Animation", animationType);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(compound, "Animation", animationType);
 		sendAnimationUpdate = false;
 		super.write(compound, registries, clientPacket);
 	}
@@ -137,7 +137,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 					playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 2, 0.793701f);
 
 				if (value > 30 && isSurprise) {
-					Vec3 pos = VecHelper.offsetRandomly(VecHelper.getCenterOf(this.worldPosition), level.random, .5f);
+					Vec3 pos = VecHelper.offsetRandomly(VecHelper.getCenterOf(this.worldPosition), level.getRandom(), .5f);
 					level.addParticle(ParticleTypes.LARGE_SMOKE, pos.x, pos.y, pos.z, 0, 0, 0);
 				}
 				if (value == 40 && isSurprise)

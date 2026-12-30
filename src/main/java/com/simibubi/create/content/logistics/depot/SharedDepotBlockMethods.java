@@ -38,13 +38,13 @@ public class SharedDepotBlockMethods {
 	public static InteractionResult onUse(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 											  InteractionHand hand, BlockHitResult ray) {
 		if (ray.getDirection() != Direction.UP)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 
 		DepotBehaviour behaviour = get(level, pos);
 		if (behaviour == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (!behaviour.canAcceptItems.get())
 			return InteractionResult.SUCCESS;
 

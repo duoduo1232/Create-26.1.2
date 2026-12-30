@@ -51,7 +51,7 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 		super.write(compound, registries, clientPacket);
 		compound.put("ControllerData", CatnipCodecUtils.encode(ItemContainerContents.CODEC, registries, controllerData).orElseThrow());
 		if (user != null)
-			compound.putUUID("User", user);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(compound, "User", user);
 	}
 
 	@Override
@@ -66,7 +66,7 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 
 		controllerData = CatnipCodecUtils.decode(ItemContainerContents.CODEC, registries, compound.get("ControllerData"))
 			.orElse(ItemContainerContents.EMPTY);
-		user = compound.hasUUID("User") ? compound.getUUID("User") : null;
+		user = com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(compound, "User") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(compound, "User") : null;
 	}
 
 	public ItemStack getController() {

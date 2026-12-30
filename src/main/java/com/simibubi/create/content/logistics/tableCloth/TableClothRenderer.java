@@ -1,4 +1,5 @@
 package com.simibubi.create.content.logistics.tableCloth;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import java.util.List;
 
@@ -41,7 +42,7 @@ public class TableClothRenderer extends SmartBlockEntityRenderer<TableClothBlock
 				.rotateCentered(rotationInRadians, Direction.UP)
 				.light(light)
 				.overlay(overlay)
-				.renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMovingBlock()));
 		}
 
 		ms.pushPose();

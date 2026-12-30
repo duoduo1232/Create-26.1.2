@@ -69,8 +69,8 @@ public abstract class LaunchedItem {
 		CompoundTag c = new CompoundTag();
 		c.putInt("TotalTicks", totalTicks);
 		c.putInt("TicksLeft", ticksRemaining);
-		c.put("Stack", stack.saveOptional(registries));
-		c.put("Target", NbtUtils.writeBlockPos(target));
+		c.put("Stack", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(stack, registries));
+		c.put("Target", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(target));
 		return c;
 	}
 
@@ -87,7 +87,7 @@ public abstract class LaunchedItem {
 		target = NBTHelper.readBlockPos(c, "Target");
 		ticksRemaining = c.getInt("TicksLeft");
 		totalTicks = c.getInt("TotalTicks");
-		stack = ItemStack.parseOptional(registries, c.getCompound("Stack"));
+		stack = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, c.getCompound("Stack"));
 	}
 
 	public static class ForBlockState extends LaunchedItem {
@@ -119,9 +119,9 @@ public abstract class LaunchedItem {
 		@Override
 		void readNBT(CompoundTag nbt, HolderLookup.Provider registries, HolderGetter<Block> holderGetter) {
 			super.readNBT(nbt, registries, holderGetter);
-			state = NbtUtils.readBlockState(holderGetter, nbt.getCompound("BlockState"));
+			state = NbtUtils.readBlockState(holderGetter, nbt.getCompoundOrEmpty("BlockState"));
 			if (nbt.contains("Data", Tag.TAG_COMPOUND)) {
-				data = nbt.getCompound("Data");
+				data = nbt.getCompoundOrEmpty("Data");
 			}
 		}
 
@@ -150,7 +150,7 @@ public abstract class LaunchedItem {
 
 		@Override
 		void readNBT(CompoundTag nbt, HolderLookup.Provider registries, HolderGetter<Block> holderGetter) {
-			length = nbt.getInt("Length");
+			length = nbt.getIntOr("Length", 0);
 			int[] intArray = nbt.getIntArray("Casing");
 			casings = new CasingType[length];
 			for (int i = 0; i < casings.length; i++)
@@ -230,7 +230,7 @@ public abstract class LaunchedItem {
 		void readNBT(CompoundTag nbt, HolderLookup.Provider registries, HolderGetter<Block> holderGetter) {
 			super.readNBT(nbt, registries, holderGetter);
 			if (nbt.contains("Entity"))
-				deferredTag = nbt.getCompound("Entity");
+				deferredTag = nbt.getCompoundOrEmpty("Entity");
 		}
 
 		@Override

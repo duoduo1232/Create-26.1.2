@@ -60,7 +60,7 @@ public abstract class AbstractBellBlockEntity extends SmartBlockEntity {
 		super.write(tag, registries, clientPacket);
 		if (!clientPacket || ringingTicks != 0 || !isRinging)
 			return;
-		NBTHelper.writeEnum(tag, "Ringing", ringDirection);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "Ringing", ringDirection);
 	}
 
 	@Override
@@ -68,7 +68,7 @@ public abstract class AbstractBellBlockEntity extends SmartBlockEntity {
 		super.read(tag, registries, clientPacket);
 		if (!clientPacket || !tag.contains("Ringing"))
 			return;
-		ringDirection = NBTHelper.readEnum(tag, "Ringing", Direction.class);
+		ringDirection = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(tag, "Ringing", Direction.class);
 		ringingTicks = 0;
 		isRinging = true;
 	}

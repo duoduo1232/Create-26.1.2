@@ -215,14 +215,14 @@ public class ElevatorColumn {
 			CompoundTag tag = new CompoundTag();
 			tag.putInt("X", x);
 			tag.putInt("Z", z);
-			NBTHelper.writeEnum(tag, "Side", side);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "Side", side);
 			return tag;
 		}
 
 		public static ColumnCoords read(CompoundTag tag) {
-			int x = tag.getInt("X");
-			int z = tag.getInt("Z");
-			Direction side = NBTHelper.readEnum(tag, "Side", Direction.class);
+			int x = tag.getIntOr("X", 0);
+			int z = tag.getIntOr("Z", 0);
+			Direction side = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(tag, "Side", Direction.class);
 			return new ColumnCoords(x, z, side);
 		}
 

@@ -81,8 +81,8 @@ public class ChromaticCompoundItem extends Item {
 
 		if (world.isClientSide()) {
 			int light = getLight(itemStack);
-			if (world.random.nextInt(config.lightSourceCountForRefinedRadiance.get() + 20) < light) {
-				Vec3 start = VecHelper.offsetRandomly(positionVec, world.random, 3);
+			if (world.getRandom().nextInt(config.lightSourceCountForRefinedRadiance.get() + 20) < light) {
+				Vec3 start = VecHelper.offsetRandomly(positionVec, world.getRandom(), 3);
 				Vec3 motion = positionVec.subtract(start)
 					.normalize()
 					.scale(.2f);
@@ -160,7 +160,7 @@ public class ChromaticCompoundItem extends Item {
 		}
 
 		// Find a light source and eat it.
-		RandomSource r = world.random;
+		RandomSource r = world.getRandom();
 		int range = 3;
 		float rate = 1 / 2f;
 		if (r.nextFloat() > rate)

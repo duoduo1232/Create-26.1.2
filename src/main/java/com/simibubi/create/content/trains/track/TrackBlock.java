@@ -296,15 +296,15 @@ public class TrackBlock extends Block
 		Player player = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 10, Predicates.alwaysTrue());
 		if (player == null)
 			return;
-		player.displayClientMessage(Component.literal("<!> ")
+		player.sendSystemMessage(Component.literal("<!> ")
 			.append(CreateLang.translateDirect("portal_track.failed"))
-			.withStyle(ChatFormatting.GOLD), false);
+			.withStyle(ChatFormatting.GOLD));
 		MutableComponent component = failPos != null
 			? CreateLang.translateDirect("portal_track." + fail, failPos.getX(), failPos.getY(), failPos.getZ())
 			: CreateLang.translateDirect("portal_track." + fail);
-		player.displayClientMessage(Component.literal(" - ")
+		player.sendSystemMessage(Component.literal(" - ")
 			.withStyle(ChatFormatting.GRAY)
-			.append(component.withStyle(st -> st.withColor(0xFFD3B4))), false);
+			.append(component.withStyle(st -> st.withColor(0xFFD3B4))));
 	}
 
 	@Override
@@ -353,7 +353,7 @@ public class TrackBlock extends Block
 					ITrackBlock.addToListIfConnected(connectedTo, list,
 						(d, b) -> axis.scale(b ? 0 : fromCenter ? -d : d)
 							.add(center),
-						b -> shape.getNormal(), b -> world instanceof Level l ? l.dimension() : Level.OVERWORLD, v -> 0,
+						b -> shape.getUnitVec3i(), b -> world instanceof Level l ? l.dimension() : Level.OVERWORLD, v -> 0,
 						axis, null, (b, v) -> ITrackBlock.getMaterialSimple(world, v));
 		} else
 			list = ITrackBlock.super.getConnected(world, pos, state, linear, connectedTo);
@@ -396,7 +396,7 @@ public class TrackBlock extends Block
 
 		getTrackAxes(world, pos, state).forEach(axis -> {
 			ITrackBlock.addToListIfConnected(connectedTo, list, (d, b) -> (b ? axis : boundAxis).scale(d)
-					.add(b ? center : boundCenter), b -> (b ? shape : boundShape).getNormal(),
+					.add(b ? center : boundCenter), b -> (b ? shape : boundShape).getUnitVec3i(),
 				b -> b ? level.dimension() : otherLevel.dimension(), v -> 0, axis, null,
 				(b, v) -> ITrackBlock.getMaterialSimple(b ? level : otherLevel, v));
 		});
@@ -450,7 +450,7 @@ public class TrackBlock extends Block
 					return InteractionResult.SUCCESS;
 		}
 
-		return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	private void updateGirders(BlockState pState, Level pLevel, BlockPos pPos, LevelTickAccess<Block> blockTicks) {
@@ -559,7 +559,7 @@ public class TrackBlock extends Block
 	@Override
 	public Vec3 getUpNormal(BlockGetter world, BlockPos pos, BlockState state) {
 		return state.getValue(SHAPE)
-			.getNormal();
+			.getUnitVec3i();
 	}
 
 	@Override

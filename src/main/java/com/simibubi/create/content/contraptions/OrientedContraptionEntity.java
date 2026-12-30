@@ -156,16 +156,16 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		super.readAdditional(compound, spawnPacket);
 
 		if (compound.contains("InitialOrientation"))
-			setInitialOrientation(NBTHelper.readEnum(compound, "InitialOrientation", Direction.class));
+			setInitialOrientation(com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(compound, "InitialOrientation", Direction.class));
 
-		yaw = compound.getFloat("Yaw");
-		pitch = compound.getFloat("Pitch");
-		manuallyPlaced = compound.getBoolean("Placed");
+		yaw = compound.getFloatOr("Yaw", 0F);
+		pitch = compound.getFloatOr("Pitch", 0F);
+		manuallyPlaced = compound.getBooleanOr("Placed", false);
 
 		if (compound.contains("ForceYaw"))
-			startAtYaw(compound.getFloat("ForceYaw"));
+			startAtYaw(compound.getFloatOr("ForceYaw", 0F));
 
-		ListTag vecNBT = compound.getList("CachedMotion", 6);
+		ListTag vecNBT = compound.getListOrEmpty("CachedMotion");
 		if (!vecNBT.isEmpty()) {
 			motionBeforeStall = new Vec3(vecNBT.getDouble(0), vecNBT.getDouble(1), vecNBT.getDouble(2));
 			if (!motionBeforeStall.equals(Vec3.ZERO))
@@ -173,7 +173,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 			setDeltaMovement(Vec3.ZERO);
 		}
 
-		setCouplingId(compound.contains("OnCoupling") ? compound.getUUID("OnCoupling") : null);
+		setCouplingId(compound.contains("OnCoupling") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(compound, "OnCoupling") : null);
 	}
 
 	@Override
@@ -186,7 +186,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		Direction optional = entityData.get(INITIAL_ORIENTATION);
 		if (optional.getAxis()
 			.isHorizontal())
-			NBTHelper.writeEnum(compound, "InitialOrientation", optional);
+			com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(compound, "InitialOrientation", optional);
 		if (forceAngle) {
 			compound.putFloat("ForceYaw", yaw);
 			forceAngle = false;
@@ -197,7 +197,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		compound.putFloat("Pitch", pitch);
 
 		if (getCouplingId() != null)
-			compound.putUUID("OnCoupling", getCouplingId());
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(compound, "OnCoupling", getCouplingId());
 	}
 
 	@Override

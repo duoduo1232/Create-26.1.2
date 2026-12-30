@@ -119,17 +119,17 @@ public class SignalBlock extends Block implements IBE<SignalBlockEntity>, IWrenc
 			Player player = context.getPlayer();
 			if (ste.computerBehaviour.hasAttachedComputer()) {
 				if (player != null)
-					player.displayClientMessage(CreateLang.translateDirect("track_signal.mode_controlled_by_computer"), true);
+					player.sendOverlayMessage(CreateLang.translateDirect("track_signal.mode_controlled_by_computer"));
 				return;
 			}
 			SignalBoundary signal = ste.getSignal();
 			if (signal != null) {
 				signal.cycleSignalType(pos);
 				if (player != null)
-					player.displayClientMessage(CreateLang.translateDirect("track_signal.mode_change." + signal.getTypeFor(pos)
-						.getSerializedName()), true);
+					player.sendOverlayMessage(CreateLang.translateDirect("track_signal.mode_change." + signal.getTypeFor(pos)
+						.getSerializedName()));
 			} else if (player != null)
-				player.displayClientMessage(CreateLang.translateDirect("track_signal.cannot_change_mode"), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("track_signal.cannot_change_mode"));
 		});
 		return InteractionResult.SUCCESS;
 	}

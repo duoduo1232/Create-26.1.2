@@ -35,7 +35,7 @@ public class ElevatorPulleyBlock extends HorizontalKineticBlock implements IBE<E
 		if (player.isShiftKeyDown())
 			return InteractionResult.FAIL;
 		if (!stack.isEmpty())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 		return onBlockEntityUseItemOn(level, pos, be -> {

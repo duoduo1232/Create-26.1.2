@@ -1,4 +1,5 @@
 package com.simibubi.create.content.kinetics.press;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
@@ -42,7 +43,7 @@ public class MechanicalPressRenderer extends KineticBlockEntityRenderer<Mechanic
 			blockState.getValue(HORIZONTAL_FACING));
 		headRender.translate(0, -renderedHeadOffset, 0)
 			.light(light)
-			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+			.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 	}
 
 	@Override

@@ -1,4 +1,5 @@
 package com.simibubi.create.content.contraptions.pulley;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -51,7 +52,7 @@ public abstract class AbstractPulleyRenderer<T extends KineticBlockEntity> exten
 		float offset = getOffset(be, partialTicks);
 		boolean running = isRunning(be);
 
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solidMovingBlock());
 		scrollCoil(getRotatedCoil(be), getCoilShift(), offset, 1)
 			.light(light)
 			.renderInto(ms, vb);

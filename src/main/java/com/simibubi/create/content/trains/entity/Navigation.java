@@ -850,7 +850,7 @@ public class Navigation {
 
 		removeBrokenPathEntries();
 
-		tag.putUUID("Destination", destination.id);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Destination", destination.id);
 		tag.putDouble("DistanceToDestination", distanceToDestination);
 		tag.putDouble("DistanceStartedAt", distanceStartedAt);
 		tag.putBoolean("BehindTrain", destinationBehindTrain);
@@ -863,7 +863,7 @@ public class Navigation {
 		}));
 		if (waitingForSignal == null)
 			return tag;
-		tag.putUUID("BlockingSignal", waitingForSignal.getFirst());
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "BlockingSignal", waitingForSignal.getFirst());
 		tag.putBoolean("BlockingSignalSide", waitingForSignal.getSecond());
 		tag.putDouble("DistanceToSignal", distanceToSignal);
 		tag.putInt("TicksWaitingForSignal", ticksWaitingForSignal);
@@ -872,18 +872,18 @@ public class Navigation {
 
 	public void read(CompoundTag tag, TrackGraph graph, DimensionPalette dimensions) {
 		destination = graph != null && tag.contains("Destination")
-			? graph.getPoint(EdgePointType.STATION, tag.getUUID("Destination"))
+			? graph.getPoint(EdgePointType.STATION, com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Destination"))
 			: null;
 
 		if (destination == null)
 			return;
 
-		distanceToDestination = tag.getDouble("DistanceToDestination");
-		distanceStartedAt = tag.getDouble("DistanceStartedAt");
-		destinationBehindTrain = tag.getBoolean("BehindTrain");
-		announceArrival = tag.getBoolean("AnnounceArrival");
+		distanceToDestination = tag.getDoubleOr("DistanceToDestination", 0D);
+		distanceStartedAt = tag.getDoubleOr("DistanceStartedAt", 0D);
+		destinationBehindTrain = tag.getBooleanOr("BehindTrain", false);
+		announceArrival = tag.getBooleanOr("AnnounceArrival", false);
 		currentPath.clear();
-		NBTHelper.iterateCompoundList(tag.getList("Path", Tag.TAG_COMPOUND),
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Path"),
 			c -> currentPath.add(Couple
 				.deserializeEach(c.getList("Nodes", Tag.TAG_COMPOUND), c2 -> TrackNodeLocation.read(c2, dimensions))
 				.map(graph::locateNode)));
@@ -891,12 +891,12 @@ public class Navigation {
 		removeBrokenPathEntries();
 
 		waitingForSignal = tag.contains("BlockingSignal")
-			? Pair.of(tag.getUUID("BlockingSignal"), tag.getBoolean("BlockingSignalSide"))
+			? Pair.of(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "BlockingSignal"), tag.getBooleanOr("BlockingSignalSide", false))
 			: null;
 		if (waitingForSignal == null)
 			return;
-		distanceToSignal = tag.getDouble("DistanceToSignal");
-		ticksWaitingForSignal = tag.getInt("TicksWaitingForSignal");
+		distanceToSignal = tag.getDoubleOr("DistanceToSignal", 0D);
+		ticksWaitingForSignal = tag.getIntOr("TicksWaitingForSignal", 0);
 	}
 
 	private void removeBrokenPathEntries() {

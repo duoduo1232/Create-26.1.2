@@ -20,7 +20,6 @@ import com.simibubi.create.content.schematics.requirement.ItemRequirement.ItemUs
 import com.simibubi.create.foundation.block.IBE;
 
 import net.createmod.catnip.api.lang.Lang;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -65,7 +64,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
-@MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<BlazeBurnerBlockEntity>, IWrenchable, SpecialBlockItemRequirement {
 
@@ -124,7 +122,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 		if (AllItems.GOGGLES.isIn(stack) && heat != HeatLevel.NONE)
 			return onBlockEntityUseItemOn(level, pos, bbte -> {
 				if (bbte.goggles)
-					return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+					return InteractionResult.TRY_WITH_EMPTY_HAND;
 				bbte.goggles = true;
 				bbte.notifyUpdate();
 				return InteractionResult.SUCCESS;
@@ -141,7 +139,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 		if (stack.isEmpty() && heat != HeatLevel.NONE)
 			return onBlockEntityUseItemOn(level, pos, bbte -> {
 				if (!bbte.goggles)
-					return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+					return InteractionResult.TRY_WITH_EMPTY_HAND;
 				bbte.goggles = false;
 				bbte.notifyUpdate();
 				return InteractionResult.SUCCESS;
@@ -150,14 +148,14 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 		if (heat == HeatLevel.NONE) {
 			if (stack.getItem() instanceof FlintAndSteelItem) {
 				level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F,
-					level.random.nextFloat() * 0.4F + 0.8F);
+					level.getRandom().nextFloat() * 0.4F + 0.8F);
 				if (level.isClientSide())
 					return InteractionResult.SUCCESS;
 				stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
 				level.setBlockAndUpdate(pos, AllBlocks.LIT_BLAZE_BURNER.getDefaultState());
 				return InteractionResult.SUCCESS;
 			}
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 
 		boolean doNotConsume = player.isCreative();
@@ -175,7 +173,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 			}
 		}
 
-		return res.getResult() == InteractionResult.SUCCESS ? InteractionResult.SUCCESS : InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return res.getResult() == InteractionResult.SUCCESS ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	public static InteractionResultHolder<ItemStack> tryInsert(BlockState state, Level world, BlockPos pos,

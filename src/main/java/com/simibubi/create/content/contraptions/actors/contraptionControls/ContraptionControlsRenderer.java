@@ -1,4 +1,5 @@
 package com.simibubi.create.content.contraptions.actors.contraptionControls;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -52,7 +53,7 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 		super.renderSafe(blockEntity, pt, ms, buffer, light, overlay);
 		ms.translate(buttonOffset.x, buttonOffset.y, buttonOffset.z);
 
-		VertexConsumer vc = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vc = buffer.getBuffer(RenderTypes.solidMovingBlock());
 		CachedBuffers.partialFacing(AllPartialModels.CONTRAPTION_CONTROLS_BUTTON, blockState, facing)
 			.light(light)
 			.renderInto(ms, vc);
@@ -98,7 +99,7 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 		ms.pushPose();
 		msr.translate(ctx.localPos);
 		ms.translate(0, buttondepth, 0);
-		VertexConsumer vc = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vc = buffer.getBuffer(RenderTypes.solidMovingBlock());
 		CachedBuffers.partialFacing(AllPartialModels.CONTRAPTION_CONTROLS_BUTTON, ctx.state, ctx.state.getValue(ContraptionControlsBlock.FACING).getOpposite())
 			.light(LevelRenderer.getLightColor(renderWorld, ctx.localPos))
 			.useLevelLight(ctx.world, matrices.getWorld())

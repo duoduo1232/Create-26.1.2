@@ -1,4 +1,5 @@
 package com.simibubi.create.content.contraptions.gantry;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -65,7 +66,7 @@ public class GantryCarriageRenderer extends KineticBlockEntityRenderer<GantryCar
 				.uncenter();
 
 		cogs.light(light)
-			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+			.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 
 	}
 

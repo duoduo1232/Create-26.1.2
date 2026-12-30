@@ -216,7 +216,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 			compound.putBoolean("NeedsSpeedUpdate", true);
 
 		if (hasSource())
-			compound.put("Source", NbtUtils.writeBlockPos(source));
+			compound.put("Source", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(source));
 
 		if (hasNetwork()) {
 			CompoundTag networkTag = new CompoundTag();
@@ -251,15 +251,15 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 			return;
 		}
 
-		speed = compound.getFloat("Speed");
-		sequenceContext = SequenceContext.fromNBT(compound.getCompound("Sequence"));
+		speed = compound.getFloatOr("Speed", 0F);
+		sequenceContext = SequenceContext.fromNBT(compound.getCompoundOrEmpty("Sequence"));
 
 		source = null;
 		if (compound.contains("Source"))
 			source = NBTHelper.readBlockPos(compound, "Source");
 
 		if (compound.contains("Network")) {
-			CompoundTag networkTag = compound.getCompound("Network");
+			CompoundTag networkTag = compound.getCompoundOrEmpty("Network");
 			network = networkTag.getLong("Id");
 			stress = networkTag.getFloat("Stress");
 			capacity = networkTag.getFloat("Capacity");

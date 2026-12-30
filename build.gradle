@@ -147,13 +147,15 @@ dependencies {
 
 sourceSets.main {
     java {
-        // [26.1.2-port] Disable optional 1.21.1-only compat integrations during core port
-        exclude("com/simibubi/create/compat/computercraft/**")
+        // [26.1.2-port] Disable optional 1.21.1-only compat integrations and dev gametests during core port
+        exclude("com/simibubi/create/compat/computercraft/implementation/**")
         exclude("com/simibubi/create/compat/farmersdelight/**")
         exclude("com/simibubi/create/compat/ftb/**")
         exclude("com/simibubi/create/compat/sodium/**")
         exclude("com/simibubi/create/compat/trainmap/**")
         exclude("com/simibubi/create/foundation/mixin/compat/xaeros/**")
+        exclude("com/simibubi/create/infrastructure/gametest/**")
+        exclude("com/simibubi/create/foundation/mixin/accessor/GameTestHelperAccessor.java")
     }
 
     resources {

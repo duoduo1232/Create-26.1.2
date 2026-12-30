@@ -37,7 +37,7 @@ public interface IBE<T extends BlockEntity> extends EntityBlock {
 
 	default InteractionResult onBlockEntityUseItemOn(BlockGetter world, BlockPos pos, Function<T, InteractionResult> action) {
 		return getBlockEntityOptional(world, pos).map(action)
-				.orElse(InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
+				.orElse(InteractionResult.TRY_WITH_EMPTY_HAND);
 	}
 
 	/**

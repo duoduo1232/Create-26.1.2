@@ -226,7 +226,7 @@ public class PipeConnection {
 		if (hasFlow()) {
 			CompoundTag flowData = new CompoundTag();
 			Flow flow = this.flow.get();
-			flowData.put("Fluid", flow.fluid.saveOptional(registries));
+			flowData.put("Fluid", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(flow.fluid, registries));
 			flowData.putBoolean("In", flow.inbound);
 			if (!flow.complete)
 				flowData.put("Progress", flow.progress.writeNBT());
@@ -376,7 +376,7 @@ public class PipeConnection {
 				return;
 		if (hasOpenEnd())
 			spawnPouringLiquid(level, pos, fluid, 1);
-		else if (level.random.nextFloat() < IDLE_PARTICLE_SPAWN_CHANCE)
+		else if (level.getRandom().nextFloat() < IDLE_PARTICLE_SPAWN_CHANCE)
 			spawnRimParticles(level, pos, fluid, 1);
 	}
 
@@ -402,7 +402,7 @@ public class PipeConnection {
 	@OnlyIn(Dist.CLIENT)
 	private void spawnPouringLiquid(Level world, BlockPos pos, FluidStack fluid, int amount) {
 		ParticleOptions particle = FluidFX.getFluidParticle(fluid);
-		Vec3 directionVec = Vec3.atLowerCornerOf(side.getNormal());
+		Vec3 directionVec = Vec3.atLowerCornerOf(side.getUnitVec3i());
 		if (!hasFlow())
 			return;
 		Flow flow = this.flow.get();

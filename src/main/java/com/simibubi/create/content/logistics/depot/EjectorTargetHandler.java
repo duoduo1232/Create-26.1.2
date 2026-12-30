@@ -64,8 +64,8 @@ public class EjectorTargetHandler {
 
 		String key = "weighted_ejector.target_set";
 		ChatFormatting colour = ChatFormatting.GOLD;
-		player.displayClientMessage(CreateLang.translateDirect(key)
-			.withStyle(colour), true);
+		player.sendOverlayMessage(CreateLang.translateDirect(key)
+			.withStyle(colour));
 		currentSelection = pos;
 		launcher = null;
 		event.setCanceled(true);
@@ -102,8 +102,8 @@ public class EjectorTargetHandler {
 
 		Direction validTargetDirection = getValidTargetDirection(pos);
 		if (validTargetDirection == null) {
-			player.displayClientMessage(CreateLang.translateDirect(key)
-				.withStyle(colour), true);
+			player.sendOverlayMessage(CreateLang.translateDirect(key)
+				.withStyle(colour));
 			currentItem = null;
 			currentSelection = null;
 			return;
@@ -112,10 +112,9 @@ public class EjectorTargetHandler {
 		key = "weighted_ejector.targeting";
 		colour = ChatFormatting.GREEN;
 
-		player.displayClientMessage(
+		player.sendOverlayMessage(
 			CreateLang.translateDirect(key, currentSelection.getX(), currentSelection.getY(), currentSelection.getZ())
-				.withStyle(colour),
-			true);
+				.withStyle(colour));
 
 		BlockPos diff = pos.subtract(currentSelection);
 		h = Math.abs(diff.getX() + diff.getZ());

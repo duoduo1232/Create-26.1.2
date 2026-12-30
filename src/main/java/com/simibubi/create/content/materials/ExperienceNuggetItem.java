@@ -44,7 +44,7 @@ public class ExperienceNuggetItem extends Item {
 			if (value == 0)
 				continue;
 
-			Vec3 offset = VecHelper.offsetRandomly(Vec3.ZERO, pLevel.random, 1)
+			Vec3 offset = VecHelper.offsetRandomly(Vec3.ZERO, pLevel.getRandom(), 1)
 				.normalize();
 			Vec3 look = pPlayer.getLookAngle();
 			Vec3 motion = look.scale(0.2)

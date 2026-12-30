@@ -108,15 +108,15 @@ public class ClockworkContraption extends Contraption {
 		CompoundTag tag = super.writeNBT(registries, spawnPacket);
 		tag.putInt("facing", facing.get3DDataValue());
 		tag.putInt("offset", offset);
-		NBTHelper.writeEnum(tag, "HandType", handType);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "HandType", handType);
 		return tag;
 	}
 
 	@Override
 	public void readNBT(Level world, CompoundTag tag, boolean spawnData) {
-		facing = Direction.from3DDataValue(tag.getInt("facing"));
-		handType = NBTHelper.readEnum(tag, "HandType", HandType.class);
-		offset = tag.getInt("offset");
+		facing = Direction.from3DDataValue(tag.getIntOr("facing", 0));
+		handType = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(tag, "HandType", HandType.class);
+		offset = tag.getIntOr("offset", 0);
 		super.readNBT(world, tag, spawnData);
 	}
 

@@ -88,13 +88,13 @@ public class WaterWheelBlockEntity extends GeneratingKineticBlockEntity {
 
 	public InteractionResult applyMaterialIfValid(ItemStack stack) {
 		if (!(stack.getItem() instanceof BlockItem blockItem))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		BlockState material = blockItem.getBlock()
 			.defaultBlockState();
 		if (material == this.material)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (!AllBlockTags.WATER_WHEEL_PLANKS.matches(material))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (level.isClientSide() && !isVirtual())
 			return InteractionResult.SUCCESS;
 		this.material = material;
@@ -122,7 +122,7 @@ public class WaterWheelBlockEntity extends GeneratingKineticBlockEntity {
 	public void determineAndApplyFlowScore() {
 		Vec3 wheelPlane =
 			Vec3.atLowerCornerOf(new Vec3i(1, 1, 1).subtract(Direction.get(AxisDirection.POSITIVE, getAxis())
-				.getNormal()));
+				.getUnitVec3i()));
 
 		int flowScore = 0;
 		boolean lava = false;
@@ -188,13 +188,13 @@ public class WaterWheelBlockEntity extends GeneratingKineticBlockEntity {
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(compound, registries, clientPacket);
-		flowScore = compound.getInt("FlowScore");
+		flowScore = compound.getIntOr("FlowScore", 0);
 
 		BlockState prevMaterial = material;
 		if (!compound.contains("Material"))
 			return;
 
-		material = NbtUtils.readBlockState(blockHolderGetter(), compound.getCompound("Material"));
+		material = NbtUtils.readBlockState(blockHolderGetter(), compound.getCompoundOrEmpty("Material"));
 		if (material.isAir())
 			material = Blocks.SPRUCE_PLANKS.defaultBlockState();
 

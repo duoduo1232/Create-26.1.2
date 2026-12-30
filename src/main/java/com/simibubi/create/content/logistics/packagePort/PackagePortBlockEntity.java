@@ -92,11 +92,11 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
 	@Override
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
-		inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
+		inventory.deserializeNBT(registries, tag.getCompoundOrEmpty("Inventory"));
 		PackagePortTarget prevTarget = target;
-		target = CatnipCodecUtils.decodeOrNull(PackagePortTarget.CODEC, registries, tag.getCompound("Target"));
-		addressFilter = tag.getString("AddressFilter");
-		acceptsPackages = tag.getBoolean("AcceptsPackages");
+		target = CatnipCodecUtils.decodeOrNull(PackagePortTarget.CODEC, registries, tag.getCompoundOrEmpty("Target"));
+		addressFilter = tag.getStringOr("AddressFilter", "");
+		acceptsPackages = tag.getBooleanOr("AcceptsPackages", false);
 		if (clientPacket && prevTarget != target)
 			invalidateRenderBoundingBox();
 	}
@@ -136,9 +136,9 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
 
 	public InteractionResult use(Player player) {
 		if (player == null || player.isCrouching())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (player instanceof FakePlayer)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		ItemStack mainHandItem = player.getMainHandItem();
 		boolean clipboard = AllBlocks.CLIPBOARD.isIn(mainHandItem);
 
@@ -189,8 +189,8 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
 		}
 
 		page.add(new ClipboardEntry(false, Component.literal("#" + addressFilter)));
-		player.displayClientMessage(CreateLang.translate("clipboard.address_added", addressFilter)
-			.component(), true);
+		player.sendOverlayMessage(CreateLang.translate("clipboard.address_added", addressFilter)
+			.component());
 
 
 		clipboard = clipboard.setPages(list).setType(ClipboardType.WRITTEN);

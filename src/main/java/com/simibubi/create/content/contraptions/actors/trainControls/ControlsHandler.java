@@ -40,8 +40,8 @@ public class ControlsHandler {
 		entityRef = new WeakReference<>(entity);
 		controlsPos = controllerLocalPos;
 
-		Minecraft.getInstance().player.displayClientMessage(
-			CreateLang.translateDirect("contraption.controls.start_controlling", entity.getContraptionName()), true);
+		Minecraft.getInstance().player.sendOverlayMessage(
+			CreateLang.translateDirect("contraption.controls.start_controlling", entity.getContraptionName()));
 	}
 
 	public static void stopControlling() {
@@ -58,8 +58,7 @@ public class ControlsHandler {
 		controlsPos = null;
 		currentlyPressed.clear();
 
-		Minecraft.getInstance().player.displayClientMessage(CreateLang.translateDirect("contraption.controls.stop_controlling"),
-			true);
+		Minecraft.getInstance().player.sendOverlayMessage(CreateLang.translateDirect("contraption.controls.stop_controlling"));
 	}
 
 	public static void tick() {

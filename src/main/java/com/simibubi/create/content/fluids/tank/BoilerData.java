@@ -77,7 +77,7 @@ public class BoilerData {
 	// re-use the same lambda for each side
 	private final SoundPool.Sound sound = (level, pos) -> {
 		float volume = 3f / Math.max(2, attachedEngines / 6);
-		float pitch = 1.18f - level.random.nextFloat() * .25f;
+		float pitch = 1.18f - level.getRandom().nextFloat() * .25f;
 		level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(),
 			SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, volume, pitch, false);
 
@@ -94,8 +94,8 @@ public class BoilerData {
 			pools.values().forEach(p -> p.play(level));
 			gauge.tickChaser();
 			float current = gauge.getValue(1);
-			if (current > 1 && level.random.nextFloat() < 1 / 2f)
-				gauge.setValueNoUpdate(current + Math.min(-(current - 1) * level.random.nextFloat(), 0));
+			if (current > 1 && level.getRandom().nextFloat() < 1 / 2f)
+				gauge.setValueNoUpdate(current + Math.min(-(current - 1) * level.getRandom().nextFloat(), 0));
 			return;
 		}
 		if (needsHeatLevelUpdate && updateTemperature(controller))
@@ -431,12 +431,12 @@ public class BoilerData {
 	}
 
 	public void read(CompoundTag nbt, int boilerSize) {
-		waterSupply = nbt.getFloat("Supply");
-		activeHeat = nbt.getInt("ActiveHeat");
-		passiveHeat = nbt.getBoolean("PassiveHeat");
-		attachedEngines = nbt.getInt("Engines");
-		attachedWhistles = nbt.getInt("Whistles");
-		needsHeatLevelUpdate = nbt.getBoolean("Update");
+		waterSupply = nbt.getFloatOr("Supply", 0F);
+		activeHeat = nbt.getIntOr("ActiveHeat", 0);
+		passiveHeat = nbt.getBooleanOr("PassiveHeat", false);
+		attachedEngines = nbt.getIntOr("Engines", 0);
+		attachedWhistles = nbt.getIntOr("Whistles", 0);
+		needsHeatLevelUpdate = nbt.getBooleanOr("Update", false);
 		Arrays.fill(supplyOverTime, (int) waterSupply);
 
 		int forBoilerSize = getMaxHeatLevelForBoilerSize(boilerSize);

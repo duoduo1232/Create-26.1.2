@@ -1,4 +1,5 @@
 package com.simibubi.create.content.kinetics.simpleRelays;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -40,7 +41,7 @@ public class BracketedKineticBlockEntityRenderer extends KineticBlockEntityRende
 		// Large cogs sometimes have to offset their teeth by 11.25 degrees in order to
 		// mesh properly
 
-		VertexConsumer vc = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vc = buffer.getBuffer(RenderTypes.solidMovingBlock());
 		Axis axis = getRotationAxisOf(be);
 		Direction facing = Direction.fromAxisAndDirection(axis, AxisDirection.POSITIVE);
 		renderRotatingBuffer(be,

@@ -191,7 +191,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 			return;
 		CompoundTag nbt = new CompoundTag();
 		itemEntity.addAdditionalSaveData(nbt);
-		if (nbt.getInt("PickupDelay") != 32767) // See: ItemEntity#makeFakeItem
+		if (nbt.getIntOr("PickupDelay", 0) != 32767) // See: ItemEntity#makeFakeItem
 			return;
 		discard();
 	}
@@ -256,7 +256,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 			return InteractionResult.SUCCESS;
 		pPlayer.setItemInHand(pHand, box);
 		level().playSound(null, blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f,
-			.75f + level().random.nextFloat());
+			.75f + level().getRandom().nextFloat());
 		remove(RemovalReason.DISCARDED);
 		return InteractionResult.SUCCESS;
 	}
@@ -392,14 +392,14 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	@Override
 	public void readAdditionalSaveData(CompoundTag compound) {
 		super.readAdditionalSaveData(compound);
-		box = ItemStack.parseOptional(level().registryAccess(), compound.getCompound("Box"));
+		box = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(level().registryAccess(), compound.getCompoundOrEmpty("Box"));
 		refreshDimensions();
 	}
 
 	@Override
 	public void addAdditionalSaveData(CompoundTag compound) {
 		super.addAdditionalSaveData(compound);
-		compound.put("Box", box.saveOptional(level().registryAccess()));
+		compound.put("Box", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(box, level().registryAccess()));
 	}
 
 	@Override

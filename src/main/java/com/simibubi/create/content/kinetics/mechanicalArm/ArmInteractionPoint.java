@@ -139,11 +139,11 @@ public class ArmInteractionPoint {
 	}
 
 	protected void serialize(CompoundTag nbt, BlockPos anchor) {
-		NBTHelper.writeEnum(nbt, "Mode", mode);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(nbt, "Mode", mode);
 	}
 
 	protected void deserialize(CompoundTag nbt, BlockPos anchor) {
-		mode = NBTHelper.readEnum(nbt, "Mode", Mode.class);
+		mode = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(nbt, "Mode", Mode.class);
 	}
 
 	public final CompoundTag serialize(BlockPos anchor) {
@@ -153,14 +153,14 @@ public class ArmInteractionPoint {
 
 		CompoundTag nbt = new CompoundTag();
 		nbt.putString("Type", key.toString());
-		nbt.put("Pos", NbtUtils.writeBlockPos(pos.subtract(anchor)));
+		nbt.put("Pos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(pos.subtract(anchor)));
 		serialize(nbt, anchor);
 		return nbt;
 	}
 
 	@Nullable
 	public static ArmInteractionPoint deserialize(CompoundTag nbt, Level level, BlockPos anchor) {
-		Identifier id = Identifier.tryParse(nbt.getString("Type"));
+		Identifier id = Identifier.tryParse(nbt.getStringOr("Type", ""));
 		if (id == null)
 			return null;
 		ArmInteractionPointType type = CreateBuiltInRegistries.ARM_INTERACTION_POINT_TYPE.get(id);
@@ -180,7 +180,7 @@ public class ArmInteractionPoint {
 	public static void transformPos(CompoundTag nbt, StructureTransform transform) {
 		BlockPos pos = NBTHelper.readBlockPos(nbt, "Pos");
 		pos = transform.applyWithoutOffset(pos);
-		nbt.put("Pos", NbtUtils.writeBlockPos(pos));
+		nbt.put("Pos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(pos));
 	}
 
 	public static boolean isInteractable(Level level, BlockPos pos, BlockState state) {

@@ -46,7 +46,7 @@ public class BlockBreakingMovementBehaviour implements MovementBehaviour {
 
 		if (!canBreak(world, pos, stateVisited))
 			return;
-		context.data.put("BreakingPos", NbtUtils.writeBlockPos(pos));
+		context.data.put("BreakingPos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(pos));
 		context.stall = true;
 	}
 
@@ -246,7 +246,7 @@ public class BlockBreakingMovementBehaviour implements MovementBehaviour {
 
 		CompoundTag data = context.data;
 		data.putInt("WaitingTicks", 10);
-		data.put("LastPos", NbtUtils.writeBlockPos(pos));
+		data.put("LastPos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(pos));
 		context.stall = true;
 	}
 

@@ -1,4 +1,5 @@
 package com.simibubi.create.content.kinetics.simpleRelays.encased;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -60,7 +61,7 @@ public class EncasedCogRenderer extends KineticBlockEntityRenderer<SimpleKinetic
 				continue;
 			SuperByteBuffer shaft = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, be.getBlockState(), d);
 			kineticRotationTransform(shaft, be, axis, angle, light);
-			shaft.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+			shaft.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 		}
 	}
 

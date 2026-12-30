@@ -16,7 +16,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.createmod.catnip.api.data.Couple;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.Rect2i;
@@ -224,7 +224,7 @@ public class TrainMapRenderer implements AutoCloseable {
 				renderType = RenderTypes.TRAIN_MAP.apply(location, linearFiltering);
 			}
 
-			int pPackedLight = LightTexture.FULL_BRIGHT;
+			int pPackedLight = LightCoordsUtil.FULL_BRIGHT;
 
 			Matrix4f matrix4f = pPoseStack.last()
 				.pose();

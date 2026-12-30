@@ -60,7 +60,7 @@ public class ToolboxHandler {
 			if (!compound.contains(key))
 				continue;
 
-			CompoundTag data = compound.getCompound(key);
+			CompoundTag data = compound.getCompoundOrEmpty(key);
 			BlockPos pos = NBTHelper.readBlockPos(data, "Pos");
 			int slot = data.getInt("Slot");
 
@@ -121,7 +121,7 @@ public class ToolboxHandler {
 		if (!compound.contains(key))
 			return;
 
-		CompoundTag prevData = compound.getCompound(key);
+		CompoundTag prevData = compound.getCompoundOrEmpty(key);
 		BlockPos prevPos = NBTHelper.readBlockPos(prevData, "Pos");
 		int prevSlot = prevData.getInt("Slot");
 

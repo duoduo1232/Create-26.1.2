@@ -520,7 +520,7 @@ public class TrackGraph {
 
 	public CompoundTag write(HolderLookup.Provider registries, DimensionPalette dimensions) {
 		CompoundTag tag = new CompoundTag();
-		tag.putUUID("Id", id);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Id", id);
 		tag.putInt("Color", color.getRGB());
 
 		Map<TrackNode, Integer> indexTracker = new HashMap<>();
@@ -561,12 +561,12 @@ public class TrackGraph {
 	}
 
 	public static TrackGraph read(CompoundTag tag, HolderLookup.Provider registries, DimensionPalette dimensions) {
-		TrackGraph graph = new TrackGraph(tag.getUUID("Id"));
-		graph.color = new Color(tag.getInt("Color"));
-		graph.edgePoints.read(tag.getCompound("Points"), registries, dimensions);
+		TrackGraph graph = new TrackGraph(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Id"));
+		graph.color = new Color(tag.getIntOr("Color", 0));
+		graph.edgePoints.read(tag.getCompoundOrEmpty("Points"), registries, dimensions);
 
 		Map<Integer, TrackNode> indexTracker = new HashMap<>();
-		ListTag nodesList = tag.getList("Nodes", Tag.TAG_COMPOUND);
+		ListTag nodesList = tag.getListOrEmpty("Nodes");
 
 		int i = 0;
 		for (Tag t : nodesList) {

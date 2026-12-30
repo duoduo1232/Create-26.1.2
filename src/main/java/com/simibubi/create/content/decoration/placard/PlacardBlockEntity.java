@@ -59,15 +59,15 @@ public class PlacardBlockEntity extends SmartBlockEntity {
 	@Override
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		tag.putInt("PoweredTicks", poweredTicks);
-		tag.put("Item", heldItem.saveOptional(registries));
+		tag.put("Item", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(heldItem, registries));
 		super.write(tag, registries, clientPacket);
 	}
 
 	@Override
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		int prevTicks = poweredTicks;
-		poweredTicks = tag.getInt("PoweredTicks");
-		heldItem = ItemStack.parseOptional(registries, tag.getCompound("Item"));
+		poweredTicks = tag.getIntOr("PoweredTicks", 0);
+		heldItem = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, tag.getCompoundOrEmpty("Item"));
 		super.read(tag, registries, clientPacket);
 
 		if (clientPacket && prevTicks < poweredTicks)
@@ -86,7 +86,7 @@ public class PlacardBlockEntity extends SmartBlockEntity {
 		Vec3 offset = VecHelper.axisAlingedPlaneOf(normal);
 
 		for (int i = 0; i < 10; i++) {
-			Vec3 v = VecHelper.offsetRandomly(Vec3.ZERO, level.random, .5f)
+			Vec3 v = VecHelper.offsetRandomly(Vec3.ZERO, level.getRandom(), .5f)
 				.multiply(offset)
 				.normalize()
 				.scale(.45f)

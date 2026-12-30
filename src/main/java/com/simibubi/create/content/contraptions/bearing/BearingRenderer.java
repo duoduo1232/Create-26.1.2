@@ -1,4 +1,5 @@
 package com.simibubi.create.content.contraptions.bearing;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -45,7 +46,7 @@ public class BearingRenderer<T extends KineticBlockEntity & IBearingBlockEntity>
 			superBuffer.rotateCentered(
 					AngleHelper.rad(AngleHelper.horizontalAngle(facing.getOpposite())), Direction.UP);
 		superBuffer.rotateCentered(AngleHelper.rad(-90 - AngleHelper.verticalAngle(facing)), Direction.EAST);
-		superBuffer.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+		superBuffer.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 	}
 
 	@Override

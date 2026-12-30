@@ -48,11 +48,11 @@ public class BrassDiodeBlock extends AbstractDiodeBlock implements IBE<BrassDiod
 	public InteractionResult toggle(Level pLevel, BlockPos pPos, BlockState pState, Player player,
 									InteractionHand pHand) {
 		if (!player.mayBuild())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (player.isShiftKeyDown())
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (AllItems.WRENCH.isIn(player.getItemInHand(pHand)))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (pLevel.isClientSide())
 			return InteractionResult.SUCCESS;
 		pLevel.setBlock(pPos, pState.cycle(INVERTED), Block.UPDATE_ALL);

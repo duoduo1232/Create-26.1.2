@@ -118,9 +118,9 @@ public class StationSummaryDisplaySource extends DisplaySource {
 	public void loadFlapDisplayLayout(DisplayLinkContext context, FlapDisplayBlockEntity flapDisplay,
 		FlapDisplayLayout layout) {
 		CompoundTag conf = context.sourceConfig();
-		int columnWidth = conf.getInt("NameColumn");
-		int columnWidth2 = conf.getInt("PlatformColumn");
-		boolean hasPlatform = conf.getString("Filter")
+		int columnWidth = conf.getIntOr("NameColumn", 0);
+		int columnWidth2 = conf.getIntOr("PlatformColumn", 0);
+		boolean hasPlatform = conf.getStringOr("Filter", "")
 			.contains("*");
 
 		String layoutName = "StationSummary" + columnWidth + hasPlatform + columnWidth2;

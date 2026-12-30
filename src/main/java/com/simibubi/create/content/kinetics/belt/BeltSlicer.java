@@ -58,12 +58,12 @@ public class BeltSlicer {
 											  InteractionHand handIn, BlockHitResult hit, Feedback feedBack) {
 		BeltBlockEntity controllerBE = BeltHelper.getControllerBE(world, pos);
 		if (controllerBE == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (state.getValue(BeltBlock.CASING) && hit.getDirection() != Direction.UP)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (state.getValue(BeltBlock.PART) == BeltPart.PULLEY && hit.getDirection()
 			.getAxis() != Axis.Y)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		int beltLength = controllerBE.beltLength;
 		if (beltLength == 2)
@@ -138,7 +138,7 @@ public class BeltSlicer {
 
 		BeltBlockEntity segmentBE = BeltHelper.getSegmentBE(world, pos);
 		if (segmentBE == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		// Split in half
 		int hitSegment = segmentBE.index;
@@ -245,7 +245,7 @@ public class BeltSlicer {
 													 InteractionHand handIn, BlockHitResult hit, Feedback feedBack) {
 		BeltBlockEntity controllerBE = BeltHelper.getControllerBE(world, pos);
 		if (controllerBE == null)
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		int beltLength = controllerBE.beltLength;
 		if (beltLength == BeltConnectorItem.maxLength())
@@ -258,7 +258,7 @@ public class BeltSlicer {
 		boolean creative = player.isCreative();
 
 		if (!hoveringEnd(state, hit))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		BlockPos next = part == BeltPart.START ? pos.subtract(beltVector) : pos.offset(beltVector);
 		BeltBlockEntity mergedController = null;
@@ -486,10 +486,10 @@ public class BeltSlicer {
 			return;
 
 		if (feedback.langKey != null)
-			mc.player.displayClientMessage(CreateLang.translateDirect(feedback.langKey)
-				.withStyle(feedback.formatting), true);
+			mc.player.sendOverlayMessage(CreateLang.translateDirect(feedback.langKey)
+				.withStyle(feedback.formatting));
 		else
-			mc.player.displayClientMessage(CommonComponents.EMPTY, true);
+			mc.player.sendOverlayMessage(CommonComponents.EMPTY);
 
 		if (feedback.bb != null)
 			Outliner.getInstance().chaseAABB("BeltSlicer", feedback.bb)

@@ -91,7 +91,7 @@ public class ArrivalSoundQueue {
 		tag.put("Sources", NBTHelper.writeCompoundList(sources.entries(), e -> {
 			CompoundTag c = new CompoundTag();
 			c.putInt("Tick", e.getKey());
-			c.put("Pos", NbtUtils.writeBlockPos(e.getValue()));
+			c.put("Pos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(e.getValue()));
 			return c;
 		}));
 		tagIn.put("SoundQueue", tag);
@@ -99,8 +99,8 @@ public class ArrivalSoundQueue {
 
 	public void deserialize(CompoundTag tagIn) {
 		CompoundTag tag = tagIn.getCompound("SoundQueue");
-		offset = tag.getInt("Offset");
-		NBTHelper.iterateCompoundList(tag.getList("Sources", Tag.TAG_COMPOUND),
+		offset = tag.getIntOr("Offset", 0);
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Sources"),
 			c -> add(c.getInt("Tick"), NBTHelper.readBlockPos(c, "Pos")));
 	}
 

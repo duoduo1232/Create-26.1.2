@@ -77,7 +77,7 @@ public class FramedBlocksInSchematics {
 	private static void addCamoStack(HolderGetter<Block> level, CompoundTag tag, List<StackRequirement> list) {
 		if (!tag.contains("state"))
 			return;
-		BlockState blockState = NbtUtils.readBlockState(level, tag.getCompound("state"));
+		BlockState blockState = NbtUtils.readBlockState(level, tag.getCompoundOrEmpty("state"));
 		ItemStack itemStack = new ItemStack(blockState.getBlock());
 		if (!itemStack.isEmpty())
 			list.add(new StackRequirement(itemStack, ItemUseType.CONSUME));

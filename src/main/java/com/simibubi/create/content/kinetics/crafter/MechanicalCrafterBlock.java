@@ -157,10 +157,10 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		BlockEntity blockEntity = level.getBlockEntity(pos);
 		if (!(blockEntity instanceof MechanicalCrafterBlockEntity crafter))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		if (AllBlocks.MECHANICAL_ARM.isIn(stack))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		boolean isHand = stack.isEmpty() && hand == InteractionHand.MAIN_HAND;
 		boolean wrenched = AllItems.WRENCH.isIn(stack);
@@ -178,9 +178,9 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 
 				if (AllItems.CRAFTER_SLOT_COVER.isIn(stack)) {
 					if (crafter.covered)
-						return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+						return InteractionResult.TRY_WITH_EMPTY_HAND;
 					if (!crafter.inventory.isEmpty())
-						return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+						return InteractionResult.TRY_WITH_EMPTY_HAND;
 					crafter.covered = true;
 					crafter.setChanged();
 					crafter.sendData();
@@ -191,7 +191,7 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 
 				IItemHandler capability = level.getCapability(Capabilities.ItemHandler.BLOCK, crafter.getBlockPos(), null);
 				if (capability == null)
-					return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+					return InteractionResult.TRY_WITH_EMPTY_HAND;
 				ItemStack remainder =
 					ItemHandlerHelper.insertItem(capability, stack.copy(), false);
 				if (remainder.getCount() != stack.getCount())
@@ -213,10 +213,10 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 							.placeItemBackInInventory(AllItems.CRAFTER_SLOT_COVER.asStack());
 					return InteractionResult.SUCCESS;
 				}
-				return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
 			}
 			if (!isHand && !ItemStack.isSameItemSameComponents(stack, inSlot))
-				return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
 			if (level.isClientSide())
 				return InteractionResult.SUCCESS;
 			player.getInventory()
@@ -226,7 +226,7 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 			return InteractionResult.SUCCESS;
 		}
 
-		return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	@Override

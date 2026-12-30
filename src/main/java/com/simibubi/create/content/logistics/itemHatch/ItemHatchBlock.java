@@ -115,7 +115,7 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 		boolean depositItemInHand = !player.isShiftKeyDown();
 
 		if (!depositItemInHand && stack.is(Items.TOOLS_WRENCH))
-			return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		for (int i = 0; i < inventory.items.size(); i++) {
 			if (Inventory.isHotbarSlot(i) != depositItemInHand)

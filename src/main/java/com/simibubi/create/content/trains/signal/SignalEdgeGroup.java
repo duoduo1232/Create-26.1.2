@@ -132,22 +132,22 @@ public class SignalEdgeGroup {
 	}
 
 	public static SignalEdgeGroup read(CompoundTag tag) {
-		SignalEdgeGroup group = new SignalEdgeGroup(tag.getUUID("Id"));
-		group.color = NBTHelper.readEnum(tag, "Color", EdgeGroupColor.class);
-		NBTHelper.iterateCompoundList(tag.getList("Connected", Tag.TAG_COMPOUND),
-			nbt -> group.intersecting.put(nbt.getUUID("Key"), nbt.getUUID("Value")));
-		group.fallbackGroup = tag.getBoolean("Fallback");
+		SignalEdgeGroup group = new SignalEdgeGroup(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Id"));
+		group.color = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(tag, "Color", EdgeGroupColor.class);
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Connected"),
+			nbt -> group.intersecting.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(nbt, "Key"), com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(nbt, "Value")));
+		group.fallbackGroup = tag.getBooleanOr("Fallback", false);
 		return group;
 	}
 
 	public CompoundTag write() {
 		CompoundTag tag = new CompoundTag();
-		tag.putUUID("Id", id);
-		NBTHelper.writeEnum(tag, "Color", color);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Id", id);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "Color", color);
 		tag.put("Connected", NBTHelper.writeCompoundList(intersecting.entrySet(), e -> {
 			CompoundTag nbt = new CompoundTag();
-			nbt.putUUID("Key", e.getKey());
-			nbt.putUUID("Value", e.getValue());
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(nbt, "Key", e.getKey());
+			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(nbt, "Value", e.getValue());
 			return nbt;
 		}));
 		tag.putBoolean("Fallback", fallbackGroup);

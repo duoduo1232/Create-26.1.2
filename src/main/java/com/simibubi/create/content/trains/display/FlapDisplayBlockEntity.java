@@ -114,7 +114,7 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity {
 		boolean instant = Math.abs(getSpeed()) > 128;
 		for (FlapDisplayLayout line : lines)
 			for (FlapDisplaySection section : line.getSections())
-				activeFlaps += section.tick(instant, level.random);
+				activeFlaps += section.tick(instant, level.getRandom());
 		if (activeFlaps == 0)
 			return;
 
@@ -213,7 +213,7 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity {
 
 		for (int j = 0; j < colour.length; j++)
 			if (colour[j] != null)
-				NBTHelper.writeEnum(tag, "Dye" + j, colour[j]);
+				com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "Dye" + j, colour[j]);
 
 		List<FlapDisplayLayout> lines = getLines();
 		for (int i = 0; i < lines.size(); i++)
@@ -227,9 +227,9 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity {
 		int prevX = xSize;
 		int prevY = ySize;
 
-		isController = tag.getBoolean("Controller");
-		xSize = tag.getInt("XSize");
-		ySize = tag.getInt("YSize");
+		isController = tag.getBooleanOr("Controller", false);
+		xSize = tag.getIntOr("XSize", 0);
+		ySize = tag.getIntOr("YSize", 0);
 
 		manualLines = new boolean[ySize * 2];
 		for (int i = 0; i < ySize * 2; i++)
@@ -241,7 +241,7 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity {
 
 		colour = new DyeColor[ySize * 2];
 		for (int i = 0; i < ySize * 2; i++)
-			colour[i] = tag.contains("Dye" + i) ? NBTHelper.readEnum(tag, "Dye" + i, DyeColor.class) : null;
+			colour[i] = tag.contains("Dye" + i) ? com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(tag, "Dye" + i, DyeColor.class) : null;
 
 		if (clientPacket && wasActive != isController || prevX != xSize || prevY != ySize) {
 			invalidateRenderBoundingBox();
@@ -251,7 +251,7 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity {
 		List<FlapDisplayLayout> lines = getLines();
 		for (int i = 0; i < lines.size(); i++)
 			lines.get(i)
-				.read(tag.getCompound("Display" + i), registries);
+				.read(tag.getCompoundOrEmpty("Display" + i), registries);
 	}
 
 	public int getLineIndexAt(double yCoord) {
@@ -302,7 +302,7 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity {
 		if (!isController)
 			return aabb;
 		Vec3i normal = getDirection().getClockWise()
-			.getNormal();
+			.getUnitVec3i();
 		return aabb.expandTowards(normal.getX() * xSize, -ySize, normal.getZ() * xSize);
 	}
 

@@ -48,9 +48,9 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	@Nullable
 	public static UUID networkFromStack(ItemStack pStack) {
 		CompoundTag tag = pStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))
 			return null;
-		return tag.getUUID("Freq");
+		return com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Freq");
 	}
 
 	@Override
@@ -59,7 +59,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
 
 		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(tag, "Freq"))
 			return;
 
 		CreateLang.translate("logistically_linked.tooltip")
@@ -78,7 +78,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 			if (level.isClientSide()) {
 				level.playSound(player, player.blockPosition(), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.75f, 1.0f);
 			} else {
-				player.displayClientMessage(CreateLang.translateDirect("logistically_linked.cleared"), true);
+				player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.cleared"));
 				stack.remove(DataComponents.BLOCK_ENTITY_DATA);
 			}
 			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
@@ -117,16 +117,16 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 		if (level.isClientSide() || useOn == InteractionResult.FAIL)
 			return useOn;
 
-		player.displayClientMessage(tuned ? CreateLang.translateDirect("logistically_linked.connected")
-			: CreateLang.translateDirect("logistically_linked.new_network_started"), true);
+		player.sendOverlayMessage(tuned ? CreateLang.translateDirect("logistically_linked.connected")
+			: CreateLang.translateDirect("logistically_linked.new_network_started"));
 		return useOn;
 	}
 
 	public static void assignFrequency(ItemStack stack, Player player, UUID frequency) {
 		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		tag.putUUID("Freq", frequency);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(tag, "Freq", frequency);
 
-		player.displayClientMessage(CreateLang.translateDirect("logistically_linked.tuned"), true);
+		player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.tuned"));
 
 		BlockEntity.addEntityType(tag, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType());
 		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));

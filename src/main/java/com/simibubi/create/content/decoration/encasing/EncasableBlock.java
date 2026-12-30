@@ -38,7 +38,7 @@ public interface EncasableBlock {
 				return InteractionResult.SUCCESS;
 			}
 		}
-		return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	default void playEncaseSound(Level level, BlockPos pos) {

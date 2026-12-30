@@ -99,7 +99,7 @@ public class FluidStackParticle extends TextureSheetParticle {
 			remove();
 		if (!removed)
 			return;
-		if (!onGround && level.random.nextFloat() < 1 / 8f)
+		if (!onGround && level.getRandom().nextFloat() < 1 / 8f)
 			return;
 
 		Color color = new Color(clientFluid.getTintColor(fluid));

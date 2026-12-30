@@ -30,7 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemItemUseAnimationation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
@@ -117,8 +117,8 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 		Component msg = validateUsage(item);
 		if (msg != null) {
 			AllSoundEvents.DENY.play(world, player, player.blockPosition());
-			player.displayClientMessage(msg.plainCopy()
-				.withStyle(ChatFormatting.RED), true);
+			player.sendOverlayMessage(msg.plainCopy()
+				.withStyle(ChatFormatting.RED));
 			return new InteractionResultHolder<>(InteractionResult.FAIL, item);
 		}
 
@@ -197,8 +197,8 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 	}
 
 	@Override
-	public UseAnim getUseAnimation(ItemStack stack) {
-		return UseAnim.NONE;
+	public ItemUseAnimation getItemUseAnimationation(ItemStack stack) {
+		return ItemUseAnimation.NONE;
 	}
 
 	@Override

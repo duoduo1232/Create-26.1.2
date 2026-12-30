@@ -131,16 +131,16 @@ public class Instruction {
 
 	CompoundTag serialize() {
 		CompoundTag tag = new CompoundTag();
-		NBTHelper.writeEnum(tag, "Type", instruction);
-		NBTHelper.writeEnum(tag, "Modifier", speedModifier);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "Type", instruction);
+		com.simibubi.create.foundation.utility.CreateNbtHelper.writeEnum(tag, "Modifier", speedModifier);
 		tag.putInt("Value", value);
 		return tag;
 	}
 
 	static Instruction deserialize(CompoundTag tag) {
-		Instruction instruction = new Instruction(NBTHelper.readEnum(tag, "Type", SequencerInstructions.class));
-		instruction.speedModifier = NBTHelper.readEnum(tag, "Modifier", InstructionSpeedModifiers.class);
-		instruction.value = tag.getInt("Value");
+		Instruction instruction = new Instruction(com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(tag, "Type", SequencerInstructions.class));
+		instruction.speedModifier = com.simibubi.create.foundation.utility.CreateNbtHelper.readEnum(tag, "Modifier", InstructionSpeedModifiers.class);
+		instruction.value = tag.getIntOr("Value", 0);
 		return instruction;
 	}
 

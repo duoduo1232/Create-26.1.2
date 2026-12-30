@@ -76,7 +76,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -271,9 +271,9 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		}
 
 		// Tell player
-		player.displayClientMessage(CreateLang.translate("factory_panel.relocated")
+		player.sendOverlayMessage(CreateLang.translate("factory_panel.relocated")
 			.style(ChatFormatting.GREEN)
-			.component(), true);
+			.component());
 		player.level()
 			.playSound(null, newPos.pos(), SoundEvents.COPPER_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
 	}
@@ -580,9 +580,9 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 	public void onShortInteract(Player player, InteractionHand hand, Direction side, BlockHitResult hitResult) {
 		// Network is protected
 		if (!Create.LOGISTICS.mayInteract(network, player)) {
-			player.displayClientMessage(CreateLang.translate("logistically_linked.protected")
+			player.sendOverlayMessage(CreateLang.translate("logistically_linked.protected")
 				.style(ChatFormatting.RED)
-				.component(), true);
+				.component());
 			return;
 		}
 
@@ -620,8 +620,8 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 
 			char[] boxes = "\u25a1\u25a1\u25a1\u25a1".toCharArray();
 			boxes[sharedMode] = '\u25a0';
-			player.displayClientMessage(CreateLang.translate("factory_panel.cycled_arrow_path", new String(boxes))
-				.component(), true);
+			player.sendOverlayMessage(CreateLang.translate("factory_panel.cycled_arrow_path", new String(boxes))
+				.component());
 			if (notifySelf)
 				blockEntity.notifyUpdate();
 
@@ -893,7 +893,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		recipeAddress = panelTag.getString("RecipeAddress");
 		recipeOutput = panelTag.getInt("RecipeOutput");
 
-		if (nbt.getBoolean("Restocker") && !clientPacket) {
+		if (nbt.getBooleanOr("Restocker", false) && !clientPacket) {
 			restockerPromises = RequestPromiseQueue.read(panelTag.getCompound("Promises"), registries, () -> {
 			});
 			promisePrimedForMarkDirty = false;
