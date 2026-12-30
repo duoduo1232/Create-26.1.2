@@ -32,6 +32,13 @@ jobs:
       - name: Build
         run: ./gradlew build
 
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: create-26.1.2-jars
+          path: build/libs/*.jar
+          if-no-files-found: error
+
       # [26.1.2-port] Gametests are excluded in build.gradle during the core 26.1.2 port
       # - name: Run Gametests
       #   if: ${{ !inputs.is-release }}
