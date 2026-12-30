@@ -96,7 +96,7 @@ public class GlobalStation extends SingleBlockEntityEdgePoint {
 		nbt.put("Ports", NBTHelper.writeCompoundList(connectedPorts.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
 			c.putString("Address", e.getValue().address);
-			c.put("OfflineBuffer", com.simibubi.create.foundation.utility.CreateValueIo.serialize(e.getValue(), registries));
+			c.put("OfflineBuffer", com.simibubi.create.foundation.utility.CreateValueIo.serialize(e.getValue().offlineBuffer, registries));
 			c.putBoolean("Primed", e.getValue().primed);
 			c.put("Pos", com.simibubi.create.foundation.utility.CreateNbtHelper.writeBlockPos(e.getKey()));
 			return c;

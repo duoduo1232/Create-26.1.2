@@ -33,9 +33,10 @@ public class BlueprintTransferHandler implements IRecipeTransferHandler<Blueprin
 		return Optional.empty();
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public RecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
-		return RecipeTypes.CRAFTING;
+		return (RecipeType<RecipeHolder<CraftingRecipe>>) (Object) RecipeTypes.CRAFTING;
 	}
 
 	@Override
@@ -43,7 +44,7 @@ public class BlueprintTransferHandler implements IRecipeTransferHandler<Blueprin
 		if (!doTransfer)
 			return null;
 
-		CatnipServices.NETWORK.sendToServer(new BlueprintAssignCompleteRecipePacket(craftingRecipe.id()));
+		CatnipServices.NETWORK.sendToServer(new BlueprintAssignCompleteRecipePacket(craftingRecipe.id().identifier()));
 		return null;
 	}
 

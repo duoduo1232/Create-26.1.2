@@ -35,19 +35,17 @@ public class CopycatPanelModel extends CopycatModel {
 		ModelData wrappedData, RenderType renderType) {
 		Direction facing = state.getOptionalValue(CopycatPanelBlock.FACING)
 			.orElse(Direction.UP);
-		BlockRenderDispatcher blockRenderer = Minecraft.getInstance()
-			.getBlockRenderer();
+		var modelSet = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
 
 		BlockState specialCopycatModelState = null;
 		if (CopycatSpecialCases.isBarsMaterial(material))
 			specialCopycatModelState = AllBlocks.COPYCAT_BARS.getDefaultState();
 		if (CopycatSpecialCases.isTrapdoorMaterial(material))
-			return blockRenderer.getBlockModel(material)
-				.getQuads(material, side, rand, wrappedData, renderType);
+			return com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(modelSet.get(material), side, rand);
 
 		if (specialCopycatModelState != null) {
 			BlockStateModel blockModel =
-				blockRenderer.getBlockModel(specialCopycatModelState.setValue(DirectionalBlock.FACING, facing));
+				modelSet.get(specialCopycatModelState.setValue(DirectionalBlock.FACING, facing));
 			if (blockModel instanceof CopycatModel cm)
 				return cm.getCroppedQuads(state, side, rand, material, wrappedData, renderType);
 		}

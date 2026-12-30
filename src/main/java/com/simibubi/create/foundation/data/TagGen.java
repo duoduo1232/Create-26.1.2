@@ -88,7 +88,7 @@ public class TagGen {
 		}
 
 		public TagBuilder getOrCreateRawBuilder(TagKey<T> tag) {
-			return provider.addTag(tag).getInternalBuilder();
+			return provider.rawBuilder(tag);
 		}
 	}
 

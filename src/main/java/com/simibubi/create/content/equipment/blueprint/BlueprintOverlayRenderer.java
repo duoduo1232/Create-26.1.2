@@ -261,7 +261,7 @@ public class BlueprintOverlayRenderer {
 				if (!recipe.isPresent())
 					recipe = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getRecipeFor(mc.level, RecipeType.CRAFTING, craftingInventory.asCraftInput());
 				ItemStack resultFromRecipe = recipe.filter(r -> r.value().matches(craftingInventory.asCraftInput(), mc.level))
-					.map(r -> r.value().assemble(craftingInventory.asCraftInput(), mc.level.registryAccess()))
+					.map(r -> r.value().assemble(craftingInventory.asCraftInput()))
 					.orElse(ItemStack.EMPTY);
 
 				if (resultFromRecipe.isEmpty()) {
@@ -339,8 +339,7 @@ public class BlueprintOverlayRenderer {
 		int y = guiGraphics.guiHeight() - 100;
 
 		if (shopContext != null) {
-			TooltipRenderUtil.renderTooltipBackground(guiGraphics, x - 2, y + 1, w + 4, 19, 0, 0x55_000000, 0x55_000000, 0,
-				0);
+			guiGraphics.fill(x - 2, y + 1, x - 2 + w + 4, y + 1 + 19, 0xCC_100010);
 
 			AllGuiTextures.TRADE_OVERLAY.render(guiGraphics, guiGraphics.guiWidth() / 2 - 48, y - 19);
 			if (shopContext.purchases() > 0) {

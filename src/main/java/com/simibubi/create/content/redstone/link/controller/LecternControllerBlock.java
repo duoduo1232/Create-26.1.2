@@ -109,7 +109,7 @@ public void onRemove(BlockState state, Level world, BlockPos pos, BlockState new
 	}
 
 	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-		return Blocks.LECTERN.getCloneItemStack(state, target, level, pos, player);
+		return new ItemStack(Blocks.LECTERN);
 	}
 
 	@Override

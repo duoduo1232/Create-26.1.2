@@ -105,7 +105,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 	private int ticksOpen;
 	private int selectedStateIndex = 0;
 
-	private final RenderElement iconScroll = RenderElement.of(PonderGuiTextures.ICON_SCROLL);
+	private final RenderElement iconScroll = RenderElement.of(AllIcons.I_REFRESH);
 	private final RenderElement iconUp = RenderElement.of(AllIcons.I_PRIORITY_HIGH);
 	private final RenderElement iconDown = RenderElement.of(AllIcons.I_PRIORITY_LOW);
 

@@ -99,6 +99,16 @@ public class SchematicRenderer {
 		ShadedBlockSbbBuilder sbbBuilder = objects.sbbBuilder;
 		sbbBuilder.begin();
 
+		net.minecraft.client.renderer.block.BlockAndTintGetter _btg = new net.minecraft.client.renderer.block.BlockAndTintGetter() {
+			@Override public net.minecraft.world.level.CardinalLighting cardinalLighting() { return net.minecraft.world.level.CardinalLighting.DEFAULT; }
+			@Override public int getBlockTint(BlockPos p, net.minecraft.world.level.ColorResolver r) { return r.getColor(renderWorld.getBiome(p).value(), p.getX(), p.getZ()); }
+			@Override public net.minecraft.world.level.lighting.LevelLightEngine getLightEngine() { return renderWorld.getLightEngine(); }
+			@Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos p) { return renderWorld.getBlockEntity(p); }
+			@Override public BlockState getBlockState(BlockPos p) { return renderWorld.getBlockState(p); }
+			@Override public net.minecraft.world.level.material.FluidState getFluidState(BlockPos p) { return renderWorld.getFluidState(p); }
+			@Override public int getHeight() { return renderWorld.getHeight(); }
+			@Override public int getMinY() { return renderWorld.getMinY(); }
+		};
 		renderWorld.renderMode = true;
 		for (BlockPos localPos : BlockPos.betweenClosed(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
 			BlockPos pos = mutableBlockPos.setWithOffset(localPos, anchor);
@@ -111,7 +121,7 @@ public class SchematicRenderer {
 				if (layer == net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()) {
 					renderer.tesselateBlock(
 						(x, y, z, quad, qi) -> sbbBuilder.putBlockBakedQuad(x + localPos.getX(), y + localPos.getY(), z + localPos.getZ(), quad, qi),
-						0, 0, 0, renderWorld, pos, state, model, seed);
+						0, 0, 0, _btg, pos, state, model, seed);
 				}
 			}
 		}

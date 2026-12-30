@@ -241,7 +241,7 @@ public class MaterialChecklist {
         MutableComponent tc = Component.empty();
 		tc.append(Component.translatable(item.getItem().getDescriptionId())
 			.setStyle(Style.EMPTY
-				.withHoverEvent(new HoverEvent.ShowItem(item))));
+				.withHoverEvent(new HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(item)))));
 
 		if (!unfinished && forBook)
 			tc.append(" \u2714");

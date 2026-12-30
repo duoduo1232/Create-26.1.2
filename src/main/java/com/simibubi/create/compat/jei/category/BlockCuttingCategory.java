@@ -35,7 +35,7 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 		builder
 				.addSlot(RecipeIngredientRole.INPUT, 5, 5)
 				.setBackground(getRenderedSlot(), -1 , -1)
-				.addItemStacks(Arrays.asList(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe).get(0).getItems()));
+				.addItemStacks(Arrays.asList(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getItems(com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe).get(0))));
 
 		int i = 0;
 		for (List<ItemStack> itemStacks : results) {
@@ -62,7 +62,8 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 		List<ItemStack> outputs = new ArrayList<>();
 
 		public CondensedBlockCuttingRecipe(Ingredient ingredient) {
-			super("", ingredient, ItemStack.EMPTY);
+			super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(false), ingredient,
+				new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.BARRIER));
 		}
 
 		public void addOutput(ItemStack stack) {

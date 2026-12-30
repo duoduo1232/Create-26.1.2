@@ -256,10 +256,6 @@ public void onRemove(BlockState state, Level world, BlockPos pos, BlockState new
 		}
 	}
 
-	@Override
-	public ItemStack getCloneItemStack(LevelReader pLevel, BlockPos pPos, BlockState pState) {
-		return AllBlocks.ORANGE_NIXIE_TUBE.asStack();
-	}
 
 	@Override
 	public ItemRequirement getRequiredItems(BlockState state, BlockEntity be) {

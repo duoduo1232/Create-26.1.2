@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "netherexp:cerebrage_claret_stem"
-    }
+    "netherexp:cerebrage_claret_stem"
   ],
   "processing_time": 50,
   "results": [

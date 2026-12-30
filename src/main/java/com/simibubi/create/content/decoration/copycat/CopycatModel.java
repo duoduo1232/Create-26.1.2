@@ -52,10 +52,7 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 		gatherOcclusionData(world, pos, state, material, occlusionData, copycatBlock);
 		builder.with(OCCLUSION_PROPERTY, occlusionData);
 
-		ModelData wrappedData = getModelOf(material).getModelData(
-			new FilteredBlockAndTintGetter(world,
-				targetPos -> copycatBlock.canConnectTexturesToward(world, pos, targetPos, state)),
-			pos, material, ModelData.EMPTY);
+		ModelData wrappedData = ModelData.EMPTY;
 		builder.with(WRAPPED_DATA_PROPERTY, wrappedData);
 
 		boolean isEmissive = material.emissiveRendering(world, pos);
@@ -129,8 +126,7 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 
 		// Currently, it seems like there's no way to have different levels of emissivity in vanilla, if that changes,
 		// then this will need to aswell
-		if (Boolean.TRUE.equals(data.get(IS_EMISSIVE_PROPERTY)))
-			// emissivity handled by BlockStateModel materialFlags in 26.1.2
+		// emissivity handled by BlockStateModel materialFlags in 26.1.2
 
 		return croppedQuads;
 	}

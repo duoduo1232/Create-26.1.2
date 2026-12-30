@@ -78,7 +78,6 @@ public class GoggleConfigScreen extends com.simibubi.create.foundation.gui.Creat
 		return true;
 	}
 
-	@Override
 	public boolean mouseDragged(double p_mouseDragged_1_, double p_mouseDragged_3_, int p_mouseDragged_5_,
 								double p_mouseDragged_6_, double p_mouseDragged_8_) {
 		updateOffset(p_mouseDragged_1_, p_mouseDragged_3_);

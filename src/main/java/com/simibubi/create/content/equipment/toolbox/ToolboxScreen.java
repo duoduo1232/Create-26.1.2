@@ -70,7 +70,6 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 		);
 	}
 
-	@Override
 	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		menu.renderPass = true;
 		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
@@ -140,16 +139,16 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 			.translate(0, -6 / 16f, 12 / 16f)
 			.rotateXDegrees(-105 * menu.contentHolder.lid.getValue(partialTicks))
 			.translate(0, 6 / 16f, -12 / 16f);
-		GuiGameElement.of(AllPartialModels.TOOLBOX_LIDS.get(color))
-			.render(graphics);
+		GuiGameElement.of(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState())
+			.submit(graphics);
 		ms.popPose();
 
 		for (int offset : Iterate.zeroAndOne) {
 			ms.pushPose();
 			ms.translate(0, -offset * 1 / 8f,
 				menu.contentHolder.drawers.getValue(partialTicks) * -.175f * (2 - offset));
-			GuiGameElement.of(AllPartialModels.TOOLBOX_DRAWER)
-				.render(graphics);
+			GuiGameElement.of(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState())
+				.submit(graphics);
 			ms.popPose();
 		}
 		ms.popPose();

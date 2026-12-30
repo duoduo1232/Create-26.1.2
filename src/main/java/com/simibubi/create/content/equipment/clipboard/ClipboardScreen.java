@@ -384,11 +384,11 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 
 	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
 		if (pKeyCode == 266) {
-			backward.onPress();
+			backward.onPress(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)));
 			return true;
 		}
 		if (pKeyCode == 267) {
-			forward.onPress();
+			forward.onPress(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)));
 			return true;
 		}
 		if (editingIndex != -1 && pKeyCode != 256) {

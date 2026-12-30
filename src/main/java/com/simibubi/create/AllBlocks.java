@@ -1855,6 +1855,7 @@ public class AllBlocks {
 		.properties(p -> p.mapColor(MapColor.SAND))
 		.onRegister(movementBehaviour(new BellMovementBehaviour()))
 		.item()
+		.build()
 		.register();
 
 	public static final DyedBlockList<ToolboxBlock> TOOLBOXES = new DyedBlockList<>(colour -> {
@@ -1869,7 +1870,7 @@ public class AllBlocks {
 						.when(ExplosionCondition.survivesExplosion())
 						.setRolls(ConstantValue.exactly(1))
 						.add(LootItem.lootTableItem(block)
-								.apply(CopyNameFunction.copyName(net.minecraft.world.level.storage.loot.LootContextArg.cast(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)))
+								.apply(CopyNameFunction.copyName(net.minecraft.world.level.storage.loot.LootContext.BlockEntityTarget.BLOCK_ENTITY))
 								.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
 										.include(AllDataComponents.TOOLBOX_UUID)
 										.include(AllDataComponents.TOOLBOX_INVENTORY)

@@ -212,7 +212,7 @@ public class RuntimeDataGenerator {
 			IRecipeTypeInfo recipeType = recipe.getTypeInfo();
 			Identifier typeId = recipeType.getId();
 
-			if (!(recipeType.getSerializer() instanceof StandardProcessingRecipe.Serializer))
+			if (!(recipe instanceof StandardProcessingRecipe<?>))
 				throw new IllegalStateException("Cannot datagen ProcessingRecipe of type: " + typeId);
 
 			Identifier id = Identifier.fromNamespaceAndPath(recipeId.getNamespace(),

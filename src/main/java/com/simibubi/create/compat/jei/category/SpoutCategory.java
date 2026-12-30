@@ -127,8 +127,8 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 	public void draw(FillingRecipe recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 		AllGuiTextures.JEI_SHADOW.render(graphics, 62, 57);
 		AllGuiTextures.JEI_DOWN_ARROW.render(graphics, 126, 29);
-		spout.withFluids(Arrays.asList(recipe.getRequiredFluid()
-				.getFluids()))
+		var _sfi = recipe.getRequiredFluid();
+		spout.withFluids(_sfi.ingredient().fluids().stream().map(h -> new net.neoforged.neoforge.fluids.FluidStack(h.value(), _sfi.amount())).toList())
 			.draw(graphics, getBackground().getWidth() / 2 - 13, 22);
 	}
 

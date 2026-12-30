@@ -34,8 +34,7 @@ public record AddedByAttribute(String modId) implements ItemAttribute {
 
 	@Override
 	public boolean appliesTo(ItemStack stack, Level world) {
-		return modId.equals(stack.getItem()
-			.getCreatorModId(stack));
+		return modId.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
 	}
 
 	@Override
@@ -66,8 +65,7 @@ public record AddedByAttribute(String modId) implements ItemAttribute {
 
 		@Override
 		public List<ItemAttribute> getAllAttributes(ItemStack stack, Level level) {
-			String id = stack.getItem()
-				.getCreatorModId(stack);
+			String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
 			return id == null ? Collections.emptyList() : List.of(new AddedByAttribute(id));
 		}
 

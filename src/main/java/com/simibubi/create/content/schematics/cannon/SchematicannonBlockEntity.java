@@ -179,7 +179,7 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 
 		missingItem = null;
 		if (compound.contains("MissingItem")) {
-			ItemStack.parse(registries, compound.getCompoundOrEmpty("MissingItem")).ifPresent(i -> missingItem = i);
+			missingItem = com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(registries, compound.getCompoundOrEmpty("MissingItem"));
 		}
 
 		// Settings

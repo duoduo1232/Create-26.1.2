@@ -103,7 +103,7 @@ public void onRemove(BlockState state, Level world, BlockPos pos, BlockState new
 			return;
 		withBlockEntityDo(world, pos, ToolboxBlockEntity::unequipTracked);
 		if (world instanceof ServerLevel) {
-			ItemStack cloneItemStack = getCloneItemStack(world, pos, state);
+			ItemStack cloneItemStack = getCloneItemStack(world, pos, state, true);
 			withBlockEntityDo(world, pos, i -> {
 				cloneItemStack.applyComponents(i.collectComponents());
 			});
@@ -114,7 +114,7 @@ public void onRemove(BlockState state, Level world, BlockPos pos, BlockState new
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 		ItemStack item = new ItemStack(this);
 		Optional<ToolboxBlockEntity> blockEntityOptional = getBlockEntityOptional(level, pos);
 

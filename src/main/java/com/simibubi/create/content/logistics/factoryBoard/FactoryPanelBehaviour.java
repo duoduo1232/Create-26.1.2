@@ -856,7 +856,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 
 	@Override
 	public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-		CompoundTag panelTag = nbt.getCompound(CreateLang.asId(slot.name()));
+		CompoundTag panelTag = nbt.getCompoundOrEmpty(CreateLang.asId(slot.name()));
 		if (panelTag.isEmpty()) {
 			active = false;
 			return;
@@ -875,7 +875,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		waitingForNetwork = panelTag.getBooleanOr("Waiting", false);
 		redstonePowered = panelTag.getBooleanOr("RedstonePowered", false);
 		promiseClearingInterval = panelTag.getIntOr("PromiseClearingInterval", 0);
-		if (panelTag.hasUUID("Freq"))
+		if (com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(panelTag, "Freq"))
 			network = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(panelTag, "Freq");
 
 		targeting.clear();

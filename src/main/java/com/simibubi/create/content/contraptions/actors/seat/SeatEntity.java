@@ -136,6 +136,11 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
 	@Override
+	public boolean hurtServer(net.minecraft.server.level.ServerLevel serverLevel, net.minecraft.world.damagesource.DamageSource source, float amount) {
+		return false;
+	}
+
+	@Override
 	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
 	}
 

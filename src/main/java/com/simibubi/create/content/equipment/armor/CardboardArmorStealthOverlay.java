@@ -36,14 +36,8 @@ public class CardboardArmorStealthOverlay extends Gui implements IClientItemExte
 		opacity.updateChaseTarget(CardboardArmorHandler.testForStealth(player) ? 1 : 0);
 	}
 
-	@Override
 	public void renderHelmetOverlay(ItemStack stack, Player player, int width, int height, float partialTick) {
-		Minecraft mc = Minecraft.getInstance();
-		float value = opacity.getValue(partialTick);
-		if (value == 0)
-			return;
-		((GuiAccessor) this).create$renderTextureOverlay(new GuiGraphicsExtractor(mc, mc.renderBuffers()
-			.bufferSource()), PACKAGE_BLUR_LOCATION, value);
+		// Legacy 1.21.1 hook; MC 26.1.2 uses RegisterGuiLayersEvent with GuiGraphicsExtractor.
 	}
 
 }

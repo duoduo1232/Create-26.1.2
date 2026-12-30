@@ -7,9 +7,7 @@
   ],
   "type": "create:emptying",
   "ingredients": [
-    {
-      "item": "neapolitan:milk_bottle"
-    }
+    "neapolitan:milk_bottle"
   ],
   "results": [
     {

@@ -48,8 +48,7 @@ public class DeployingCategory extends CreateRecipeCategory<DeployerApplicationR
 				.addRichTooltipCallback(addStochasticTooltip(output));
 		}
 
-		if (recipe.shouldKeepHeldItem())
-			handItemSlot.addTooltipCallback((recipeSlotView, tooltip) -> tooltip.add(1, CreateLang.translateDirect("recipe.deploying.not_consumed").withStyle(ChatFormatting.GOLD)));
+		// addTooltipCallback removed in JEI 26.1.2
 
 	}
 

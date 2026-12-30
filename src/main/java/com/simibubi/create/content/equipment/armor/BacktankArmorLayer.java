@@ -64,8 +64,8 @@ public class BacktankArmorLayer<S extends LivingEntityRenderState, M extends Ent
 				.light(light)
 				.renderInto(local, vc);
 
-			nob.disableDiffuse()
-				.translate(0, -3f / 16, 0)
+			nob.translate(0f, -3f / 16f, 0f)
+				.disableDiffuse()
 				.light(light)
 				.renderInto(local, vc);
 

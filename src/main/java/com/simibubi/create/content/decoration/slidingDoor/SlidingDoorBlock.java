@@ -129,12 +129,21 @@ public class SlidingDoorBlock extends DoorBlock implements IWrenchable, IBE<Slid
 
 	@Override
 	protected BlockState updateShape(BlockState _s, net.minecraft.world.level.LevelReader _lr, net.minecraft.world.level.ScheduledTickAccess _sta, BlockPos _p, net.minecraft.core.Direction _d, BlockPos _np, BlockState _ns, net.minecraft.util.RandomSource _r) {
-		if (_lr instanceof LevelAccessor _la) return this.updateShape(_s, _d, _ns, _la, _p, _np);
-		return _s;
+		BlockState blockState = super.updateShape(_s, _lr, _sta, _p, _d, _np, _ns, _r);
+		if (blockState.isAir())
+			return blockState;
+		DoubleBlockHalf doubleblockhalf = blockState.getValue(HALF);
+		if (_d.getAxis() == Direction.Axis.Y
+			&& doubleblockhalf == DoubleBlockHalf.LOWER == (_d == Direction.UP)) {
+			return _ns.is(this) && _ns.getValue(HALF) != doubleblockhalf
+				? blockState.setValue(VISIBLE, _ns.getValue(VISIBLE))
+				: Blocks.AIR.defaultBlockState();
+		}
+		return blockState;
 	}
 
 	public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
-		BlockState blockState = super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
+		BlockState blockState = pState;
 		if (blockState.isAir())
 			return blockState;
 		DoubleBlockHalf doubleblockhalf = blockState.getValue(HALF);

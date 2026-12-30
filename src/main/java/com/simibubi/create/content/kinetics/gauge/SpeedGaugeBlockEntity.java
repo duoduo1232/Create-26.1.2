@@ -75,11 +75,9 @@ public class SpeedGaugeBlockEntity extends GaugeBlockEntity {
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-		CreateLang.translate("gui.speedometer.title")
-			.style(ChatFormatting.GRAY)
-			.forGoggles(tooltip);
-		SpeedLevel.getFormattedSpeedText(speed, isOverStressed())
-			.forGoggles(tooltip);
+		tooltip.add(CreateLang.translate("gui.speedometer.title")
+			.style(ChatFormatting.GRAY).component());
+		tooltip.add(SpeedLevel.getFormattedSpeedText(speed, isOverStressed()).component());
 		return true;
 	}
 

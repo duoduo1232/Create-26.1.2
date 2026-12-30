@@ -353,7 +353,7 @@ public void onRemove(BlockState state, Level world, BlockPos pos, BlockState new
 	}
 
 	@Override
-	public VoxelShape getOcclusionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos) {
+	public VoxelShape getOcclusionShape(BlockState pState) {
 		return OCCLUSION_BOX;
 	}
 

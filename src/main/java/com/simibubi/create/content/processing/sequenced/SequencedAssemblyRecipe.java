@@ -192,7 +192,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	@Override
 	@SuppressWarnings("unchecked")
 	public RecipeSerializer<SequencedAssemblyRecipe> getSerializer() {
-		return (RecipeSerializer<SequencedAssemblyRecipe>) serializer;
+		return (RecipeSerializer<SequencedAssemblyRecipe>) (Object) serializer;
 	}
 
 	@Override
@@ -223,7 +223,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	@Override
 	@SuppressWarnings("unchecked")
 	public RecipeType<SequencedAssemblyRecipe> getType() {
-		return (RecipeType<SequencedAssemblyRecipe>) AllRecipeTypes.SEQUENCED_ASSEMBLY.getType();
+		return (RecipeType<SequencedAssemblyRecipe>) (Object) AllRecipeTypes.SEQUENCED_ASSEMBLY.getType();
 	}
 
 	@OnlyIn(Dist.CLIENT)

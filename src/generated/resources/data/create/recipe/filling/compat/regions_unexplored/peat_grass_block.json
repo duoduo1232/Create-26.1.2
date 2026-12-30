@@ -7,9 +7,7 @@
   ],
   "type": "create:filling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:peat_dirt"
-    },
+    "regions_unexplored:peat_dirt",
     {
       "type": "neoforge:single",
       "amount": 500,

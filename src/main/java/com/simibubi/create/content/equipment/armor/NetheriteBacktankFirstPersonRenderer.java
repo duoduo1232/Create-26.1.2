@@ -48,14 +48,14 @@ public class NetheriteBacktankFirstPersonRenderer {
 			.getRenderer(player) instanceof AvatarRenderer pr))
 			return;
 
-		PlayerModel<AbstractClientPlayer> model = pr.getModel();
-		model.attackTime = 0.0F;
-		model.crouching = false;
-		model.swimAmount = 0.0F;
-		model.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+		PlayerModel model = (PlayerModel) pr.getModel();
+		// attackTime moved to render state
+		// crouching moved to render state
+		// swimAmount moved to render state
+		model.setupAnim(new net.minecraft.client.renderer.entity.state.AvatarRenderState());
 		ModelPart armPart = event.getArm() == HumanoidArm.LEFT ? model.leftSleeve : model.rightSleeve;
 		armPart.xRot = 0.0F;
-		armPart.render(event.getPoseStack(), buffer.getBuffer(RenderType.entitySolid(BACKTANK_ARMOR_LOCATION)),
+		armPart.render(event.getPoseStack(), buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entitySolid(BACKTANK_ARMOR_LOCATION)),
 			LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 		event.setCanceled(true);
 	}

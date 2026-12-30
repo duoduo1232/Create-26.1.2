@@ -218,7 +218,7 @@ public class BeltBlock extends HorizontalKineticBlock
 			if (BeltTunnelInteractionHandler.getTunnelOnPosition(worldIn, pos) != null)
 				return;
 			withBlockEntityDo(worldIn, pos, be -> {
-				IItemHandler handler = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(worldIn, pos, state);
+				IItemHandler handler = com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(worldIn, pos, Direction.UP);
 				if (handler == null)
 					return;
 				ItemStack remainder = handler.insertItem(0, asItem, false);

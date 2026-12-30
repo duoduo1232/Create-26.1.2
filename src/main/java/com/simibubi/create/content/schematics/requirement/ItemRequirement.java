@@ -154,7 +154,7 @@ public class ItemRequirement {
 		if (entity instanceof ArmorStand armorStand) {
 			List<StackRequirement> requirements = new ArrayList<>();
 			requirements.add(new StackRequirement(new ItemStack(Items.ARMOR_STAND), ItemUseType.CONSUME));
-			armorStand.getAllSlots()
+			java.util.Arrays.stream(net.minecraft.world.entity.EquipmentSlot.values()).map(armorStand::getItemBySlot).toList()
 				.forEach(s -> requirements
 					.add(new StrictNbtStackRequirement(ComponentProcessors.withUnsafeComponentsDiscarded(s), ItemUseType.CONSUME)));
 			return new ItemRequirement(requirements);

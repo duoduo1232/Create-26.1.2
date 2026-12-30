@@ -84,10 +84,8 @@ public abstract class SequencedAssemblySubCategory {
 			ms.pushPose();
 			ms.translate(-7, 50, 0);
 			ms.scale(.75f, .75f, .75f);
-			spout.withFluids(Arrays.asList(recipe.getRecipe()
-					.getFluidIngredients()
-					.get(0)
-					.getFluids()))
+			var _sfi = recipe.getRecipe().getFluidIngredients().get(0);
+			spout.withFluids(_sfi.ingredient().fluids().stream().map(h -> new net.neoforged.neoforge.fluids.FluidStack(h.value(), _sfi.amount())).toList())
 				.draw(graphics, getWidth() / 2, 0);
 			ms.popPose();
 		}
@@ -110,11 +108,7 @@ public abstract class SequencedAssemblySubCategory {
 					.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
 					.addIngredients(recipe.getRecipe().getIngredients().get(1));
 
-			if (recipe.getAsAssemblyRecipe() instanceof DeployerApplicationRecipe deployerRecipe && deployerRecipe.shouldKeepHeldItem()) {
-				slot.addTooltipCallback(
-						(recipeSlotView, tooltip) -> tooltip.add(1, CreateLang.translateDirect("recipe.deploying.not_consumed").withStyle(ChatFormatting.GOLD))
-				);
-			}
+			// addTooltipCallback removed in JEI 26.1.2
 		}
 
 		@Override

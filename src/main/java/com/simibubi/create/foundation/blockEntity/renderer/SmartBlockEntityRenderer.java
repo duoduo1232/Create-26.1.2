@@ -44,8 +44,7 @@ public class SmartBlockEntityRenderer<T extends SmartBlockEntity> extends SafeBl
 		float f = yOffset + 0.25f;
 		ms.pushPose();
 		ms.translate(0.5, f, 0.5);
-		ms.mulPose(mc.getEntityRenderDispatcher()
-			.cameraOrientation());
+		ms.mulPose(mc.gameRenderer.getMainCamera().rotation());
 		ms.scale(0.025F, -0.025F, 0.025F);
 		Matrix4f matrix4f = ms.last()
 			.pose();

@@ -14,7 +14,6 @@
     "CustomItemUseEffectsMixin",
     "EnchantedCountIncreaseFunctionMixin",
     "EntityMixin",
-    "Ingredient$ValueMixin",
     "ItemStackMixin",
     "LavaSwimmingMixin",
     "MapItemSavedDataMixin",
@@ -31,9 +30,7 @@
     "accessor.FallingBlockEntityAccessor",
     "accessor.FlowingFluidAccessor",
     "accessor.FluidInteractionRegistryAccessor",
-    "accessor.GameTestHelperAccessor",
     "accessor.ItemFrameAccessor",
-    "accessor.ItemModelGeneratorsAccessor",
     "accessor.ItemStackHandlerAccessor",
     "accessor.LivingEntityAccessor",
     "accessor.MappedRegistryAccessor",
@@ -51,7 +48,6 @@
     "datafixer.V1460Mixin"
   ],
   "client": [
-    "accessor.AgeableListModelAccessor",
     "accessor.EntityRenderDispatcherAccessor",
     "accessor.FontAccessor",
     "accessor.GuiAccessor",
@@ -68,10 +64,7 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.LevelRendererMixin",
-    "client.PlayerRendererMixin",
-    "compat.xaeros.XaeroFullscreenMapAccessor",
-    "compat.xaeros.XaeroFullscreenMapMixin",
-    "compat.xaeros.XaeroPauseScreenOverrideMixin"
+    "client.PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

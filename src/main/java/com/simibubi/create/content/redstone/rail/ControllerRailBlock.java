@@ -138,12 +138,11 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 		p_206840_1_.add(SHAPE, POWER, BACKWARDS, WATERLOGGED);
 	}
 
-	@Override
 	public void onMinecartPass(BlockState state, Level world, BlockPos pos, AbstractMinecart cart) {
 		if (world.isClientSide())
 			return;
 		Vec3 accelerationVec = Vec3.atLowerCornerOf(getAccelerationVector(state));
-		double targetSpeed = cart.getMaxSpeedWithRail() * state.getValue(POWER) / 15f;
+		double targetSpeed = 0.4D * state.getValue(POWER) / 15f;
 
 		if (cart instanceof MinecartFurnace fme) {
 			fme.push = new Vec3(accelerationVec.x, fme.push.y, accelerationVec.z);

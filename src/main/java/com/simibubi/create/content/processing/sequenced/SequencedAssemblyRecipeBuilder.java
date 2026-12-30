@@ -34,7 +34,7 @@ public class SequencedAssemblyRecipeBuilder {
 	public SequencedAssemblyRecipeBuilder(Identifier id) {
 		this.id = id;
 		recipeConditions = new ArrayList<>();
-		this.recipe = new SequencedAssemblyRecipe(AllRecipeTypes.SEQUENCED_ASSEMBLY.getSerializer());
+		this.recipe = new SequencedAssemblyRecipe((SequencedAssemblyRecipeSerializer) (Object) AllRecipeTypes.SEQUENCED_ASSEMBLY.getSerializer());
 	}
 
 	public <R extends StandardProcessingRecipe<?>> SequencedAssemblyRecipeBuilder addStep(
@@ -68,7 +68,7 @@ public class SequencedAssemblyRecipeBuilder {
 	}
 
 	public SequencedAssemblyRecipeBuilder require(TagKey<Item> tag) {
-		return require(Ingredient.of(tag));
+		return require(Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(tag)));
 	}
 
 	public SequencedAssemblyRecipeBuilder require(Ingredient ingredient) {

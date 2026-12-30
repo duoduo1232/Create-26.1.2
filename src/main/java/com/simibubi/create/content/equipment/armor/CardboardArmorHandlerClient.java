@@ -44,21 +44,26 @@ public class CardboardArmorHandlerClient {
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void playerRendersAsBoxWhenSneaking(RenderPlayerEvent.Pre event) {
-		Player player = event.getEntity();
+	public static void playerRendersAsBoxWhenSneaking(RenderPlayerEvent.Pre<?> event) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null)
+			return;
+		var state = event.getRenderState();
+		if (!(mc.level.getEntity(state.id) instanceof Player player))
+			return;
 		if (!CardboardArmorHandler.testForStealth(player))
 			return;
 
 		event.setCanceled(true);
 
-		if (player == Minecraft.getInstance().player
-			&& Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON)
+		if (player == mc.player
+			&& mc.options.getCameraType() == CameraType.FIRST_PERSON)
 			return;
 
 		PoseStack ms = event.getPoseStack();
 		ms.pushPose();
 
-		Vec3 renderOffset = event.getRenderer().getRenderOffset((AbstractClientPlayer)player, event.getPartialTick());
+		Vec3 renderOffset = event.getRenderer().getRenderOffset(state);
 		ms.translate(0, -renderOffset.y, 0);
 
 		float movement = (float) player.position()
@@ -77,8 +82,8 @@ public class CardboardArmorHandlerClient {
 
 		try {
 			PartialModel model = AllPartialModels.PACKAGES_TO_HIDE_AS.get(getCurrentBoxIndex(player));
-			PackageRenderer.renderBox(player, interpolatedYaw, ms, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(),
-				event.getPackedLight(), model);
+			PackageRenderer.renderBox(player, interpolatedYaw, ms, mc.renderBuffers().bufferSource(),
+				state.lightCoords, model);
 		} catch (ExecutionException e) {
 			e.printStackTrace();
 		}

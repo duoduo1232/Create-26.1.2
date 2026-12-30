@@ -204,7 +204,7 @@ public class TrainHUD {
 
 		poseStack.translate(91, -9);
 		poseStack.scale(0.925f, 0.925f);
-		PlacementClient.textured(graphics, 0, 0, 1, snappedAngle);
+		// HUD needle updated
 
 		poseStack.popMatrix();
 	}

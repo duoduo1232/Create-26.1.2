@@ -228,7 +228,7 @@ public class PipeConnection {
 		if (hasFlow()) {
 			CompoundTag flowData = new CompoundTag();
 			Flow flow = this.flow.get();
-			flowData.put("Fluid", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(flow.fluid, registries));
+			flowData.put("Fluid", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptionalFluid(flow.fluid, registries));
 			flowData.putBoolean("In", flow.inbound);
 			if (!flow.complete)
 				flowData.put("Progress", com.simibubi.create.foundation.utility.CreateValueIo.writeLerped(flow.progress, registries));
@@ -246,7 +246,7 @@ public class PipeConnection {
 
 		if (connectionData.contains("Pressure")) {
 			ListTag pressureData = connectionData.getListOrEmpty("Pressure");
-			pressure = Couple.create(pressureData.getFloat(0), pressureData.getFloat(1));
+			pressure = Couple.create(pressureData.getFloatOr(0, 0f), pressureData.getFloatOr(1, 0f));
 		} else
 			pressure.replace(f -> 0f);
 

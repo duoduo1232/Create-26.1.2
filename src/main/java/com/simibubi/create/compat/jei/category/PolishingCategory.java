@@ -50,8 +50,7 @@ public class PolishingCategory extends CreateRecipeCategory<SandPaperPolishingRe
 		AllGuiTextures.JEI_LONG_ARROW.render(graphics, 52, 32);
 
 		NonNullList<Ingredient> ingredients = recipe.getIngredients();
-		ItemStack[] matchingStacks = ingredients.get(0)
-			.getItems();
+		ItemStack[] matchingStacks = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getItems(ingredients.get(0));
 		if (matchingStacks.length == 0)
 			return;
 

@@ -29,7 +29,6 @@ public class TrackModel extends DelegateBlockStateModel {
 		super(originalModel);
 	}
 
-	@Override
 	public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
 											 @NotNull RandomSource rand, @NotNull ModelData extraData, @Nullable RenderType renderType) {
 		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new ArrayList<>();

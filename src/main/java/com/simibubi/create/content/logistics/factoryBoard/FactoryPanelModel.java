@@ -107,10 +107,7 @@ public class FactoryPanelModel extends BakedModelWrapperWithData {
 				BakedQuadHelper.setNormalXYZ(transformedVertices, i, new Vec3(0, 1, 0));
 			}
 
-			Direction newNormal = Direction.fromDelta((int) Math.round(quadNormal.x), (int) Math.round(quadNormal.y),
-				(int) Math.round(quadNormal.z));
-			quads.add(new BakedQuad(transformedVertices, bakedQuad.getTintIndex(), newNormal, bakedQuad.materialInfo().sprite(),
-				!ponder && bakedQuad.isShade()));
+			quads.add(BakedQuadHelper.cloneWithCustomGeometry(bakedQuad, transformedVertices));
 		}
 
 	}

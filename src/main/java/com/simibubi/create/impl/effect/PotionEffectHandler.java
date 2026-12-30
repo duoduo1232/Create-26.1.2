@@ -33,7 +33,7 @@ public class PotionEffectHandler implements OpenPipeEffectHandler {
 				} else {
 					entity.addEffect(new MobEffectInstance(effectInstance));
 				}
-			});
+			}, 1.0F);
 		}
 	}
 

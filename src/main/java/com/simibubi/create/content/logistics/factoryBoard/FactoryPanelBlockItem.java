@@ -57,7 +57,7 @@ public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 
 			for (PanelSlot slot : PanelSlot.values()) {
 				CompoundTag panelTag = bet.getCompoundOrEmpty(CreateLang.asId(slot.name()));
-				if (panelTag.hasUUID("Freq"))
+				if (com.simibubi.create.foundation.utility.CreateNbtHelper.hasUUID(panelTag, "Freq"))
 					frequency = com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(panelTag, "Freq");
 			}
 

@@ -35,7 +35,7 @@ public class PalettesVariantEntry {
 			BlockBuilder<? extends Block, CreateRegistrate> builder =
 				REGISTRATE.block(pattern.createName(name), pattern.getBlockFactory())
 					.initialProperties(baseBlock)
-					.transform(pickaxeOnly());
+					.tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE);
 
 			ItemBuilder<BlockItem, ? extends BlockBuilder<? extends Block, CreateRegistrate>> itemBuilder =
 				builder.item();

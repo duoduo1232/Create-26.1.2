@@ -67,8 +67,7 @@ public class PackagerRenderer extends SmartBlockEntityRenderer<PackagerBlockEnti
 				.rotateYDegrees(facing.toYRot())
 				.translate(0, 2 / 16f, 0)
 				.scale(1.49f, 1.49f, 1.49f);
-			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(null, renderedBox, ItemDisplayContext.FIXED, false, ms, buffer, be.getLevel(), light,
-					overlay, 0);
+			com.simibubi.create.foundation.render.CreateItemRenderCompat.renderStatic(renderedBox, ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
 			ms.popPose();
 		}
 	}

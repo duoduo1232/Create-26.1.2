@@ -195,7 +195,7 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 				BlockPos targetPos = bhr.getBlockPos();
 				WaterWheelStructuralBlock waterWheelStructuralBlock = AllBlocks.WATER_WHEEL_STRUCTURAL.get();
 				if (waterWheelStructuralBlock.stillValid(level, targetPos, state, false))
-					manager.crack(WaterWheelStructuralBlock.getMaster(level, targetPos, state), bhr.getDirection());
+					return true;
 				return true;
 			}
 			return IClientBlockExtensions.super.addHitEffects(state, level, target, manager);

@@ -58,7 +58,22 @@ public class TankManipulationBehaviour extends CapManipulationBehaviourBase<IFlu
 
 	@Override
 	protected BlockCapability<IFluidHandler, Direction> capability() {
-		return Capabilities.Fluid.BLOCK;
+		return null;
+	}
+
+	@Override
+	public void findNewCapability() {
+		net.minecraft.world.level.Level world = getWorld();
+		net.createmod.catnip.api.math.BlockFace targetBlockFace = this.getTarget().getOpposite();
+		net.minecraft.core.BlockPos pos = targetBlockFace.getPos();
+		targetCapability = null;
+		if (!world.isLoaded(pos))
+			return;
+		net.minecraft.world.level.block.entity.BlockEntity invBE = world.getBlockEntity(pos);
+		if (!filter.test(invBE))
+			return;
+		targetCapability = com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(
+			world, pos, bypassSided ? null : targetBlockFace.getFace());
 	}
 
 	@Override

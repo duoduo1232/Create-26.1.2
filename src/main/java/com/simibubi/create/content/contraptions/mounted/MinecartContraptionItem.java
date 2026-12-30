@@ -211,7 +211,6 @@ public class MinecartContraptionItem extends Item {
 		}
 	}
 
-	@Override
 	public String getDescriptionId(ItemStack stack) {
 		return "item.create.minecart_contraption";
 	}
@@ -236,7 +235,7 @@ public class MinecartContraptionItem extends Item {
 			return;
 		if (player instanceof DeployerFakePlayer dfp && dfp.onMinecartContraption)
 			return;
-		Type type = cart.getMinecartType();
+		Type type = cart instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace ? Type.FURNACE : cart instanceof net.minecraft.world.entity.vehicle.minecart.MinecartChest ? Type.CHEST : Type.RIDEABLE;
 		if (type != Type.RIDEABLE && type != Type.FURNACE && type != Type.CHEST)
 			return;
 		List<Entity> passengers = cart.getPassengers();

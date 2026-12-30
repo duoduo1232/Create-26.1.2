@@ -47,4 +47,16 @@ public final class CreateValueIo {
 	public static void readLerped(net.createmod.catnip.api.animation.LerpedFloat f, CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		f.read(createInput(registries, tag), clientPacket);
 	}
+
+	public static net.minecraft.nbt.ListTag saveInventory(net.minecraft.world.entity.player.Inventory inv, HolderLookup.Provider registries) {
+		TagValueOutput out = createOutput(registries);
+		inv.save(out.list("Items", net.minecraft.world.ItemStackWithSlot.CODEC));
+		return out.buildResult().getListOrEmpty("Items");
+	}
+
+	public static void loadInventory(net.minecraft.world.entity.player.Inventory inv, net.minecraft.nbt.ListTag list, HolderLookup.Provider registries) {
+		CompoundTag wrapper = new CompoundTag();
+		wrapper.put("Items", list);
+		inv.load(createInput(registries, wrapper).listOrEmpty("Items", net.minecraft.world.ItemStackWithSlot.CODEC));
+	}
 }

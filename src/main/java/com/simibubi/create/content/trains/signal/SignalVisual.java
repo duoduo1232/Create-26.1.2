@@ -86,7 +86,7 @@ public class SignalVisual extends AbstractBlockEntityVisual<SignalBlockEntity> i
 				.translate(getVisualPosition());
 
 			if (isRedLight)
-				signalLight.light(LightCoordsUtil.FULL_BLOCK);
+				signalLight.light(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT);
 
 			signalLight.setChanged();
 

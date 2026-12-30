@@ -161,7 +161,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		tag.put("HiddenCategories", NBTHelper.writeCompoundList(hiddenCategoriesByPlayer.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
 			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(c, "Id", e.getKey());
-			c.putIntArray("Indices", e.getValue());
+			c.putIntArray("Indices", e.getValue().stream().mapToInt(Integer::intValue).toArray());
 			return c;
 		}));
 
@@ -179,7 +179,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		hiddenCategoriesByPlayer.clear();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("HiddenCategories"),
-			c -> hiddenCategoriesByPlayer.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"), IntStream.of(c.getIntArray("Indices"))
+			c -> hiddenCategoriesByPlayer.put(com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(c, "Id"), IntStream.of(c.getIntArray("Indices").orElse(new int[0]))
 				.boxed()
 				.toList()));
 

@@ -297,6 +297,16 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 	}
 
 	@Override
+	public int getSeaLevel() {
+		return level.getSeaLevel();
+	}
+
+	@Override
+	public net.minecraft.world.level.border.WorldBorder getWorldBorder() {
+		return level.getWorldBorder();
+	}
+
+	@Override
 	public int getHeight() {
 		return height;
 	}
@@ -462,7 +472,24 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, net
 		return net.minecraft.world.level.storage.LevelData.RespawnData.DEFAULT;
 	}
 
-	public void levelEvent(@Nullable Player player, int type, BlockPos pos, int data) {
+	@Override
+	public void setRespawnData(net.minecraft.world.level.storage.LevelData.RespawnData respawnData) {
+	}
+
+	@Override
+	public void explode(@Nullable net.minecraft.world.entity.Entity source, @Nullable net.minecraft.world.damagesource.DamageSource damageSource, @Nullable net.minecraft.world.level.ExplosionDamageCalculator damageCalculator, double x, double y, double z, float radius, boolean fire, ExplosionInteraction explosionInteraction, net.minecraft.core.particles.ParticleOptions smallExplosionParticles, net.minecraft.core.particles.ParticleOptions largeExplosionParticles, net.minecraft.util.random.WeightedList<net.minecraft.core.particles.ExplosionParticleInfo> blockParticles, Holder<SoundEvent> explosionSound) {
+	}
+
+	@Override
+	public void playSeededSound(@Nullable Entity except, double x, double y, double z, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed) {
+	}
+
+	@Override
+	public void playSeededSound(@Nullable Entity except, Entity entity, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed) {
+	}
+
+	@Override
+	public void levelEvent(@Nullable Entity entity, int type, BlockPos pos, int data) {
 	}
 
 	@Override

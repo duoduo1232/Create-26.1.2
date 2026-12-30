@@ -224,6 +224,11 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 		return (RecipeType<? extends Recipe<I>>) type;
 	}
 
+	@Override
+	public boolean showNotification() {
+		return false;
+	}
+
 	public IRecipeTypeInfo getTypeInfo() {
 		return typeInfo;
 	}

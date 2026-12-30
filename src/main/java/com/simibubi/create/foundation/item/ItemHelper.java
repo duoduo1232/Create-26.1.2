@@ -124,8 +124,7 @@ public class ItemHelper {
 		Ingredients:
 		for (Ingredient igd : recipeIngredients) {
 			for (Pair<Ingredient, MutableInt> pair : actualIngredients) {
-				ItemStack[] stacks1 = pair.getFirst()
-					.getItems();
+				ItemStack[] stacks1 = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getItems(pair.getFirst());
 				ItemStack[] stacks2 = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getItems(igd);
 				if (stacks1.length != stacks2.length)
 					continue;
@@ -318,7 +317,7 @@ public class ItemHelper {
 	}
 
 	public static void fillItemStackHandler(ItemContainerContents contents, ItemStackHandler inv) {
-		List<ItemStack> itemStacks = contents.stream().toList();
+		List<ItemStack> itemStacks = contents.nonEmptyItemCopyStream().toList();
 
 		for (int i = 0; i < itemStacks.size(); i++) {
 			inv.setStackInSlot(i, itemStacks.get(i));

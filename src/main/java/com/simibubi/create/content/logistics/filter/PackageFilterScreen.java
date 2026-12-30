@@ -52,7 +52,6 @@ public class PackageFilterScreen extends AbstractFilterScreen<PackageFilterMenu>
 		setFocused(addressBox);
 	}
 
-	@Override
 	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 

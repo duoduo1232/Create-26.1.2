@@ -54,7 +54,6 @@ public class BacktankItem extends BaseArmorItem {
 			.useOn(ctx);
 	}
 
-	@Override
 	public boolean isEnchantable(ItemStack p_77616_1_) {
 		return true;
 	}

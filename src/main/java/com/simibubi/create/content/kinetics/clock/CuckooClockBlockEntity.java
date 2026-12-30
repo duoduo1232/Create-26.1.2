@@ -73,7 +73,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 			return;
 
 
-		boolean isNatural = level.dimensionType().natural();
+		boolean isNatural = level.dimension() == net.minecraft.world.level.Level.OVERWORLD;
 		int dayTime = (int) ((level.getOverworldClockTime() * (isNatural ? 1 : 24)) % 24000);
 		int hours = (dayTime / 1000 + 6) % 24;
 		int minutes = (dayTime % 1000) * 60 / 1000;
@@ -149,7 +149,7 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 						playSound(SoundEvents.CHEST_OPEN, 1 / 16f, 2f);
 					if (value == phase) {
 						if (animationType == Animation.PIG)
-							playSound(SoundEvents.PIG_AMBIENT, 1 / 4f, 1f);
+							playSound(SoundEvents.PIG_SADDLE.value(), 1 / 4f, 1f);
 						else
 							playSound(SoundEvents.CREEPER_HURT, 1 / 4f, 3f);
 					}

@@ -40,7 +40,6 @@ public class DivingHelmetItem extends BaseArmorItem {
 		return super.supportsEnchantment(stack, enchantment);
 	}
 
-	@Override
 	public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
 		if (enchantment.is(Enchantments.AQUA_AFFINITY))
 			return 1;

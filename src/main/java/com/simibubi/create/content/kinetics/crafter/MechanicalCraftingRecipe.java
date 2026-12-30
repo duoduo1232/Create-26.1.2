@@ -27,7 +27,12 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 
 	public MechanicalCraftingRecipe(String groupIn, CraftingBookCategory category,
 									ShapedRecipePattern pattern, ItemStack recipeOutputIn, boolean acceptMirrored) {
-		super(groupIn, category, pattern, recipeOutputIn, acceptMirrored);
+		super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+			new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, groupIn),
+			pattern,
+			recipeOutputIn.isEmpty()
+				? new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.BARRIER)
+				: net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(recipeOutputIn));
 		this.acceptMirrored = acceptMirrored;
 	}
 
@@ -52,17 +57,18 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 
 	// From ShapedRecipe
 	private boolean matchesSpecific(CraftingInput input, int p_77573_2_, int p_77573_3_) {
-		NonNullList<Ingredient> ingredients = getIngredients();
+		java.util.List<java.util.Optional<Ingredient>> ingredients = getIngredients();
 		int width = getWidth();
 		int height = getHeight();
 		for (int i = 0; i < input.width(); ++i) {
 			for (int j = 0; j < input.height(); ++j) {
 				int k = i - p_77573_2_;
 				int l = j - p_77573_3_;
-				Ingredient ingredient = Ingredient.EMPTY;
+				java.util.Optional<Ingredient> ingredient = java.util.Optional.empty();
 				if (k >= 0 && l >= 0 && k < width && l < height)
 					ingredient = ingredients.get(k + l * width);
-				if (!ingredient.test(input.getItem(i + j * input.width())))
+				ItemStack slotStack = input.getItem(i + j * input.width());
+				if (ingredient.isPresent() ? !ingredient.get().test(slotStack) : !slotStack.isEmpty())
 					return false;
 			}
 		}
@@ -91,7 +97,7 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 
 	public static class Serializer {
 		public static final MapCodec<MechanicalCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-			RecipeSerializer.SHAPED_RECIPE.codec().forGetter(t -> t),
+			ShapedRecipe.MAP_CODEC.forGetter(t -> t),
 			Codec.BOOL.fieldOf("accept_mirrored").forGetter(MechanicalCraftingRecipe::acceptsMirrored)
 		).apply(instance, MechanicalCraftingRecipe::fromShaped));
 

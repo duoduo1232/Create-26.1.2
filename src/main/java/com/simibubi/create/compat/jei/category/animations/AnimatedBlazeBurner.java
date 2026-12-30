@@ -40,21 +40,21 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 
 		blockElement(AllBlocks.BLAZE_BURNER.getDefaultState()).atLocal(0, 1.65f, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		PartialModel blaze =
 			heatLevel == HeatLevel.SEETHING ? AllPartialModels.BLAZE_SUPER : AllPartialModels.BLAZE_ACTIVE;
 		PartialModel rods2 = heatLevel == HeatLevel.SEETHING ? AllPartialModels.BLAZE_BURNER_SUPER_RODS_2
 			: AllPartialModels.BLAZE_BURNER_RODS_2;
 
-		blockElement(blaze).atLocal(1, 1.8, 1)
+		blockElement(blaze).atLocal(1f, 1.8f, 1f)
 			.rotate(0, 180, 0)
 			.scale(scale)
-			.render(graphics);
-		blockElement(rods2).atLocal(1, 1.7 + offset, 1)
+			.submit(graphics);
+		blockElement(rods2).atLocal(1f, (float) (1.7 + offset), 1f)
 			.rotate(0, 180, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		matrixStack.scale(scale, -scale, scale);
 		matrixStack.translate(0, -1.8, 0);

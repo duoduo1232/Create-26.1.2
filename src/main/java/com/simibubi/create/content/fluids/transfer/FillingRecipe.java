@@ -68,13 +68,13 @@ public class FillingRecipe extends StandardProcessingRecipe<SingleRecipeInput> i
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public Component getDescriptionForAssembly() {
-		List<FluidStack> matchingFluidStacks = Arrays.asList(fluidIngredients.get(0)
-			.getFluids());
-		if (matchingFluidStacks.size() == 0) {
+		java.util.List<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> matchingFluidStacks = fluidIngredients.get(0)
+			.ingredient().fluids();
+		if (matchingFluidStacks.isEmpty()) {
             return Component.literal("Invalid");
         }
 		return CreateLang.translateDirect("recipe.assembly.spout_filling_fluid",
-			matchingFluidStacks.get(0).getHoverName().getString());
+			new FluidStack(matchingFluidStacks.get(0).value(), 1000).getHoverName().getString());
 	}
 
 	@Override

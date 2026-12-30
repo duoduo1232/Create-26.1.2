@@ -45,7 +45,6 @@ public class TableClothModel extends BakedModelWrapperWithData {
 		CORNERS.clear();
 	}
 
-	@Override
 	public boolean useAmbientOcclusion() {
 		return false;
 	}

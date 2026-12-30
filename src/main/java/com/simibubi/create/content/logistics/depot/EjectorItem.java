@@ -43,8 +43,8 @@ public class EjectorItem extends BlockItem {
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState state, Level world, BlockPos pos,
-		Player p_195938_4_) {
+	public boolean canDestroyBlock(ItemStack _s, BlockState state, Level world, BlockPos pos,
+		net.minecraft.world.entity.LivingEntity p_195938_4_) {
 		return !p_195938_4_.isShiftKeyDown();
 	}
 

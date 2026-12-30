@@ -161,7 +161,6 @@ public class ToolboxInventory extends ItemStackHandler {
 		return insertItem;
 	}
 
-	@Override
 	public @NotNull CompoundTag serializeNBT(@NotNull HolderLookup.Provider registries) {
 		net.minecraft.world.level.storage.TagValueOutput _out = com.simibubi.create.foundation.utility.CreateValueIo.createOutput(registries);
 		super.serialize(_out);
@@ -178,7 +177,6 @@ public class ToolboxInventory extends ItemStackHandler {
 		super.onContentsChanged(slot);
 	}
 
-	@Override
 	public void deserializeNBT(@NotNull HolderLookup.Provider registries, CompoundTag nbt) {
 		filters = com.simibubi.create.foundation.utility.CreateNbtHelper.readItemList(nbt.getListOrEmpty("Compartments"), registries);
 		if (filters.size() != 8) {

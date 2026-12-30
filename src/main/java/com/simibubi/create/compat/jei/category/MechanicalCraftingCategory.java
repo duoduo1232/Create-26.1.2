@@ -131,7 +131,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 
 		int amount = 0;
 		for (Ingredient ingredient : com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe)) {
-			if (Ingredient.EMPTY == ingredient)
+			if (ingredient.isEmpty())
 				continue;
 			amount++;
 		}
@@ -160,13 +160,13 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 			if (ingredient != null) {
 				Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
 				modelViewStack.pushMatrix();
-				RenderSystem.applyModelViewMatrix();
+				// applyModelViewMatrix removed
 				Minecraft minecraft = Minecraft.getInstance();
 				Font font = getFontRenderer(minecraft, ingredient);
 				graphics.item(ingredient, 0, 0);
 				graphics.itemDecorations(font, ingredient, 0, 0, null);
 				modelViewStack.popMatrix();
-				RenderSystem.applyModelViewMatrix();
+				// applyModelViewMatrix removed
 			}
 
 			matrixStack.popPose();

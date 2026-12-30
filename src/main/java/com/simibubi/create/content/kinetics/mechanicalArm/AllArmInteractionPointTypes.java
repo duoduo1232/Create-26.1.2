@@ -518,7 +518,8 @@ public class AllArmInteractionPointTypes {
 			BlockEntity blockEntity = level.getBlockEntity(pos);
 			if (!(blockEntity instanceof CampfireBlockEntity campfireBE))
 				return stack;
-			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = campfireBE.getCookableRecipe(stack);
+			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = com.simibubi.create.foundation.recipe.CreateRecipeCompat.getRecipeFor(
+				level, net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING, new net.minecraft.world.item.crafting.SingleRecipeInput(stack));
 			if (recipe.isEmpty())
 				return stack;
 			if (simulate) {
@@ -536,8 +537,8 @@ public class AllArmInteractionPointTypes {
 				return remainder;
 			}
 			ItemStack remainder = stack.copy();
-			campfireBE.placeFood(null, remainder, recipe.get().value()
-				.getCookingTime());
+			if (level instanceof net.minecraft.server.level.ServerLevel _sl)
+				campfireBE.placeFood(_sl, null, remainder);
 			return remainder;
 		}
 	}

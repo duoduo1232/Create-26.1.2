@@ -20,6 +20,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -41,7 +43,7 @@ public class BlockEntityRenderHelper {
 			if (VisualizationManager.supportsVisualization(realLevel) && VisualizationHelper.skipVanillaRender(blockEntity))
 				continue;
 
-			BlockEntityRenderer<BlockEntity> renderer = Minecraft.getInstance()
+			BlockEntityRenderer<BlockEntity, ?> renderer = Minecraft.getInstance()
 				.getBlockEntityRenderDispatcher()
 				.getRenderer(blockEntity);
 			if (renderer == null) {
@@ -66,7 +68,7 @@ public class BlockEntityRenderHelper {
 					light = realLevelLight;
 				}
 
-				renderer.render(blockEntity, pt, ms, buffer, light, OverlayTexture.NO_OVERLAY);
+				submitVirtual(renderer, blockEntity, pt, ms, light);
 
 			} catch (Exception e) {
 				// Prevent this BE from causing more issues in the future.
@@ -83,6 +85,22 @@ public class BlockEntityRenderHelper {
 		if (renderLevel != null) {
 			renderLevel.resetExternalLight();
 		}
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static void submitVirtual(BlockEntityRenderer renderer, BlockEntity blockEntity, float pt, PoseStack ms, int light) {
+		Minecraft mc = Minecraft.getInstance();
+		BlockEntityRenderState state = renderer.createRenderState();
+		if (state == null)
+			return;
+		renderer.extractRenderState(blockEntity, state, pt, mc.gameRenderer.getMainCamera().position(), null);
+		state.lightCoords = light;
+		CameraRenderState cameraState = mc.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+		if (cameraState == null) {
+			cameraState = new CameraRenderState();
+			cameraState.pos = mc.gameRenderer.getMainCamera().position();
+		}
+		renderer.submit(state, ms, mc.gameRenderer.getSubmitNodeStorage(), cameraState);
 	}
 
 	private static BlockPos getLightPos(@Nullable Matrix4f lightTransform, BlockPos contraptionPos) {

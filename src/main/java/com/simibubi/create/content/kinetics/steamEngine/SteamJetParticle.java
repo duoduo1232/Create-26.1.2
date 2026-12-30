@@ -39,7 +39,7 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 	}
 
 	@Override
-	protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
+	public net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
 		return net.minecraft.client.particle.SingleQuadParticle.Layer.OPAQUE_TERRAIN;
 	}
 

@@ -23,7 +23,6 @@ public class CopycatBarsModel extends CopycatModel {
 		super(originalModel);
 	}
 
-	@Override
 	public boolean useAmbientOcclusion() {
 		return false;
 	}
@@ -33,7 +32,7 @@ public class CopycatBarsModel extends CopycatModel {
 											  ModelData wrappedData, RenderType renderType) {
 		BlockStateModel model = getModelOf(material);
 		List<BakedQuad> superQuads =com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(originalModel, side, rand);
-		TextureAtlasSprite targetSprite = model.getParticleIcon(wrappedData);
+		TextureAtlasSprite targetSprite = model.particleMaterial().sprite();
 
 		boolean vertical = state.getValue(CopycatPanelBlock.FACING)
 			.getAxis() == Axis.Y;

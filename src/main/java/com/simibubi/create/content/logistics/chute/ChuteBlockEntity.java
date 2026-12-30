@@ -88,7 +88,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	VersionedInventoryTrackerBehaviour invVersionTracker;
 
-	private final EnumMap<Direction, BlockCapabilityCache<IItemHandler, @Nullable Direction>> capCaches = new EnumMap<>(Direction.class);
+	private final EnumMap<Direction, BlockCapabilityCache<net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource>, @Nullable Direction>> capCaches = new EnumMap<>(Direction.class);
 
 	public ChuteBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -508,19 +508,21 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		}
 		if (capCaches.get(side) == null) {
 			if (level instanceof ServerLevel serverLevel) {
-				BlockCapabilityCache<IItemHandler, @Nullable Direction> cache = BlockCapabilityCache.create(
+				BlockCapabilityCache<net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource>, @Nullable Direction> cache = BlockCapabilityCache.create(
 						Capabilities.Item.BLOCK,
 						serverLevel,
 						pos,
 						side.getOpposite()
 				);
 				capCaches.put(side, cache);
-				return cache.getCapability();
+				var _res = cache.getCapability();
+				return _res != null ? com.simibubi.create.foundation.capability.CreateLegacyCaps.wrap(_res) : null;
 			} else {
 				return com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, pos, side.getOpposite());
 			}
 		} else {
-			return capCaches.get(side).getCapability();
+			var _res = capCaches.get(side).getCapability();
+			return _res != null ? com.simibubi.create.foundation.capability.CreateLegacyCaps.wrap(_res) : null;
 		}
 	}
 

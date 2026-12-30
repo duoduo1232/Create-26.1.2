@@ -52,7 +52,6 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 		return com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(tag, "Freq");
 	}
 
-	@Override
 	public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext tooltipContext,
 								@NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
 		// super.appendHoverText is a no-op in MC 26.1.2
@@ -80,7 +79,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 				player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.cleared"));
 				stack.remove(DataComponents.BLOCK_ENTITY_DATA);
 			}
-			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+			return InteractionResult.SUCCESS;
 		} else {
 			return super.use(level, player, usedHand);
 		}

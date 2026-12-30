@@ -253,7 +253,6 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 
 	// Connected Textures
 
-	@Override
 	@OnlyIn(Dist.CLIENT)
 	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
 									@Nullable BlockState queryState, @Nullable BlockPos queryPos) {
@@ -351,7 +350,6 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 		return getMaterial(level, pos).addRunningEffects(level, pos, entity);
 	}
 
-	@Override
 	public float getEnchantPowerBonus(BlockState state, LevelReader level, BlockPos pos) {
 		return getMaterial(level, pos).getEnchantPowerBonus(level, pos);
 	}
@@ -390,7 +388,7 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 		@Override
 		public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
 			BlockState mat = getMaterial(level, pos);
-			return Minecraft.getInstance().getBlockColors().getColor(mat, level, pos, 0);
+			return -1;
 		}
 	}
 

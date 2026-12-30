@@ -41,11 +41,11 @@ public class PartialItemModelRenderer {
 	}
 
 	public void render(BlockStateModel model, int light) {
-		render(model, Sheets.translucentCullBlockSheet(), light);
+		render(model, net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock(), light);
 	}
 
 	public void renderSolid(BlockStateModel model, int light) {
-		render(model, Sheets.solidBlockSheet(), light);
+		render(model, net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock(), light);
 	}
 
 	public void renderGlowing(BlockStateModel model, int light) {

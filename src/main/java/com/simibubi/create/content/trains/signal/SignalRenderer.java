@@ -41,7 +41,7 @@ public class SignalRenderer extends SafeBlockEntityRenderer<SignalBlockEntity> {
 		float renderTime = AnimationTickHolder.getRenderTime();
 		if (signalState.isRedLight(renderTime))
 			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SIGNAL_ON, blockState)
-				.light(LightCoordsUtil.FULL_BLOCK)
+				.light(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT)
 				.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 		else
 			com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.SIGNAL_OFF, blockState)

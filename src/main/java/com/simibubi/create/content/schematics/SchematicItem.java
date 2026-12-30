@@ -67,7 +67,6 @@ public class SchematicItem extends Item {
 		return blueprint;
 	}
 
-	@Override
 	@OnlyIn(value = Dist.CLIENT)
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
 		if (stack.has(AllDataComponents.SCHEMATIC_FILE)) {

@@ -393,9 +393,9 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		if (filter != null && filter.isRecipeFilter())
 			filter = null; // Do not test spout outputs against the recipe filter
 
-		IItemHandler targetInv = be == null ? null
-			: com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, be.getBlockPos(), direction.getOpposite())
-			.orElse(inserter == null ? null : inserter.getInventory());
+		IItemHandler _foundInv = be == null ? null
+			: com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, be.getBlockPos(), direction.getOpposite());
+		IItemHandler targetInv = _foundInv != null ? _foundInv : (inserter == null ? null : inserter.getInventory());
 
 		IFluidHandler targetTank = be == null ? null
 			: com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, be.getBlockPos(), direction.getOpposite());
@@ -544,9 +544,9 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 			InvManipulationBehaviour inserter =
 				be == null ? null : BlockEntityBehaviour.get(level, be.getBlockPos(), InvManipulationBehaviour.TYPE);
-			IItemHandler targetInv = be == null ? null
-				: com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, be.getBlockPos(), direction.getOpposite())
-				.orElse(inserter == null ? null : inserter.getInventory());
+			IItemHandler _foundInv = be == null ? null
+				: com.simibubi.create.foundation.capability.CreateLegacyCaps.getItemHandler(level, be.getBlockPos(), direction.getOpposite());
+			IItemHandler targetInv = _foundInv != null ? _foundInv : (inserter == null ? null : inserter.getInventory());
 			IFluidHandler targetTank = be == null ? null
 				: com.simibubi.create.foundation.capability.CreateLegacyCaps.getFluidHandler(level, be.getBlockPos(), direction.getOpposite());
 			boolean externalTankNotPresent = targetTank == null;

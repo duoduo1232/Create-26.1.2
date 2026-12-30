@@ -41,7 +41,6 @@ public class BeltModel extends DelegateBlockStateModel {
 		return AllSpriteShifts.ANDESITE_CASING.getOriginal();
 	}
 
-	@Override
 	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData extraData, RenderType renderType) {
 		// Remove deprecated super.getQuads / getParticleIcon calls on DelegateBlockStateModel
 		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new ArrayList<>();
@@ -51,7 +50,8 @@ public class BeltModel extends DelegateBlockStateModel {
 			quads.addAll(_p.getQuads(side));
 		}
 
-		if (brassCasing)
+		CasingType type = extraData.get(CASING_PROPERTY);
+		if (type == null || type == CasingType.NONE || type == CasingType.BRASS)
 			return quads;
 
 		for (int i = 0; i < quads.size(); i++) {
@@ -60,8 +60,7 @@ public class BeltModel extends DelegateBlockStateModel {
 			if (original != SPRITE_SHIFT.getOriginal())
 				continue;
 
-			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(newQuad);
+			int[] vertexData = BakedQuadHelper.toVertices(quad);
 
 			for (int vertex = 0; vertex < 4; vertex++) {
 				float u = BakedQuadHelper.getU(vertexData, vertex);
@@ -70,7 +69,7 @@ public class BeltModel extends DelegateBlockStateModel {
 				BakedQuadHelper.setV(vertexData, vertex, SPRITE_SHIFT.getTargetV(v));
 			}
 
-			quads.set(i, newQuad);
+			quads.set(i, BakedQuadHelper.cloneWithCustomGeometry(quad, vertexData));
 		}
 
 		return quads;

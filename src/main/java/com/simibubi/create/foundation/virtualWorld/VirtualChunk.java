@@ -61,7 +61,6 @@ public class VirtualChunk extends LevelChunk {
 //		});
 	}
 
-	@Override
 	@Nullable
 	public BlockState setBlockState(BlockPos pos, BlockState state, boolean isMoving) {
 		return null;
@@ -141,7 +140,6 @@ public class VirtualChunk extends LevelChunk {
 	public void setAllReferences(Map<Structure, LongSet> structureReferencesMap) {
 	}
 
-	@Override
 	public void setUnsaved(boolean unsaved) {
 	}
 

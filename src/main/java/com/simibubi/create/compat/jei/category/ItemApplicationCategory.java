@@ -39,13 +39,7 @@ public class ItemApplicationCategory extends CreateRecipeCategory<ItemApplicatio
 
 		builder.addSlot(RecipeIngredientRole.INPUT, 51, 5)
 				.setBackground(getRenderedSlot(), -1, -1)
-				.addIngredients(recipe.getRequiredHeldItem())
-				.addTooltipCallback(
-					recipe.shouldKeepHeldItem()
-						? (view, tooltip) -> tooltip.add(1, CreateLang.translateDirect("recipe.deploying.not_consumed")
-							.withStyle(ChatFormatting.GOLD))
-						: (view, tooltip) -> {}
-				);
+				.addIngredients(recipe.getRequiredHeldItem());
 
 		List<ProcessingOutput> results = recipe.getRollableResults();
 		boolean single = results.size() == 1;

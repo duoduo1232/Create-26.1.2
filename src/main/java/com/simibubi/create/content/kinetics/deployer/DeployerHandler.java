@@ -98,6 +98,11 @@ public class DeployerHandler {
 		}
 
 		@Override
+		public net.minecraft.world.DifficultyInstance getCurrentDifficultyAt(BlockPos pos) {
+			return ((ServerLevel) level).getCurrentDifficultyAt(pos);
+		}
+
+		@Override
 		public BlockHitResult clip(ClipContext context) {
 			rayMode = true;
 			BlockHitResult rayTraceBlocks = super.clip(context);
@@ -404,7 +409,7 @@ public class DeployerHandler {
 			world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
 			world.setBlock(posUp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
 		} else {
-			if (!blockstate.onDestroyedByPlayer(world, pos, player, stack, canHarvest, world.getFluidState(pos)))
+			if (!blockstate.onDestroyedByPlayer(world, pos, player, player.getMainHandItem(), canHarvest, world.getFluidState(pos)))
 				return true;
 		}
 

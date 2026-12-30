@@ -42,9 +42,9 @@ public class AnimatedPress extends AnimatedKinetics {
 
 		if (basin)
 			blockElement(AllBlocks.BASIN.getDefaultState())
-					.atLocal(0, 1.65, 0)
+					.atLocal(0f, 1.65f, 0f)
 					.scale(scale)
-					.render(graphics);
+					.submit(graphics);
 
 		matrixStack.popPose();
 	}

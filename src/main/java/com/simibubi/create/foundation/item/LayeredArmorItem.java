@@ -23,35 +23,11 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 public interface LayeredArmorItem extends CustomRenderedArmorItem {
 	@OnlyIn(Dist.CLIENT)
-	@SuppressWarnings({"unchecked", "rawtypes"})
 	@Override
 	default void renderArmorPiece(HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack,
 								  MultiBufferSource bufferSource, LivingEntity entity, EquipmentSlot slot, int light,
 								  HumanoidModel<?> originalModel, ItemStack stack) {
-		if (!(stack.getItem() instanceof BaseArmorItem item)) {
-			return;
-		}
-		if (!item.canEquip(stack, slot, entity)) {
-			return;
-		}
-
-		HumanoidArmorLayerAccessor accessor = (HumanoidArmorLayerAccessor) layer;
-		Map<String, Identifier> locationCache = HumanoidArmorLayerAccessor.create$getArmorLocationCache();
-		boolean glint = stack.hasFoil();
-
-		HumanoidModel<?> innerModel = accessor.create$getInnerModel();
-		layer.getParentModel().copyPropertiesTo((HumanoidModel) innerModel);
-		accessor.create$callSetPartVisibility(innerModel, slot);
-		String locationStr2 = getArmorTextureLocation(entity, slot, stack, 2);
-		Identifier location2 = locationCache.computeIfAbsent(locationStr2, Identifier::parse);
-		renderModel(poseStack, bufferSource, light, item, innerModel, glint, -1, location2);
-
-		HumanoidModel<?> outerModel = accessor.create$getOuterModel();
-		layer.getParentModel().copyPropertiesTo((HumanoidModel) outerModel);
-		accessor.create$callSetPartVisibility(outerModel, slot);
-		String locationStr1 = getArmorTextureLocation(entity, slot, stack, 1);
-		Identifier location1 = locationCache.computeIfAbsent(locationStr1, Identifier::parse);
-		renderModel(poseStack, bufferSource, light, item, outerModel, glint, -1, location1);
+		// MC 26.1.2 handles layered armor textures via data-driven EquipmentAssets and RenderStates.
 	}
 
 	// from HumanoidArmorLayer.renderModel

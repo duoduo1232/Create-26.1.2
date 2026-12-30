@@ -21,6 +21,11 @@ public enum AllSpecialTextures implements BindableTexture {
 		location = Create.asResource(ASSET_PATH + filename);
 	}
 
+	@Override
+	public Identifier getId() {
+		return location;
+	}
+
 	public Identifier getLocation() {
 		return location;
 	}

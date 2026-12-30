@@ -86,7 +86,6 @@ public class LinkedControllerScreen extends AbstractSimiContainerScreen<LinkedCo
 		super.containerTick();
 	}
 
-	@Override
 	protected void renderTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		if (!menu.getCarried()
 			.isEmpty() || this.hoveredSlot == null || hoveredSlot.container == menu.playerInventory) {

@@ -362,7 +362,7 @@ public class RadialToolboxMenu extends com.simibubi.create.foundation.gui.Create
 	public boolean keyPressed(int code, int scanCode, int modifiers) {
 		KeyMapping[] hotbarBinds = minecraft.options.keyHotbarSlots;
 		for (int i = 0; i < hotbarBinds.length && i < 8; i++) {
-			if (hotbarBinds[i].matches(code, scanCode)) {
+			if (hotbarBinds[i].matches(new net.minecraft.client.input.KeyEvent(code, scanCode, 0))) {
 
 				if (state == State.SELECT_ITEM || state == State.SELECT_ITEM_UNEQUIP) {
 					ToolboxInventory inv = selectedBox.inventory;

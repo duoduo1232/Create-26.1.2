@@ -31,11 +31,11 @@ public class PostboxRenderer extends SmartBlockEntityRenderer<PostboxBlockEntity
 
 		CreateSuperByteBuffer sbb = com.simibubi.create.foundation.render.CreateCachedBuffers.partial(AllPartialModels.POSTBOX_FLAG, blockEntity.getBlockState());
 
-		sbb.light(light)
-			.overlay(overlay)
-			.rotateCentered(Mth.DEG_TO_RAD * (180 - blockEntity.getBlockState()
+		sbb.rotateCentered(Mth.DEG_TO_RAD * (180 - blockEntity.getBlockState()
 				.getValue(PostboxBlock.FACING)
-				.toYRot()), Axis.YP);
+				.toYRot()), Axis.YP)
+			.light(light)
+			.overlay(overlay);
 
 		transformFlag(sbb, blockEntity, partialTicks);
 

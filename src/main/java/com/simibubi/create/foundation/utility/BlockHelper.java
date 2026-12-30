@@ -283,8 +283,7 @@ public class BlockHelper {
 		int idx = chunk.getSectionIndex(target.getY());
 		LevelChunkSection chunksection = chunk.getSection(idx);
 		if (chunksection == null) {
-			chunksection = new LevelChunkSection(world.registryAccess()
-				.lookupOrThrow(Registries.BIOME));
+			chunksection = new LevelChunkSection(net.minecraft.world.level.chunk.PalettedContainerFactory.create(world.registryAccess()));
 			chunk.getSections()[idx] = chunksection;
 		}
 		BlockState old = chunksection.setBlockState(SectionPos.sectionRelative(target.getX()),

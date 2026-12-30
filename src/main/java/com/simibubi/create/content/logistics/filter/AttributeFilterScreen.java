@@ -199,7 +199,6 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
 			referenceItemChanged(stackInSlot);
 	}
 
-	@Override
 	protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
 			if (this.hoveredSlot.index == 37) {

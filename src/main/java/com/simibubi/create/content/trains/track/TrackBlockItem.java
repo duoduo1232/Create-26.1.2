@@ -140,7 +140,7 @@ public class TrackBlockItem extends BlockItem {
 			player.sendOverlayMessage(CreateLang.translateDirect("track.selection_cleared"));
 			stack.remove(AllDataComponents.TRACK_CONNECTING_FROM);
 		}
-		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 
 	public BlockState getPlacementState(UseOnContext pContext) {

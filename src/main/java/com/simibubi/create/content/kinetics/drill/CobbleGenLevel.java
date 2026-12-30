@@ -46,10 +46,8 @@ public class CobbleGenLevel extends WrappedLevel {
 	@Override
 	public void scheduleTick(BlockPos pos, Fluid fluid, int delay, TickPriority priority) {}
 
-	@Override
 	public void levelEvent(int type, BlockPos pos, int data) {}
 
-	@Override
 	public void levelEvent(Player player, int type, BlockPos pos, int data) {}
 
 	@Override

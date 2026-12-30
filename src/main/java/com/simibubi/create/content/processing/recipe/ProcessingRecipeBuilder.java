@@ -124,7 +124,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	// Datagen shortcuts
 
 	public S require(TagKey<Item> tag) {
-		return require(Ingredient.of(tag));
+		return require(Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(tag)));
 	}
 
 	public S require(ItemLike item) {
@@ -147,7 +147,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	}
 
 	public S require(TagKey<Fluid> fluidTag, int amount) {
-		return require(SizedFluidIngredient.of(fluidTag, amount));
+		return require(new SizedFluidIngredient(net.neoforged.neoforge.fluids.crafting.FluidIngredient.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getOrThrow(fluidTag)), amount));
 	}
 
 	public S require(SizedFluidIngredient ingredient) {

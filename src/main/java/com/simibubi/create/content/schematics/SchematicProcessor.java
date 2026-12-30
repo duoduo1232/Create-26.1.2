@@ -47,10 +47,10 @@ public class SchematicProcessor extends StructureProcessor {
 	@Override
 	public StructureTemplate.StructureEntityInfo processEntity(LevelReader world, BlockPos pos, StructureTemplate.StructureEntityInfo rawInfo,
 			StructureTemplate.StructureEntityInfo info, StructurePlaceSettings settings, StructureTemplate template) {
-		return EntityType.by(info.nbt).flatMap(type -> {
+		return EntityType.by(com.simibubi.create.foundation.utility.CreateValueIo.createInput(world.registryAccess(), info.nbt)).flatMap(type -> {
 			if (world instanceof Level) {
-				Entity e = type.create((Level) world);
-				if (e != null && !e.onlyOpCanSetNbt()) {
+				Entity e = type.create((Level) world, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+				if (e != null && true) {
 					return Optional.of(info);
 				}
 			}

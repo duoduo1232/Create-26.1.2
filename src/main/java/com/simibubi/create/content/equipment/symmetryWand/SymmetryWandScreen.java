@@ -146,8 +146,8 @@ public class SymmetryWandScreen extends com.simibubi.create.foundation.gui.Creat
 		ms.mulPose(Axis.of(new Vector3f(.3f, 1f, 0f)).rotationDegrees(-22.5f));
 		currentElement.applyModelTransform(ms);
 		// RenderSystem.multMatrix(ms.peek().getModel());
-		GuiGameElement.of(currentElement.getModel())
-			.render(graphics);
+		GuiGameElement.of(wand)
+			.submit(graphics);
 
 		ms.popPose();
 	}

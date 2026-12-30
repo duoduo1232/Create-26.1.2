@@ -134,7 +134,10 @@ public class AllMountedDispenseItemBehaviors {
 	private static final MountedDispenseBehavior POTIONS = new MountedProjectileDispenseBehavior() {
 		@Override
 		protected Projectile getProjectile(Level level, double x, double y, double z, ItemStack stack, Direction facing) {
-			AbstractThrownPotion potion = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion(level, x, y, z);
+			AbstractThrownPotion potion = net.minecraft.world.entity.EntityType.SPLASH_POTION.create(level, net.minecraft.world.entity.EntitySpawnReason.DISPENSER);
+			if (potion == null)
+				return null;
+			potion.setPos(x, y, z);
 			potion.setItem(stack); // copies item
 			return potion;
 		}

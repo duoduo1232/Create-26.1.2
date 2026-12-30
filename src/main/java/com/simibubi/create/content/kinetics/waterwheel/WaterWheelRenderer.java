@@ -63,7 +63,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 	@Override
 	protected CreateSuperByteBuffer getRotatedModel(T be, BlockState state) {
 		ModelKey key = new ModelKey(large, state, be.material);
-		return SuperByteBufferCache.getInstance().get(WATER_WHEEL, key, () -> {
+		return CreateSuperByteBuffer.wrap(SuperByteBufferCache.getInstance().get(WATER_WHEEL, key, () -> {
 			BlockStateModel model = generateModel(key);
 			BlockState state1 = key.state();
 			Direction dir;
@@ -74,7 +74,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 			}
 			PoseStack transform = com.simibubi.create.foundation.render.CreateCachedBuffers.rotateToFaceVertical(dir).get();
 			return SuperBufferFactory.getInstance().createForBlock(model, Blocks.AIR.defaultBlockState(), transform);
-		});
+		}));
 	}
 
 	public static BlockStateModel generateModel(ModelKey key) {
@@ -159,7 +159,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 				}
 			}
 		}
-		return model.getParticleIcon(ModelData.EMPTY);
+		return model.particleMaterial().sprite();
 	}
 
 	public enum Variant {

@@ -7,9 +7,7 @@
   ],
   "type": "create:filling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:lush_dirt"
-    },
+    "biomeswevegone:lush_dirt",
     {
       "type": "neoforge:single",
       "amount": 500,

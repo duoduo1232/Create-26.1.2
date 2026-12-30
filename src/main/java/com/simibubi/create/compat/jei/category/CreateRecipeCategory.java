@@ -92,9 +92,18 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		return title;
 	}
 
-	@Override
 	public IDrawable getBackground() {
 		return background;
+	}
+
+	@Override
+	public int getWidth() {
+		return background.getWidth();
+	}
+
+	@Override
+	public int getHeight() {
+		return background.getHeight();
 	}
 
 	@Override
@@ -112,7 +121,6 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		draw(holder.value(), recipeSlotsView, gui, mouseX, mouseY);
 	}
 
-	@Override
 	public List<Component> getTooltipStrings(RecipeHolder<T> holder, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
 		return getTooltipStrings(holder.value(), recipeSlotsView, mouseX, mouseY);
 	}
@@ -170,8 +178,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		return builder.addSlot(RecipeIngredientRole.INPUT, x, y)
 			.setBackground(getRenderedSlot(), -1, -1)
 			.addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(ingredient.ingredient().fluids().stream().map(h -> new net.neoforged.neoforge.fluids.FluidStack(h.value(), ingredient.amount())).toArray(net.neoforged.neoforge.fluids.FluidStack[]::new)))
-			.setFluidRenderer(amount, false, 16, 16) // make fluid take up the full slot
-			.addTooltipCallback(CreateRecipeCategory::addPotionTooltip);
+			.setFluidRenderer(amount, false, 16, 16); // make fluid take up the full slot
 	}
 
 	@SuppressWarnings("removal") // see below
@@ -179,8 +186,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		return builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
 			.setBackground(getRenderedSlot(), -1, -1)
 			.addIngredient(NeoForgeTypes.FLUID_STACK, stack)
-			.setFluidRenderer(stack.getAmount(), false, 16, 16) // make fluid take up the full slot
-			.addTooltipCallback(CreateRecipeCategory::addPotionTooltip);
+			.setFluidRenderer(stack.getAmount(), false, 16, 16); // make fluid take up the full slot
 	}
 
 	// IRecipeSlotTooltipCallback is deprecated, but the replacement requires that all tooltip lines

@@ -42,7 +42,7 @@ public class AirFlowParticle extends SimpleAnimatedParticle {
 	}
 
 	@Override
-	protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
+	public net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
 		return net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT_TERRAIN;
 	}
 

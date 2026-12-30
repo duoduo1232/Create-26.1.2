@@ -140,11 +140,11 @@ public abstract class SymmetryMirror {
 			if (property == BlockStateProperties.HALF)
 				return in.cycle(property);
 			// Directional Blocks
-			if (property instanceof EnumProperty<net.minecraft.core.Direction>) {
+			if (property instanceof EnumProperty<?> _ep && _ep.getValueClass() == Direction.class) {
 				if (in.getValue(property) == Direction.DOWN) {
-					return in.setValue((EnumProperty<net.minecraft.core.Direction>) property, Direction.UP);
+					return in.setValue((EnumProperty<Direction>) property, Direction.UP);
 				} else if (in.getValue(property) == Direction.UP) {
-					return in.setValue((EnumProperty<net.minecraft.core.Direction>) property, Direction.DOWN);
+					return in.setValue((EnumProperty<Direction>) property, Direction.DOWN);
 				}
 			}
 		}

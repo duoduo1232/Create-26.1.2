@@ -627,7 +627,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 			if (stack.getItem() != Items.STRUCTURE_VOID)
 				GuiGameElement.of(stack)
 					.at(4, 0)
-					.render(graphics);
+					.submit(graphics);
 		}
 
 		if (text != null)
@@ -1063,7 +1063,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 			else
 				GuiGameElement.of(icon)
 					.at(leftPos + 54, topPos + 88)
-					.render(graphics);
+					.submit(graphics);
 		}
 
 		matrices.pushMatrix();

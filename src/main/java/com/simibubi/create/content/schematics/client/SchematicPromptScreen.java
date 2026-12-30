@@ -106,7 +106,7 @@ public class SchematicPromptScreen extends com.simibubi.create.foundation.gui.Cr
 			this.onClose();
 			return true;
 		}
-		return nameField.keyPressed(keyCode, p_keyPressed_2_, p_keyPressed_3_);
+		return nameField.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, p_keyPressed_2_, p_keyPressed_3_));
 	}
 
 	private void confirm(boolean convertImmediately) {

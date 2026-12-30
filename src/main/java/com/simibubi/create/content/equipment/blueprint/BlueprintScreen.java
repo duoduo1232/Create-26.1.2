@@ -74,14 +74,13 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 		background.render(graphics, x, y);
 		graphics.text(font, title, x + 15, y + 4, 0xFFFFFF, false);
 
-		GuiGameElement.of(AllPartialModels.CRAFTING_BLUEPRINT_1x1).<GuiGameElement
+		GuiGameElement.of(com.simibubi.create.AllItems.CRAFTING_BLUEPRINT.asStack()).<GuiGameElement
 			.GuiRenderBuilder>at(x + background.getWidth() + 20, y + background.getHeight() - 32, 0)
 			.rotate(45, -45, 22.5f)
 			.scale(40)
-			.render(graphics);
+			.submit(graphics);
 	}
 
-	@Override
 	protected void renderTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		if (!menu.getCarried()
 			.isEmpty() || this.hoveredSlot == null || hoveredSlot.container == menu.playerInventory) {

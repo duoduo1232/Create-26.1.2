@@ -147,8 +147,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		if (level instanceof ServerLevel sLevel) {
 			player = new DeployerFakePlayer(sLevel, owner);
 			if (deferredInventoryList != null) {
-				player.getInventory()
-					.load(deferredInventoryList);
+				com.simibubi.create.foundation.utility.CreateValueIo.loadInventory(player.getInventory(), deferredInventoryList, sLevel.registryAccess());
 				deferredInventoryList = null;
 				heldItem = player.getMainHandItem();
 				sendData();
@@ -407,9 +406,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 			com.simibubi.create.foundation.utility.CreateNbtHelper.putUUID(compound, "Owner", owner);
 
 		if (player != null) {
-			ListTag invNBT = new ListTag();
-			player.getInventory()
-				.save(invNBT);
+			ListTag invNBT = com.simibubi.create.foundation.utility.CreateValueIo.saveInventory(player.getInventory(), registries);
 			compound.put("Inventory", invNBT);
 			compound.put("HeldItem", com.simibubi.create.foundation.utility.CreateNbtHelper.saveOptional(player.getMainHandItem(), registries));
 			compound.put("Overflow", com.simibubi.create.foundation.utility.CreateNbtHelper.writeItemList(overflowItems, registries));

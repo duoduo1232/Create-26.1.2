@@ -7,9 +7,7 @@
   ],
   "type": "create:filling",
   "ingredients": [
-    {
-      "item": "vampirism:cursed_earth"
-    },
+    "vampirism:cursed_earth",
     {
       "type": "neoforge:single",
       "amount": 500,

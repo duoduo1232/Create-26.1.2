@@ -64,7 +64,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 			.scale(scale)
 			.submit(graphics);
 
-		AnimatedKinetics.DEFAULT_LIGHTING.applyLighting();
+		AnimatedKinetics.DEFAULT_LIGHTING.apply();
 		matrixStack.pushPose();
 		UIRenderHelper.flipForGuiRender(matrixStack);
 		matrixStack.scale(16, 16, 16);
@@ -82,7 +82,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		from = -width / 2 + 0.5f;
 		to = width / 2 + 0.5f;
 		net.createmod.catnip.platform.CatnipServices.FLUID_RENDERER.renderFluidBox(fluidStack, from, 0, from, to, 2, to, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
-		graphics.flush();
+		// flush removed in MC 26.1.2
 		// Lighting removed in 26.1.2
 
 		matrixStack.popPose();

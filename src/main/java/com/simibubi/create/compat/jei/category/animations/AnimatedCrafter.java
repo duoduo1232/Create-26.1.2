@@ -17,7 +17,7 @@ public class AnimatedCrafter extends AnimatedKinetics {
 		AllGuiTextures.JEI_SHADOW.render(graphics, -16, 13);
 
 		matrixStack.translate(3, 16);
-		TransformStack.of(matrixStack)
+		TransformStack.of(com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics))
 			.rotateXDegrees(-12.5f)
 			.rotateYDegrees(-22.5f);
 		int scale = 22;

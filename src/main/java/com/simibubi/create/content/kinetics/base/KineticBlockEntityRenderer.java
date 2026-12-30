@@ -35,7 +35,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends Sa
 	public static final SuperByteBufferCache.Compartment<BlockState> KINETIC_BLOCK = new SuperByteBufferCache.Compartment<>();
 	public static boolean rainbowMode = false;
 
-	protected static final RenderType[] REVERSED_CHUNK_BUFFER_LAYERS = RenderType.chunkBufferLayers().toArray(RenderType[]::new);
+	protected static final RenderType[] REVERSED_CHUNK_BUFFER_LAYERS = new RenderType[] { net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock(), net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock(), net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock() };
 
 	static {
 		ArrayUtils.reverse(REVERSED_CHUNK_BUFFER_LAYERS);

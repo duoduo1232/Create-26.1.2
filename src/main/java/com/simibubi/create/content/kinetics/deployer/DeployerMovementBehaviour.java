@@ -223,8 +223,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 			return;
 
 		cancelStall(context);
-		context.blockEntityData.put("Inventory", player.getInventory()
-			.save(new ListTag()));
+		context.blockEntityData.put("Inventory", com.simibubi.create.foundation.utility.CreateValueIo.saveInventory(player.getInventory(), context.world.registryAccess()));
 		player.discard();
 	}
 
@@ -278,8 +277,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 			UUID owner = context.blockEntityData.contains("Owner") ? com.simibubi.create.foundation.utility.CreateNbtHelper.getUUID(context.blockEntityData, "Owner") : null;
 			DeployerFakePlayer deployerFakePlayer = new DeployerFakePlayer((ServerLevel) context.world, owner);
 			deployerFakePlayer.onMinecartContraption = context.contraption instanceof MountedContraption;
-			deployerFakePlayer.getInventory()
-				.load(context.blockEntityData.getListOrEmpty("Inventory"));
+			com.simibubi.create.foundation.utility.CreateValueIo.loadInventory(deployerFakePlayer.getInventory(), context.blockEntityData.getListOrEmpty("Inventory"), context.world.registryAccess());
 			if (context.data.contains("HeldItem"))
 				deployerFakePlayer.setItemInHand(InteractionHand.MAIN_HAND,
 					com.simibubi.create.foundation.utility.CreateNbtHelper.parseOptional(context.world.registryAccess(), context.data.getCompoundOrEmpty("HeldItem")));

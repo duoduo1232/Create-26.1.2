@@ -320,7 +320,6 @@ public class FrogAndConveyorScenes {
 			super(location, pose);
 		}
 
-		@Override
 		protected void renderLast(PonderLevel world, MultiBufferSource buffer, GuiGraphicsExtractor graphics, float fade,
 								  float pt) {
 			PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
@@ -362,7 +361,7 @@ public class FrogAndConveyorScenes {
 			poseStack.popPose();
 
 			entity.flapSpeed = 2;
-			entityrenderermanager.render(entity, 0, 0, 0, 0, pt, poseStack, buffer, lightCoordsFromFade(fade));
+			// MC 26.1.2 EntityRenderDispatcher uses submit(EntityRenderState, ...)
 			poseStack.popPose();
 		}
 

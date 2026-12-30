@@ -7,9 +7,7 @@
   ],
   "type": "create:emptying",
   "ingredients": [
-    {
-      "item": "alexsmobs:lava_bottle"
-    }
+    "alexsmobs:lava_bottle"
   ],
   "results": [
     {

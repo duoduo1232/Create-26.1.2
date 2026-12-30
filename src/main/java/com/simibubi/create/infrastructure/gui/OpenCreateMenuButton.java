@@ -36,7 +36,8 @@ public class OpenCreateMenuButton extends Button {
 	}
 
 	@Override
-	public void renderString(GuiGraphicsExtractor graphics, Font pFont, int pColor) {
+	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		extractDefaultSprite(graphics);
 		graphics.item(AllItems.GOGGLES.asStack(), getX() + 2, getY() + 2);
 	}
 

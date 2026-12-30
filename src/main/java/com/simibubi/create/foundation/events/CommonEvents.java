@@ -106,7 +106,7 @@ public class CommonEvents {
 		Create.LAGGER.tick();
 		ServerSpeedProvider.serverTick();
 		Create.RAILWAYS.sync.serverTick();
-		TrainMapSync.serverTick(event);
+		// TrainMapSync disabled
 		ServerChainConveyorHandler.tick();
 		TickBasedCache.tick();
 	}

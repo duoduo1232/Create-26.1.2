@@ -260,7 +260,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 
 		if (compound.contains("Network")) {
 			CompoundTag networkTag = compound.getCompoundOrEmpty("Network");
-			network = networkTag.getLong("Id");
+			network = networkTag.getLong("Id").orElse(null);
 			stress = networkTag.getFloatOr("Stress", 0f);
 			capacity = networkTag.getFloatOr("Capacity", 0f);
 			networkSize = networkTag.getIntOr("Size", 0);

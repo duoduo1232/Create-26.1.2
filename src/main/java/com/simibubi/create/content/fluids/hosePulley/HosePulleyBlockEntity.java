@@ -159,7 +159,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 		if (clientPacket)
 			offset.forceNextSync();
 		compound.put("Offset", com.simibubi.create.foundation.utility.CreateValueIo.writeLerped(offset, registries));
-		compound.put("Tank", internalTank.writeToNBT(registries, new CompoundTag()));
+		compound.put("Tank", com.simibubi.create.foundation.utility.CreateValueIo.serialize(internalTank, registries));
 		super.write(compound, registries, clientPacket);
 		if (clientPacket)
 			compound.putBoolean("Infinite", infinite);
@@ -169,7 +169,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		com.simibubi.create.foundation.utility.CreateValueIo.readLerped(offset, compound.getCompoundOrEmpty("Offset"), registries, clientPacket);
 
-		internalTank.readFromNBT(registries, compound.getCompoundOrEmpty("Tank"));
+		com.simibubi.create.foundation.utility.CreateValueIo.deserialize(internalTank, registries, compound.getCompoundOrEmpty("Tank"));
 		super.read(compound, registries, clientPacket);
 		if (clientPacket)
 			infinite = compound.getBooleanOr("Infinite", false);

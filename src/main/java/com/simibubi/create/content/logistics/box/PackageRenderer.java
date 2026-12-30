@@ -57,7 +57,7 @@ public class PackageRenderer extends EntityRenderer<PackageEntity, PackageRender
 				sbb.translate(-.5, 0, -.5)
 					.rotateCentered(-AngleHelper.rad(state.yaw + 90), Direction.UP)
 					.light(state.lightCoords)
-					.nudge(state.entity.getId());
+					;
 				sbb.renderInto(local, consumer);
 			});
 		}
@@ -72,7 +72,7 @@ public class PackageRenderer extends EntityRenderer<PackageEntity, PackageRender
 		sbb.translate(-.5, 0, -.5)
 			.rotateCentered(-AngleHelper.rad(yaw + 90), Direction.UP)
 			.light(light)
-			.nudge(entity.getId());
+			;
 		sbb.renderInto(ms, buffer.getBuffer(RenderTypes.solidMovingBlock()));
 	}
 

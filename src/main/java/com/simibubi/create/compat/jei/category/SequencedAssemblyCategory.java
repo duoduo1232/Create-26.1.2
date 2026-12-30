@@ -57,14 +57,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 		builder
 				.addSlot(RecipeIngredientRole.OUTPUT, 132 + xOffset, 91)
 				.setBackground(getRenderedSlot(recipe.getOutputChance()), -1 , -1)
-				.addItemStack(getResultItem(recipe))
-				.addTooltipCallback((recipeSlotView, tooltip) -> {
-					if (noRandomOutput)
-						return;
-
-					float chance = recipe.getOutputChance();
-					tooltip.add(1, chanceComponent(chance));
-				});
+				.addItemStack(getResultItem(recipe));
 
 		int width = 0;
 		int margin = 3;

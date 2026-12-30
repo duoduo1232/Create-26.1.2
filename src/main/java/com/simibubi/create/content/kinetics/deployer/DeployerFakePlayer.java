@@ -95,7 +95,6 @@ public class DeployerFakePlayer extends FakePlayer {
 		return false;
 	}
 
-	@Override
 	public ItemStack eat(Level level, ItemStack food, FoodProperties foodProperties) {
 		food.shrink(1);
 		return food;
