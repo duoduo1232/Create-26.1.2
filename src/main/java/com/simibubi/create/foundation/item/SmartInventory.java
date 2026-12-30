@@ -83,6 +83,14 @@ public class SmartInventory extends ItemHandlerContainer
 		return this;
 	}
 
+	public boolean isInsertionAllowed() {
+		return insertionAllowed;
+	}
+
+	public boolean isExtractionAllowed() {
+		return extractionAllowed;
+	}
+
 	@Override
 	public int getSlots() {
 		return inv.getSlots();

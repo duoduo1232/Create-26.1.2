@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.fluid;
 
+import java.util.function.IntFunction;
+
 import net.createmod.catnip.api.data.Iterate;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -134,6 +136,82 @@ public class CombinedTankWrapper implements IFluidHandler {
 		}
 
 		return drained;
+	}
+
+	public boolean canInsertTank(int tank) {
+		int index = getIndexForSlot(tank);
+		IFluidHandler handler = getHandlerFromIndex(index);
+		if (handler == EmptyFluidHandler.INSTANCE)
+			return false;
+		if (handler instanceof CombinedTankWrapper nested)
+			return nested.canInsertTank(getSlotFromIndex(tank, index));
+		return true;
+	}
+
+	public boolean canExtractTank(int tank) {
+		int index = getIndexForSlot(tank);
+		IFluidHandler handler = getHandlerFromIndex(index);
+		if (handler == EmptyFluidHandler.INSTANCE)
+			return false;
+		if (handler instanceof CombinedTankWrapper nested)
+			return nested.canExtractTank(getSlotFromIndex(tank, index));
+		return true;
+	}
+
+	public boolean isVarietyBlocked(int tank, FluidStack resource, IntFunction<FluidStack> fluidLookup) {
+		return isVarietyBlocked(tank, resource, 0, fluidLookup);
+	}
+
+	private boolean isVarietyBlocked(int localTank, FluidStack resource, int globalOffset,
+		IntFunction<FluidStack> fluidLookup) {
+		if (enforceVariety) {
+			for (int i = 0; i < tankCount; i++) {
+				if (i == localTank)
+					continue;
+				FluidStack other = fluidLookup.apply(globalOffset + i);
+				if (!other.isEmpty() && FluidStack.isSameFluidSameComponents(other, resource))
+					return true;
+			}
+		}
+		int childIdx = getIndexForSlot(localTank);
+		IFluidHandler child = getHandlerFromIndex(childIdx);
+		if (child instanceof CombinedTankWrapper nested) {
+			int childOffset = globalOffset + (childIdx > 0 ? baseIndex[childIdx - 1] : 0);
+			return nested.isVarietyBlocked(getSlotFromIndex(localTank, childIdx), resource, childOffset, fluidLookup);
+		}
+		return false;
+	}
+
+	public int fillTank(int tank, FluidStack resource, FluidAction action) {
+		if (resource.isEmpty() || tank < 0 || tank >= tankCount)
+			return 0;
+		if (enforceVariety) {
+			for (int i = 0; i < tankCount; i++) {
+				if (i != tank && FluidStack.isSameFluidSameComponents(getFluidInTank(i), resource))
+					return 0;
+			}
+		}
+		int index = getIndexForSlot(tank);
+		IFluidHandler handler = getHandlerFromIndex(index);
+		if (handler == EmptyFluidHandler.INSTANCE)
+			return 0;
+		int localSlot = getSlotFromIndex(tank, index);
+		if (handler instanceof CombinedTankWrapper nested)
+			return nested.fillTank(localSlot, resource, action);
+		return handler.fill(resource, action);
+	}
+
+	public FluidStack drainTank(int tank, FluidStack resource, FluidAction action) {
+		if (resource.isEmpty() || tank < 0 || tank >= tankCount)
+			return FluidStack.EMPTY;
+		int index = getIndexForSlot(tank);
+		IFluidHandler handler = getHandlerFromIndex(index);
+		if (handler == EmptyFluidHandler.INSTANCE)
+			return FluidStack.EMPTY;
+		int localSlot = getSlotFromIndex(tank, index);
+		if (handler instanceof CombinedTankWrapper nested)
+			return nested.drainTank(localSlot, resource, action);
+		return handler.drain(resource, action);
 	}
 
 	protected int getIndexForSlot(int slot) {

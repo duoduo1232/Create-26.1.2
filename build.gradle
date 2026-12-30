@@ -45,10 +45,20 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
+        create_test {
+            sourceSet(sourceSets.test)
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.create_test
+        loadedMods = [mods.create_test]
     }
 
     runs {
         configureEach {
+            loadedMods = [mods."${mod_id}"]
             systemProperty("forge.logging.markers", "REGISTRIES")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
@@ -143,6 +153,29 @@ dependencies {
 
     compileOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version:api")
     localRuntimeOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+def prepareUnitTestClasses = tasks.register("prepareUnitTestClasses", Sync) {
+    dependsOn(tasks.compileJava)
+    from(sourceSets.main.java.classesDirectory)
+    include(
+        "com/simibubi/create/foundation/capability/**",
+        "com/simibubi/create/foundation/fluid/**",
+        "com/simibubi/create/foundation/item/**",
+        "com/simibubi/create/foundation/blockEntity/**",
+        "com/simibubi/create/foundation/utility/**"
+    )
+    into(layout.buildDirectory.dir("unitTestMainClasses"))
+}
+
+sourceSets.test.output.dir(prepareUnitTestClasses.map { it.destinationDir }, builtBy: prepareUnitTestClasses)
+
+tasks.named("test", Test) {
+    useJUnitPlatform()
+    maxHeapSize = "2g"
 }
 
 sourceSets.main {

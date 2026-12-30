@@ -1,11 +1,19 @@
 package com.simibubi.create.foundation.capability;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
+import com.simibubi.create.foundation.item.SmartInventory;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,6 +27,7 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -45,9 +54,11 @@ public final class CreateLegacyCaps {
 	@Nullable
 	public static IFluidHandlerItem getFluidHandlerItem(ItemStack stack) {
 		if (stack.isEmpty()) return null;
-		ItemAccess access = ItemAccess.forStack(stack);
+		ItemStacksResourceHandler holder = new ItemStacksResourceHandler(
+			NonNullList.of(ItemStack.EMPTY, stack.copy(), ItemStack.EMPTY));
+		ItemAccess access = ItemAccess.forHandlerIndex(holder, 0).oneByOne();
 		ResourceHandler<FluidResource> handler = access.getCapability(Capabilities.Fluid.ITEM);
-		return handler != null ? new ResourceHandlerAsFluidHandlerItem(handler, stack) : null;
+		return handler != null ? new ResourceHandlerAsFluidHandlerItem(handler, access) : null;
 	}
 
 	public static boolean hasFluidHandlerItem(ItemStack stack) {
@@ -71,31 +82,54 @@ public final class CreateLegacyCaps {
 	}
 
 	public static ResourceHandler<ItemResource> toItemResourceHandler(IItemHandler legacy) {
+		if (legacy instanceof ResourceHandlerAsItemHandler(ResourceHandler<ItemResource> delegate)) {
+			return delegate;
+		}
 		return new ItemHandlerAsResourceHandler(legacy);
 	}
 
 	public static ResourceHandler<FluidResource> toFluidResourceHandler(IFluidHandler legacy) {
+		if (legacy instanceof ResourceHandlerAsFluidHandler(ResourceHandler<FluidResource> delegate)) {
+			return delegate;
+		}
 		return new FluidHandlerAsResourceHandler(legacy);
 	}
 
 	public static IItemHandler wrap(ResourceHandler<ItemResource> handler) {
+		if (handler instanceof ItemHandlerAsResourceHandler itemHandler) {
+			return itemHandler.delegate;
+		}
 		return new ResourceHandlerAsItemHandler(handler);
 	}
 
 	public static IFluidHandler wrapFluid(ResourceHandler<FluidResource> handler) {
+		if (handler instanceof FluidHandlerAsResourceHandler fluidHandler) {
+			return fluidHandler.delegate;
+		}
 		return new ResourceHandlerAsFluidHandler(handler);
 	}
 
+	@SuppressWarnings("deprecation")
+	private static Transaction openTransaction() {
+		return Transaction.open(Transaction.getCurrentOpenedTransaction());
+	}
+
 	private static final class ResourceHandlerAsFluidHandlerItem implements IFluidHandlerItem {
-		private final ItemStack container;
+		private final ItemAccess access;
 		private final ResourceHandlerAsFluidHandler base;
 
-		private ResourceHandlerAsFluidHandlerItem(ResourceHandler<FluidResource> delegate, ItemStack container) {
-			this.container = container;
+		private ResourceHandlerAsFluidHandlerItem(ResourceHandler<FluidResource> delegate, ItemAccess access) {
+			this.access = access;
 			this.base = new ResourceHandlerAsFluidHandler(delegate);
 		}
 
-		@Override public ItemStack getContainer() { return container; }
+		@Override
+		public ItemStack getContainer() {
+			ItemResource res = access.getResource();
+			int amt = access.getAmount();
+			return res.isEmpty() || amt <= 0 ? ItemStack.EMPTY : res.toStack(amt);
+		}
+
 		@Override public int getTanks() { return base.getTanks(); }
 		@Override public FluidStack getFluidInTank(int tank) { return base.getFluidInTank(tank); }
 		@Override public int getTankCapacity(int tank) { return base.getTankCapacity(tank); }
@@ -121,7 +155,7 @@ public final class CreateLegacyCaps {
 		@Override
 		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
 			if (stack.isEmpty()) return ItemStack.EMPTY;
-			try (Transaction tx = Transaction.openRoot()) {
+			try (Transaction tx = openTransaction()) {
 				int inserted = delegate.insert(slot, ItemResource.of(stack), stack.getCount(), tx);
 				if (!simulate) tx.commit();
 				if (inserted >= stack.getCount()) return ItemStack.EMPTY;
@@ -136,7 +170,7 @@ public final class CreateLegacyCaps {
 			if (amount <= 0) return ItemStack.EMPTY;
 			ItemResource res = delegate.getResource(slot);
 			if (res.isEmpty()) return ItemStack.EMPTY;
-			try (Transaction tx = Transaction.openRoot()) {
+			try (Transaction tx = openTransaction()) {
 				int extracted = delegate.extract(slot, res, amount, tx);
 				if (!simulate) tx.commit();
 				return extracted > 0 ? res.toStack(extracted) : ItemStack.EMPTY;
@@ -155,21 +189,62 @@ public final class CreateLegacyCaps {
 	}
 
 	private static final class ItemHandlerAsResourceHandler implements ResourceHandler<ItemResource> {
+		private enum OpType {
+			INSERT, EXTRACT
+		}
+
+		private record ItemOp(OpType type, int index, ItemStack stack, int amount) {}
+
+		private record Snapshot(Map<Integer, ItemStack> stagedSlots, List<ItemOp> pendingOps) {}
+
 		private final IItemHandler delegate;
-		private final SnapshotJournal<Runnable> journal = new SnapshotJournal<>() {
+		private final Map<Integer, ItemStack> stagedSlots = new HashMap<>();
+		private final List<ItemOp> pendingOps = new ArrayList<>();
+
+		private final SnapshotJournal<Snapshot> journal = new SnapshotJournal<>() {
 			@Override
-			protected Runnable createSnapshot() {
-				return () -> {};
+			protected Snapshot createSnapshot() {
+				Map<Integer, ItemStack> copiedSlots = new HashMap<>(stagedSlots.size());
+				for (Map.Entry<Integer, ItemStack> entry : stagedSlots.entrySet()) {
+					copiedSlots.put(entry.getKey(), entry.getValue().copy());
+				}
+				return new Snapshot(copiedSlots, new ArrayList<>(pendingOps));
 			}
 
 			@Override
-			protected void revertToSnapshot(Runnable undo) {
-				undo.run();
+			protected void revertToSnapshot(Snapshot snapshot) {
+				stagedSlots.clear();
+				for (Map.Entry<Integer, ItemStack> entry : snapshot.stagedSlots().entrySet()) {
+					stagedSlots.put(entry.getKey(), entry.getValue().copy());
+				}
+				pendingOps.clear();
+				pendingOps.addAll(snapshot.pendingOps());
+			}
+
+			@Override
+			protected void onRootCommit(Snapshot originalState) {
+				List<ItemOp> opsToApply = new ArrayList<>(pendingOps);
+				stagedSlots.clear();
+				pendingOps.clear();
+				for (ItemOp op : opsToApply) {
+					if (op.type() == OpType.INSERT) {
+						delegate.insertItem(op.index(), op.stack().copy(), false);
+					} else {
+						delegate.extractItem(op.index(), op.amount(), false);
+					}
+				}
 			}
 		};
 
 		private ItemHandlerAsResourceHandler(IItemHandler delegate) {
 			this.delegate = delegate;
+		}
+
+		private ItemStack getVirtualStack(int index) {
+			if (journal.isInTransaction() && stagedSlots.containsKey(index)) {
+				return stagedSlots.get(index);
+			}
+			return delegate.getStackInSlot(index);
 		}
 
 		@Override
@@ -179,69 +254,114 @@ public final class CreateLegacyCaps {
 
 		@Override
 		public ItemResource getResource(int index) {
-			ItemStack stack = delegate.getStackInSlot(index);
+			if (index < 0 || index >= size()) return ItemResource.EMPTY;
+			ItemStack stack = getVirtualStack(index);
 			return stack.isEmpty() ? ItemResource.EMPTY : ItemResource.of(stack);
 		}
 
 		@Override
 		public long getAmountAsLong(int index) {
-			return delegate.getStackInSlot(index).getCount();
+			if (index < 0 || index >= size()) return 0;
+			return getVirtualStack(index).getCount();
 		}
 
 		@Override
 		public long getCapacityAsLong(int index, ItemResource resource) {
+			if (index < 0 || index >= size()) return 0;
+			if (!resource.isEmpty() && !isValid(index, resource)) return 0;
 			return delegate.getSlotLimit(index);
 		}
 
 		@Override
 		public boolean isValid(int index, ItemResource resource) {
+			if (index < 0 || index >= size()) return false;
 			return resource.isEmpty() || delegate.isItemValid(index, resource.toStack(1));
 		}
 
 		@Override
 		public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-			if (resource.isEmpty() || amount <= 0) return 0;
-			ItemStack rem = delegate.insertItem(index, resource.toStack(amount), false);
-			int inserted = amount - rem.getCount();
-			if (inserted > 0) {
-				SnapshotJournal<Integer> txUndo = new SnapshotJournal<>() {
-					@Override
-					protected Integer createSnapshot() {
-						return inserted;
-					}
+			if (index < 0 || index >= size() || resource.isEmpty() || amount <= 0) return 0;
 
-					@Override
-					protected void revertToSnapshot(Integer toUndo) {
-						delegate.extractItem(index, toUndo, false);
-					}
-				};
-				txUndo.updateSnapshots(transaction);
+			boolean staged = journal.isInTransaction() && stagedSlots.containsKey(index);
+			ItemStack virtual = getVirtualStack(index);
+			if (!virtual.isEmpty() && !ItemResource.of(virtual).equals(resource)) {
+				return 0;
 			}
+
+			int inserted;
+			if (!staged) {
+				ItemStack rem = delegate.insertItem(index, resource.toStack(amount), true);
+				inserted = amount - rem.getCount();
+			} else {
+				if (delegate instanceof SmartInventory smartInv && !smartInv.isInsertionAllowed()) {
+					return 0;
+				}
+				ItemStack real = delegate.getStackInSlot(index);
+				if (real.isEmpty() || (ItemResource.of(real).equals(resource) && real.getCount() <= virtual.getCount())) {
+					int alreadyAdded = virtual.getCount() - real.getCount();
+					int probeAmount = alreadyAdded + amount;
+					ItemStack rem = delegate.insertItem(index, resource.toStack(probeAmount), true);
+					int totalAccepted = probeAmount - rem.getCount();
+					inserted = Math.max(0, totalAccepted - alreadyAdded);
+				} else {
+					if (!delegate.isItemValid(index, resource.toStack(1))) {
+						return 0;
+					}
+					int limit = Math.min(delegate.getSlotLimit(index), resource.getMaxStackSize());
+					int room = Math.max(0, limit - virtual.getCount());
+					inserted = Math.min(amount, room);
+				}
+			}
+
+			if (inserted <= 0) return 0;
+
+			journal.updateSnapshots(transaction);
+			ItemStack updated = virtual.isEmpty()
+				? resource.toStack(inserted)
+				: virtual.copyWithCount(virtual.getCount() + inserted);
+			stagedSlots.put(index, updated);
+			pendingOps.add(new ItemOp(OpType.INSERT, index, resource.toStack(inserted), inserted));
 			return inserted;
 		}
 
 		@Override
 		public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-			if (resource.isEmpty() || amount <= 0) return 0;
-			ItemStack sim = delegate.extractItem(index, amount, true);
-			if (sim.isEmpty() || !ItemResource.of(sim).equals(resource)) return 0;
-			ItemStack taken = delegate.extractItem(index, sim.getCount(), false);
-			int count = taken.getCount();
-			if (count > 0) {
-				SnapshotJournal<ItemStack> txUndo = new SnapshotJournal<>() {
-					@Override
-					protected ItemStack createSnapshot() {
-						return taken.copy();
-					}
+			if (index < 0 || index >= size() || resource.isEmpty() || amount <= 0) return 0;
 
-					@Override
-					protected void revertToSnapshot(ItemStack toUndo) {
-						delegate.insertItem(index, toUndo, false);
-					}
-				};
-				txUndo.updateSnapshots(transaction);
+			boolean staged = journal.isInTransaction() && stagedSlots.containsKey(index);
+			ItemStack virtual = getVirtualStack(index);
+			if (virtual.isEmpty() || !ItemResource.of(virtual).equals(resource)) {
+				return 0;
 			}
-			return count;
+
+			int extracted;
+			if (!staged) {
+				ItemStack sim = delegate.extractItem(index, amount, true);
+				if (sim.isEmpty() || !ItemResource.of(sim).equals(resource)) {
+					return 0;
+				}
+				extracted = Math.min(sim.getCount(), virtual.getCount());
+			} else {
+				if (delegate instanceof SmartInventory smartInv && !smartInv.isExtractionAllowed()) {
+					return 0;
+				}
+				ItemStack real = delegate.getStackInSlot(index);
+				if (!real.isEmpty()) {
+					ItemStack probe = delegate.extractItem(index, 1, true);
+					if (probe.isEmpty()) {
+						return 0;
+					}
+				}
+				extracted = Math.min(amount, virtual.getCount());
+			}
+
+			if (extracted <= 0) return 0;
+
+			journal.updateSnapshots(transaction);
+			int remaining = virtual.getCount() - extracted;
+			stagedSlots.put(index, remaining > 0 ? virtual.copyWithCount(remaining) : ItemStack.EMPTY);
+			pendingOps.add(new ItemOp(OpType.EXTRACT, index, ItemStack.EMPTY, extracted));
+			return extracted;
 		}
 	}
 
@@ -271,7 +391,7 @@ public final class CreateLegacyCaps {
 		@Override
 		public int fill(FluidStack resource, FluidAction action) {
 			if (resource.isEmpty()) return 0;
-			try (Transaction tx = Transaction.openRoot()) {
+			try (Transaction tx = openTransaction()) {
 				int filled = delegate.insert(FluidResource.of(resource), resource.getAmount(), tx);
 				if (action.execute()) tx.commit();
 				return filled;
@@ -282,7 +402,7 @@ public final class CreateLegacyCaps {
 		public FluidStack drain(FluidStack resource, FluidAction action) {
 			if (resource.isEmpty()) return FluidStack.EMPTY;
 			FluidResource res = FluidResource.of(resource);
-			try (Transaction tx = Transaction.openRoot()) {
+			try (Transaction tx = openTransaction()) {
 				int drained = delegate.extract(res, resource.getAmount(), tx);
 				if (action.execute()) tx.commit();
 				return drained > 0 ? res.toStack(drained) : FluidStack.EMPTY;
@@ -295,7 +415,7 @@ public final class CreateLegacyCaps {
 			for (int i = 0; i < delegate.size(); i++) {
 				FluidResource res = delegate.getResource(i);
 				if (res.isEmpty()) continue;
-				try (Transaction tx = Transaction.openRoot()) {
+				try (Transaction tx = openTransaction()) {
 					int drained = delegate.extract(i, res, maxDrain, tx);
 					if (drained > 0) {
 						if (action.execute()) tx.commit();
@@ -308,10 +428,70 @@ public final class CreateLegacyCaps {
 	}
 
 	private static final class FluidHandlerAsResourceHandler implements ResourceHandler<FluidResource> {
+		private enum OpType {
+			INSERT, EXTRACT
+		}
+
+		private record FluidOp(OpType type, int index, FluidStack fluid) {}
+
+		private record Snapshot(Map<Integer, FluidStack> stagedTanks, List<FluidOp> pendingOps) {}
+
 		private final IFluidHandler delegate;
+		private final Map<Integer, FluidStack> stagedTanks = new HashMap<>();
+		private final List<FluidOp> pendingOps = new ArrayList<>();
+
+		private final SnapshotJournal<Snapshot> journal = new SnapshotJournal<>() {
+			@Override
+			protected Snapshot createSnapshot() {
+				Map<Integer, FluidStack> copiedTanks = new HashMap<>(stagedTanks.size());
+				for (Map.Entry<Integer, FluidStack> entry : stagedTanks.entrySet()) {
+					copiedTanks.put(entry.getKey(), entry.getValue().copy());
+				}
+				return new Snapshot(copiedTanks, new ArrayList<>(pendingOps));
+			}
+
+			@Override
+			protected void revertToSnapshot(Snapshot snapshot) {
+				stagedTanks.clear();
+				for (Map.Entry<Integer, FluidStack> entry : snapshot.stagedTanks().entrySet()) {
+					stagedTanks.put(entry.getKey(), entry.getValue().copy());
+				}
+				pendingOps.clear();
+				pendingOps.addAll(snapshot.pendingOps());
+			}
+
+			@Override
+			protected void onRootCommit(Snapshot originalState) {
+				List<FluidOp> opsToApply = new ArrayList<>(pendingOps);
+				stagedTanks.clear();
+				pendingOps.clear();
+				for (FluidOp op : opsToApply) {
+					if (delegate instanceof CombinedTankWrapper combined) {
+						if (op.type() == OpType.INSERT) {
+							combined.fillTank(op.index(), op.fluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+						} else {
+							combined.drainTank(op.index(), op.fluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+						}
+					} else {
+						if (op.type() == OpType.INSERT) {
+							delegate.fill(op.fluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+						} else {
+							delegate.drain(op.fluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+						}
+					}
+				}
+			}
+		};
 
 		private FluidHandlerAsResourceHandler(IFluidHandler delegate) {
 			this.delegate = delegate;
+		}
+
+		private FluidStack getVirtualFluid(int index) {
+			if (journal.isInTransaction() && stagedTanks.containsKey(index)) {
+				return stagedTanks.get(index);
+			}
+			return delegate.getFluidInTank(index);
 		}
 
 		@Override
@@ -321,66 +501,133 @@ public final class CreateLegacyCaps {
 
 		@Override
 		public FluidResource getResource(int index) {
-			FluidStack stack = delegate.getFluidInTank(index);
+			if (index < 0 || index >= size()) return FluidResource.EMPTY;
+			FluidStack stack = getVirtualFluid(index);
 			return stack.isEmpty() ? FluidResource.EMPTY : FluidResource.of(stack);
 		}
 
 		@Override
 		public long getAmountAsLong(int index) {
-			return delegate.getFluidInTank(index).getAmount();
+			if (index < 0 || index >= size()) return 0;
+			return getVirtualFluid(index).getAmount();
 		}
 
 		@Override
 		public long getCapacityAsLong(int index, FluidResource resource) {
+			if (index < 0 || index >= size()) return 0;
+			if (!resource.isEmpty() && !isValid(index, resource)) return 0;
 			return delegate.getTankCapacity(index);
 		}
 
 		@Override
 		public boolean isValid(int index, FluidResource resource) {
+			if (index < 0 || index >= size()) return false;
 			return resource.isEmpty() || delegate.isFluidValid(index, resource.toStack(1));
 		}
 
 		@Override
 		public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
-			if (resource.isEmpty() || amount <= 0) return 0;
-			int filled = delegate.fill(resource.toStack(amount), IFluidHandler.FluidAction.EXECUTE);
-			if (filled > 0) {
-				SnapshotJournal<FluidStack> txUndo = new SnapshotJournal<>() {
-					@Override
-					protected FluidStack createSnapshot() {
-						return resource.toStack(filled);
-					}
+			if (index < 0 || index >= size() || resource.isEmpty() || amount <= 0) return 0;
+			if (!delegate.isFluidValid(index, resource.toStack(1))) return 0;
 
-					@Override
-					protected void revertToSnapshot(FluidStack toUndo) {
-						delegate.drain(toUndo, IFluidHandler.FluidAction.EXECUTE);
-					}
-				};
-				txUndo.updateSnapshots(transaction);
+			FluidStack virtual = getVirtualFluid(index);
+			if (!virtual.isEmpty() && !FluidResource.of(virtual).equals(resource)) {
+				return 0;
 			}
+
+			int capacity = delegate.getTankCapacity(index);
+			int room = Math.max(0, capacity - virtual.getAmount());
+			if (room <= 0) return 0;
+
+			int toFill = Math.min(amount, room);
+			boolean staged = journal.isInTransaction() && stagedTanks.containsKey(index);
+			int filled;
+
+			if (delegate instanceof CombinedTankWrapper combined) {
+				if (!combined.canInsertTank(index)) return 0;
+				FluidStack probe = resource.toStack(toFill);
+				if (combined.isVarietyBlocked(index, probe, this::getVirtualFluid)) return 0;
+				if (!staged) {
+					filled = combined.fillTank(index, probe, IFluidHandler.FluidAction.SIMULATE);
+				} else {
+					FluidStack real = delegate.getFluidInTank(index);
+					if (real.isEmpty() || (FluidResource.of(real).equals(resource) && real.getAmount() <= virtual.getAmount())) {
+						int alreadyAdded = virtual.getAmount() - real.getAmount();
+						int totalProbe = alreadyAdded + toFill;
+						int totalAccepted = combined.fillTank(index, resource.toStack(totalProbe), IFluidHandler.FluidAction.SIMULATE);
+						filled = Math.max(0, totalAccepted - alreadyAdded);
+					} else {
+						filled = toFill;
+					}
+				}
+			} else {
+				if (!staged) {
+					int sim = delegate.fill(resource.toStack(toFill), IFluidHandler.FluidAction.SIMULATE);
+					filled = Math.min(sim, toFill);
+				} else {
+					FluidStack real = delegate.getFluidInTank(index);
+					if (real.isEmpty() || (FluidResource.of(real).equals(resource) && real.getAmount() < capacity)) {
+						int probe = delegate.fill(resource.toStack(1), IFluidHandler.FluidAction.SIMULATE);
+						if (probe <= 0) return 0;
+					}
+					filled = toFill;
+				}
+			}
+
+			filled = Math.min(filled, room);
+			if (filled <= 0) return 0;
+
+			journal.updateSnapshots(transaction);
+			FluidStack updated = virtual.isEmpty()
+				? resource.toStack(filled)
+				: virtual.copyWithAmount(virtual.getAmount() + filled);
+			stagedTanks.put(index, updated);
+			pendingOps.add(new FluidOp(OpType.INSERT, index, resource.toStack(filled)));
 			return filled;
 		}
 
 		@Override
 		public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
-			if (resource.isEmpty() || amount <= 0) return 0;
-			FluidStack taken = delegate.drain(resource.toStack(amount), IFluidHandler.FluidAction.EXECUTE);
-			int amt = taken.getAmount();
-			if (amt > 0) {
-				SnapshotJournal<FluidStack> txUndo = new SnapshotJournal<>() {
-					@Override
-					protected FluidStack createSnapshot() {
-						return taken.copy();
-					}
+			if (index < 0 || index >= size() || resource.isEmpty() || amount <= 0) return 0;
 
-					@Override
-					protected void revertToSnapshot(FluidStack toUndo) {
-						delegate.fill(toUndo, IFluidHandler.FluidAction.EXECUTE);
-					}
-				};
-				txUndo.updateSnapshots(transaction);
+			FluidStack virtual = getVirtualFluid(index);
+			if (virtual.isEmpty() || !FluidResource.of(virtual).equals(resource)) {
+				return 0;
 			}
-			return amt;
+
+			int toDrain = Math.min(amount, virtual.getAmount());
+			boolean staged = journal.isInTransaction() && stagedTanks.containsKey(index);
+			int drained;
+
+			if (delegate instanceof CombinedTankWrapper combined) {
+				if (!combined.canExtractTank(index)) return 0;
+				if (!staged) {
+					FluidStack sim = combined.drainTank(index, resource.toStack(toDrain), IFluidHandler.FluidAction.SIMULATE);
+					drained = Math.min(sim.getAmount(), toDrain);
+				} else {
+					drained = toDrain;
+				}
+			} else {
+				if (!staged) {
+					FluidStack sim = delegate.drain(resource.toStack(toDrain), IFluidHandler.FluidAction.SIMULATE);
+					drained = Math.min(sim.getAmount(), toDrain);
+				} else {
+					FluidStack real = delegate.getFluidInTank(index);
+					if (!real.isEmpty() && FluidResource.of(real).equals(resource)) {
+						FluidStack probe = delegate.drain(resource.toStack(1), IFluidHandler.FluidAction.SIMULATE);
+						if (probe.isEmpty()) return 0;
+					}
+					drained = toDrain;
+				}
+			}
+
+			if (drained <= 0) return 0;
+
+			journal.updateSnapshots(transaction);
+			int remaining = virtual.getAmount() - drained;
+			stagedTanks.put(index, remaining > 0 ? virtual.copyWithAmount(remaining) : FluidStack.EMPTY);
+			pendingOps.add(new FluidOp(OpType.EXTRACT, index, resource.toStack(drained)));
+			return drained;
 		}
 	}
 }
