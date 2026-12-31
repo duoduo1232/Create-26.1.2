@@ -11,9 +11,8 @@
     "ae2:charged_certus_quartz_crystal",
     "#c:gems/quartz",
     {
-      "type": "neoforge:single",
       "amount": 250,
-      "fluid": "minecraft:water"
+      "ingredient": "minecraft:water"
     }
   ],
   "results": [
