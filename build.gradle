@@ -132,7 +132,7 @@ configurations {
 dependencies {
     // Required dependencies (26.1.2)
     jarJar(api("com.tterrag.registrate:Registrate:$registrate_version"))
-    api("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version")
+    jarJar(api("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version"))
     jarJar(api("net.createmod.catnip:catnip-neoforge:$ponder_version+mc$minecraft_version"))
     jarJar(api("net.createmod.ponder:ponder-neoforge:$ponder_version+mc$minecraft_version"))
 

@@ -3,7 +3,7 @@ package net.createmod.catnip.net.base;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.client.Minecraft;
+import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -54,7 +54,7 @@ public class CatnipPacketRegistry {
 		} else if (ClientboundPacketPayload.class.isAssignableFrom(packet.clazz())) {
 			registrar.playToClient(packet.type(), (StreamCodec<? super RegistryFriendlyByteBuf, T>) packet.codec(), (payload, ctx) -> {
 				if (payload instanceof ClientboundPacketPayload cb) {
-					ctx.enqueueWork(() -> cb.handle(Minecraft.getInstance().player));
+					CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> CatnipClientPacketHandler.handle(cb, ctx));
 				}
 			});
 		}
