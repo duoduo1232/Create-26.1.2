@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.simibubi.create.AllItems;
+import com.simibubi.create.Create;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
@@ -11,13 +12,17 @@ import net.createmod.catnip.api.client.gui.AbstractSimiScreen;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public class GoggleConfigScreen extends com.simibubi.create.foundation.gui.CreateSimiScreen {
+
+	private static final Identifier GOGGLES_ICON = Create.asResource("textures/item/goggles.png");
 
 	private int offsetX;
 	private int offsetY;
@@ -116,10 +121,15 @@ public class GoggleConfigScreen extends com.simibubi.create.foundation.gui.Creat
 		// UIRenderHelper.breadcrumbArrow(ms, 50, 50, 100, 50, 20, 10, 0x80aa9999, 0x10aa9999);
 		// UIRenderHelper.breadcrumbArrow(ms, 100, 80, 0, -50, 20, -10, 0x80aa9999, 0x10aa9999);
 
-		ItemStack item = AllItems.GOGGLES.asStack();
-		GuiGameElement.of(item)
-			.at(posX + 10, posY - 16, 450)
-			.submit(graphics);
+		if (AllItems.GOGGLES.get().builtInRegistryHolder().areComponentsBound()) {
+			ItemStack item = AllItems.GOGGLES.asStack();
+			GuiGameElement.of(item)
+				.at(posX + 10, posY - 16, 450)
+				.submit(graphics);
+		} else {
+			graphics.blit(RenderPipelines.GUI_TEXTURED, GOGGLES_ICON,
+				posX + 10, posY - 16, 0.0F, 0.0F, 16, 16, 16, 16);
+		}
 		// GuiGameElement.of(item).at(0, 0, 450).render(ms);
 	}
 }
