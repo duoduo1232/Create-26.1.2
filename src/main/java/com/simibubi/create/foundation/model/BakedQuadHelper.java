@@ -6,6 +6,7 @@ import org.joml.Vector3fc;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -47,6 +48,26 @@ public final class BakedQuadHelper {
 	}
 
 	public static BakedQuad cloneWithCustomGeometry(BakedQuad quad, int[] vertexData) {
+		return cloneWithCustomGeometry(quad, vertexData, quad.materialInfo());
+	}
+
+	public static BakedQuad cloneWithCustomGeometry(BakedQuad quad, int[] vertexData, TextureAtlasSprite sprite) {
+		BakedQuad.MaterialInfo info = quad.materialInfo();
+		if (sprite != null && sprite != info.sprite()) {
+			info = new BakedQuad.MaterialInfo(
+				sprite,
+				info.layer(),
+				info.itemRenderType(),
+				info.tintIndex(),
+				info.shade(),
+				info.lightEmission(),
+				info.ambientOcclusion()
+			);
+		}
+		return cloneWithCustomGeometry(quad, vertexData, info);
+	}
+
+	public static BakedQuad cloneWithCustomGeometry(BakedQuad quad, int[] vertexData, BakedQuad.MaterialInfo materialInfo) {
 		Vector3fc p0 = new Vector3f(Float.intBitsToFloat(vertexData[X_OFFSET]), Float.intBitsToFloat(vertexData[Y_OFFSET]), Float.intBitsToFloat(vertexData[Z_OFFSET]));
 		Vector3fc p1 = new Vector3f(Float.intBitsToFloat(vertexData[VERTEX_STRIDE + X_OFFSET]), Float.intBitsToFloat(vertexData[VERTEX_STRIDE + Y_OFFSET]), Float.intBitsToFloat(vertexData[VERTEX_STRIDE + Z_OFFSET]));
 		Vector3fc p2 = new Vector3f(Float.intBitsToFloat(vertexData[2 * VERTEX_STRIDE + X_OFFSET]), Float.intBitsToFloat(vertexData[2 * VERTEX_STRIDE + Y_OFFSET]), Float.intBitsToFloat(vertexData[2 * VERTEX_STRIDE + Z_OFFSET]));
@@ -58,7 +79,36 @@ public final class BakedQuadHelper {
 			packUV(getU(vertexData, 2), getV(vertexData, 2)),
 			packUV(getU(vertexData, 3), getV(vertexData, 3)),
 			quad.direction(),
-			quad.materialInfo(),
+			materialInfo,
+			quad.bakedNormals(),
+			quad.bakedColors()
+		);
+	}
+
+	public static BakedQuad withLightEmission(BakedQuad quad, int lightEmission) {
+		BakedQuad.MaterialInfo info = quad.materialInfo();
+		if (info.lightEmission() >= lightEmission)
+			return quad;
+		BakedQuad.MaterialInfo emissiveInfo = new BakedQuad.MaterialInfo(
+			info.sprite(),
+			info.layer(),
+			info.itemRenderType(),
+			info.tintIndex(),
+			info.shade(),
+			lightEmission,
+			info.ambientOcclusion()
+		);
+		return new BakedQuad(
+			quad.position0(),
+			quad.position1(),
+			quad.position2(),
+			quad.position3(),
+			quad.packedUV0(),
+			quad.packedUV1(),
+			quad.packedUV2(),
+			quad.packedUV3(),
+			quad.direction(),
+			emissiveInfo,
 			quad.bakedNormals(),
 			quad.bakedColors()
 		);

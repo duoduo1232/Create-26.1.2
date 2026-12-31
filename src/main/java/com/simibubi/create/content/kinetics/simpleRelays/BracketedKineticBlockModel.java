@@ -8,13 +8,15 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 
 // VirtualRenderHelper removed in Ponder 26.1.2
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
@@ -27,6 +29,26 @@ public class BracketedKineticBlockModel extends DelegateBlockStateModel {
 
 	public BracketedKineticBlockModel(BlockStateModel template) {
 		super(template);
+	}
+
+	@Override
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> parts) {
+		ModelData blockEntityData = level.getModelData(pos);
+		ModelData data = getModelData(level, pos, state, blockEntityData != null ? blockEntityData : ModelData.EMPTY);
+		if (data.has(BRACKET_PROPERTY)) {
+			BracketedModelData pipeData = data.get(BRACKET_PROPERTY);
+			if (pipeData != null && pipeData.getBracket() != null) {
+				pipeData.getBracket().collectParts(level, pos, state, random, parts);
+				return;
+			}
+		}
+		delegate.collectParts(level, pos, state, random, parts);
+	}
+
+	@Override
+	public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		return delegate.particleMaterial(level, pos, state);
 	}
 
 	public ModelData getModelData(BlockAndTintGetter world, BlockPos pos, BlockState state, ModelData blockEntityData) {

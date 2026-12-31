@@ -173,8 +173,7 @@ public class BakedModelHelper {
 			if (newSprite == null || sprite == newSprite)
 				continue;
 
-			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(newQuad);
+			int[] vertexData = BakedQuadHelper.toVertices(quad);
 
 			for (int vertex = 0; vertex < 4; vertex++) {
 				float u = BakedQuadHelper.getU(vertexData, vertex);
@@ -183,7 +182,7 @@ public class BakedModelHelper {
 				BakedQuadHelper.setV(vertexData, vertex, newSprite.getV(getUnInterpolatedV(sprite, v)));
 			}
 
-			newQuads.set(i, newQuad);
+			newQuads.set(i, BakedQuadHelper.cloneWithCustomGeometry(quad, vertexData, newSprite));
 		}
 		return newQuads;
 	}

@@ -82,8 +82,7 @@ public class CTModel extends BakedModelWrapperWithData {
 			if (quad.materialInfo().sprite() != spriteShift.getOriginal())
 				continue;
 
-			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(newQuad);
+			int[] vertexData = BakedQuadHelper.toVertices(quad);
 
 			for (int vertex = 0; vertex < 4; vertex++) {
 				float u = BakedQuadHelper.getU(vertexData, vertex);
@@ -92,7 +91,7 @@ public class CTModel extends BakedModelWrapperWithData {
 				BakedQuadHelper.setV(vertexData, vertex, spriteShift.getTargetV(v, index));
 			}
 
-			quads.set(i, newQuad);
+			quads.set(i, BakedQuadHelper.cloneWithCustomGeometry(quad, vertexData, spriteShift.getTarget()));
 		}
 
 		return quads;

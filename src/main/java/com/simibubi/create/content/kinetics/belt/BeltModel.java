@@ -9,10 +9,16 @@ import com.simibubi.create.content.kinetics.belt.BeltBlockEntity.CasingType;
 import com.simibubi.create.foundation.model.BakedQuadHelper;
 
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
@@ -32,6 +38,42 @@ public class BeltModel extends DelegateBlockStateModel {
 		super(template);
 	}
 
+	@Override
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> parts) {
+		ModelData extraData = level.getModelData(pos);
+		if (extraData == null || !extraData.has(CASING_PROPERTY)) {
+			delegate.collectParts(level, pos, state, random, parts);
+			return;
+		}
+		CasingType type = extraData.get(CASING_PROPERTY);
+		if (type == null || type == CasingType.NONE || type == CasingType.BRASS) {
+			delegate.collectParts(level, pos, state, random, parts);
+			return;
+		}
+
+		QuadCollection.Builder builder = new QuadCollection.Builder();
+		for (Direction side : Direction.values()) {
+			for (BakedQuad quad : getQuads(state, side, random, extraData, null)) {
+				builder.addCulledFace(side, quad);
+			}
+		}
+		for (BakedQuad quad : getQuads(state, null, random, extraData, null)) {
+			builder.addUnculledFace(quad);
+		}
+		parts.add(new SimpleModelWrapper(builder.build(), true, particleMaterial(level, pos, state)));
+	}
+
+	@Override
+	public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		ModelData data = level.getModelData(pos);
+		Material.Baked original = delegate.particleMaterial(level, pos, state);
+		TextureAtlasSprite sprite = getParticleIcon(data != null ? data : ModelData.EMPTY);
+		if (sprite == null || sprite == original.sprite())
+			return original;
+		return new Material.Baked(sprite, original.forceTranslucent());
+	}
+
 	public TextureAtlasSprite getParticleIcon(ModelData data) {
 		if (!data.has(CASING_PROPERTY))
 			return delegate.particleMaterial().sprite();
@@ -43,10 +85,10 @@ public class BeltModel extends DelegateBlockStateModel {
 
 	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData extraData, RenderType renderType) {
 		// Remove deprecated super.getQuads / getParticleIcon calls on DelegateBlockStateModel
-		List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> _parts = new ArrayList<>();
+		List<BlockStateModelPart> _parts = new ArrayList<>();
 		delegate.collectParts(rand, _parts);
 		List<BakedQuad> quads = new ArrayList<>();
-		for (net.minecraft.client.renderer.block.dispatch.BlockStateModelPart _p : _parts) {
+		for (BlockStateModelPart _p : _parts) {
 			quads.addAll(_p.getQuads(side));
 		}
 
@@ -69,7 +111,7 @@ public class BeltModel extends DelegateBlockStateModel {
 				BakedQuadHelper.setV(vertexData, vertex, SPRITE_SHIFT.getTargetV(v));
 			}
 
-			quads.set(i, BakedQuadHelper.cloneWithCustomGeometry(quad, vertexData));
+			quads.set(i, BakedQuadHelper.cloneWithCustomGeometry(quad, vertexData, SPRITE_SHIFT.getTarget()));
 		}
 
 		return quads;
