@@ -2,9 +2,9 @@ package com.simibubi.create.content.logistics.tableCloth;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,7 +35,7 @@ public class TableClothModel extends BakedModelWrapperWithData {
 
 	private static final ModelProperty<CullData> CULL_PROPERTY = new ModelProperty<>();
 
-	private static final Map<TableClothBlock, List<List<BakedQuad>>> CORNERS = new HashMap<>();
+	private static final Map<TableClothBlock, List<List<BakedQuad>>> CORNERS = new ConcurrentHashMap<>();
 
 	public TableClothModel(BlockStateModel originalModel) {
 		super(originalModel);
@@ -51,7 +51,7 @@ public class TableClothModel extends BakedModelWrapperWithData {
 
 	private List<BakedQuad> getCorner(TableClothBlock block, int corner, @NotNull RandomSource rand,
 		@Nullable RenderType renderType) {
-		if (!CORNERS.containsKey(block)) {
+		return CORNERS.computeIfAbsent(block, b -> {
 			TextureAtlasSprite targetSprite = getParticleIcon(ModelData.EMPTY);
 			List<List<BakedQuad>> list = new ArrayList<>();
 
@@ -59,11 +59,8 @@ public class TableClothModel extends BakedModelWrapperWithData {
 				AllPartialModels.TABLE_CLOTH_NE, AllPartialModels.TABLE_CLOTH_SE))
 				list.add(getCornerQuads(rand, renderType, targetSprite, pm));
 
-			CORNERS.put(block, list);
-		}
-
-		return CORNERS.get(block)
-			.get(corner);
+			return list;
+		}).get(corner);
 	}
 
 	private List<BakedQuad> getCornerQuads(RandomSource rand, RenderType renderType, TextureAtlasSprite targetSprite,
@@ -72,15 +69,14 @@ public class TableClothModel extends BakedModelWrapperWithData {
 
 		for (BakedQuad quad : com.simibubi.create.foundation.render.CreateItemRenderCompat.getQuads(pm.get(), null, rand)) {
 			TextureAtlasSprite original = quad.materialInfo().sprite();
-			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(newQuad);
+			int[] vertexData = BakedQuadHelper.toVertices(quad);
 			for (int vertex = 0; vertex < 4; vertex++) {
 				BakedQuadHelper.setU(vertexData, vertex, targetSprite
 					.getU(SpriteShiftEntry.getUnInterpolatedU(original, BakedQuadHelper.getU(vertexData, vertex))));
 				BakedQuadHelper.setV(vertexData, vertex, targetSprite
 					.getV(SpriteShiftEntry.getUnInterpolatedV(original, BakedQuadHelper.getV(vertexData, vertex))));
 			}
-			quads.add(newQuad);
+			quads.add(BakedQuadHelper.cloneWithCustomGeometry(quad, vertexData, targetSprite));
 		}
 
 		return quads;

@@ -9,18 +9,20 @@ import org.jetbrains.annotations.NotNull;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
+import com.simibubi.create.foundation.model.BakedQuadHelper;
 
 import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -126,7 +128,13 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 
 		// Currently, it seems like there's no way to have different levels of emissivity in vanilla, if that changes,
 		// then this will need to aswell
-		// emissivity handled by BlockStateModel materialFlags in 26.1.2
+		if (Boolean.TRUE.equals(data.get(IS_EMISSIVE_PROPERTY)) && !croppedQuads.isEmpty()) {
+			List<BakedQuad> emissiveQuads = new ArrayList<>(croppedQuads.size());
+			for (BakedQuad quad : croppedQuads) {
+				emissiveQuads.add(BakedQuadHelper.withLightEmission(quad, 15));
+			}
+			croppedQuads = emissiveQuads;
+		}
 
 		return croppedQuads;
 	}
@@ -136,6 +144,18 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 	 */
 	protected abstract List<BakedQuad> getCroppedQuads(BlockState state, Direction side, RandomSource rand,
 		BlockState material, ModelData wrappedData, RenderType renderType);
+
+	@Override
+	public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		BlockState material = getMaterial(level.getModelData(pos));
+		return getModelOf(material).particleMaterial(level, pos, material);
+	}
+
+	@Override
+	public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		BlockState material = getMaterial(level.getModelData(pos));
+		return getModelOf(material).materialFlags(level, pos, material);
+	}
 
 	@Override
 	public TextureAtlasSprite getParticleIcon(ModelData data) {

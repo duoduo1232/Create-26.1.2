@@ -7,6 +7,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
+import net.createmod.catnip.api.client.render.SuperBufferFactory;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,7 +50,10 @@ public final class CreateCachedBuffers {
 
 	public static CreateSuperByteBuffer partialDirectional(PartialModel partial, BlockState referenceState, Direction dir,
 		Supplier<PoseStack> modelTransform) {
-		return CreateSuperByteBuffer.wrap(CachedBuffers.blockStateModel(partial.get(), referenceState));
+		return CreateSuperByteBuffer.wrap(SuperByteBufferCache.getInstance()
+			.get(DIRECTIONAL_PARTIAL, Pair.of(dir, partial),
+				() -> SuperBufferFactory.getInstance()
+					.createForBlock(partial.get(), referenceState, modelTransform.get())));
 	}
 
 	public static Supplier<PoseStack> rotateToFace(Direction facing) {

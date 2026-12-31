@@ -54,15 +54,14 @@ public class CopycatBarsModel extends CopycatModel {
 
 		for (BakedQuad quad : superQuads) {
 			TextureAtlasSprite original = quad.materialInfo().sprite();
-			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = com.simibubi.create.foundation.model.BakedQuadHelper.toVertices(newQuad);
+			int[] vertexData = BakedQuadHelper.toVertices(quad);
 			for (int vertex = 0; vertex < 4; vertex++) {
 				BakedQuadHelper.setU(vertexData, vertex, targetSprite
 					.getU(SpriteShiftEntry.getUnInterpolatedU(original, BakedQuadHelper.getU(vertexData, vertex))));
 				BakedQuadHelper.setV(vertexData, vertex, targetSprite
 					.getV(SpriteShiftEntry.getUnInterpolatedV(original, BakedQuadHelper.getV(vertexData, vertex))));
 			}
-			quads.add(newQuad);
+			quads.add(BakedQuadHelper.cloneWithCustomGeometry(quad, vertexData, targetSprite));
 		}
 
 		return quads;

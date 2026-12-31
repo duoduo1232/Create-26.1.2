@@ -14,11 +14,15 @@ import net.createmod.catnip.api.level.wrapper.SchematicLevel;
 import net.createmod.catnip.api.client.render.ShadedBlockSbbBuilder;
 import com.simibubi.create.foundation.render.CreateSuperByteBuffer;
 import net.createmod.catnip.api.client.render.SuperRenderTypeBuffer;
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
@@ -87,6 +91,7 @@ public class SchematicRenderer {
 	}
 
 	protected CreateSuperByteBuffer drawLayer(RenderType layer) {
+		ChunkSectionLayer targetLayer = toChunkSectionLayer(layer);
 		var modelSet = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
 		ModelBlockRenderer renderer = new ModelBlockRenderer(true, true, Minecraft.getInstance().getBlockColors());
 		ThreadLocalObjects objects = THREAD_LOCAL_OBJECTS.get();
@@ -98,6 +103,8 @@ public class SchematicRenderer {
 
 		ShadedBlockSbbBuilder sbbBuilder = objects.sbbBuilder;
 		sbbBuilder.begin();
+		if (targetLayer == null)
+			return CreateSuperByteBuffer.wrap(sbbBuilder.end());
 
 		net.minecraft.client.renderer.block.BlockAndTintGetter _btg = new net.minecraft.client.renderer.block.BlockAndTintGetter() {
 			@Override public net.minecraft.world.level.CardinalLighting cardinalLighting() { return net.minecraft.world.level.CardinalLighting.DEFAULT; }
@@ -108,6 +115,15 @@ public class SchematicRenderer {
 			@Override public net.minecraft.world.level.material.FluidState getFluidState(BlockPos p) { return renderWorld.getFluidState(p); }
 			@Override public int getHeight() { return renderWorld.getHeight(); }
 			@Override public int getMinY() { return renderWorld.getMinY(); }
+			@Override public ModelData getModelData(BlockPos p) {
+				ModelData data = renderWorld.getModelData(p);
+				if (data == ModelData.EMPTY) {
+					BlockEntity be = renderWorld.getBlockEntity(p);
+					if (be != null)
+						return be.getModelData();
+				}
+				return data;
+			}
 		};
 		renderWorld.renderMode = true;
 		for (BlockPos localPos : BlockPos.betweenClosed(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
@@ -118,16 +134,29 @@ public class SchematicRenderer {
 				BlockStateModel model = modelSet.get(state);
 				long seed = state.getSeed(pos);
 				random.setSeed(seed);
-				if (layer == net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock()) {
-					renderer.tesselateBlock(
-						(x, y, z, quad, qi) -> sbbBuilder.putBlockBakedQuad(x + localPos.getX(), y + localPos.getY(), z + localPos.getZ(), quad, qi),
-						0, 0, 0, _btg, pos, state, model, seed);
-				}
+				renderer.tesselateBlock(
+					(x, y, z, quad, qi) -> {
+						if (quad.materialInfo().layer() == targetLayer) {
+							sbbBuilder.putBlockBakedQuad(x + localPos.getX(), y + localPos.getY(), z + localPos.getZ(), quad, qi);
+						}
+					},
+					0, 0, 0, _btg, pos, state, model, seed);
 			}
 		}
 		renderWorld.renderMode = false;
 
 		return CreateSuperByteBuffer.wrap(sbbBuilder.end());
+	}
+
+	@Nullable
+	private static ChunkSectionLayer toChunkSectionLayer(RenderType layer) {
+		if (RenderTypes.solidMovingBlock().equals(layer))
+			return ChunkSectionLayer.SOLID;
+		if (RenderTypes.cutoutMovingBlock().equals(layer))
+			return ChunkSectionLayer.CUTOUT;
+		if (RenderTypes.translucentMovingBlock().equals(layer))
+			return ChunkSectionLayer.TRANSLUCENT;
+		return null;
 	}
 
 	private static int getLayerCount() {
