@@ -9,9 +9,8 @@
   "ingredients": [
     "biomeswevegone:lush_dirt",
     {
-      "type": "neoforge:single",
       "amount": 500,
-      "fluid": "minecraft:water"
+      "ingredient": "minecraft:water"
     }
   ],
   "results": [

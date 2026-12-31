@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.Block;
 
 public class CreateAdvancement {
 
-	static final Identifier BACKGROUND = Create.asResource("textures/gui/advancements.png");
+	static final Identifier BACKGROUND = Create.asResource("gui/advancements");
 	static final String LANG = "advancement." + Create.ID + ".";
 	static final String SECRET_SUFFIX = "\n\u00A77(Hidden Advancement)";
 

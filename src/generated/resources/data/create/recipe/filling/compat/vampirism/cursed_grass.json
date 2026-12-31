@@ -9,9 +9,8 @@
   "ingredients": [
     "vampirism:cursed_earth",
     {
-      "type": "neoforge:single",
       "amount": 500,
-      "fluid": "minecraft:water"
+      "ingredient": "minecraft:water"
     }
   ],
   "results": [
