@@ -75,8 +75,14 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	MECHANICAL_CRAFTING(() -> new RecipeSerializer<>(MechanicalCraftingRecipe.Serializer.CODEC, MechanicalCraftingRecipe.Serializer.STREAM_CODEC)),
 	SEQUENCED_ASSEMBLY(() -> SequencedAssemblyRecipeSerializer.asRecipeSerializer()),
 
-	TOOLBOX_DYEING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(ToolboxDyeingRecipe::new), net.minecraft.network.codec.StreamCodec.unit(new ToolboxDyeingRecipe())), () -> RecipeType.CRAFTING, false),
-	ITEM_COPYING(() -> new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(ItemCopyingRecipe::new), net.minecraft.network.codec.StreamCodec.unit(new ItemCopyingRecipe())), () -> RecipeType.CRAFTING, false);
+	TOOLBOX_DYEING(() -> {
+		ToolboxDyeingRecipe instance = new ToolboxDyeingRecipe();
+		return new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(instance), net.minecraft.network.codec.StreamCodec.unit(instance));
+	}, () -> RecipeType.CRAFTING, false),
+	ITEM_COPYING(() -> {
+		ItemCopyingRecipe instance = new ItemCopyingRecipe();
+		return new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(instance), net.minecraft.network.codec.StreamCodec.unit(instance));
+	}, () -> RecipeType.CRAFTING, false);
 
 	public static final Predicate<RecipeHolder<?>> CAN_BE_AUTOMATED = r -> !r.id()
 			.identifier().getPath()

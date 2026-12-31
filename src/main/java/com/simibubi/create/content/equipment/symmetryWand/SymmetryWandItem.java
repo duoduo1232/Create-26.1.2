@@ -148,7 +148,13 @@ public class SymmetryWandItem extends Item {
 
 	@OnlyIn(Dist.CLIENT)
 	private void openWandGUI(ItemStack wand, InteractionHand hand) {
-		ScreenOpener.open(new SymmetryWandScreen(wand, hand));
+		ClientOnly.openWandGUI(wand, hand);
+	}
+
+	private static final class ClientOnly {
+		private static void openWandGUI(ItemStack wand, InteractionHand hand) {
+			ScreenOpener.open(new SymmetryWandScreen(wand, hand));
+		}
 	}
 
 	private static void checkComponents(ItemStack wand) {

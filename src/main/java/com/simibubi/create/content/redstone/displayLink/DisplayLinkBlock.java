@@ -165,13 +165,19 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 
 	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(DisplayLinkBlockEntity be, Player player) {
-		if (!(player instanceof LocalPlayer))
-			return;
-		if (be.targetOffset.equals(BlockPos.ZERO)) {
-			player.sendOverlayMessage(CreateLang.translateDirect("display_link.invalid"));
-			return;
+		ClientOnly.displayScreen(be, player);
+	}
+
+	private static final class ClientOnly {
+		private static void displayScreen(DisplayLinkBlockEntity be, Player player) {
+			if (!(player instanceof LocalPlayer))
+				return;
+			if (be.targetOffset.equals(BlockPos.ZERO)) {
+				player.sendOverlayMessage(CreateLang.translateDirect("display_link.invalid"));
+				return;
+			}
+			ScreenOpener.open(new DisplayLinkScreen(be));
 		}
-		ScreenOpener.open(new DisplayLinkScreen(be));
 	}
 
 	@Override

@@ -39,18 +39,24 @@ public record ContraptionSeatMappingPacket(int entityId, Map<UUID, Integer> mapp
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
-		Entity entityByID = player.level().getEntity(entityId);
-		if (!(entityByID instanceof AbstractContraptionEntity contraptionEntity))
-			return;
+		ClientOnly.handle(this, player);
+	}
 
-		if (dismountedId == player.getId()) {
-			Vec3 transformedVector = contraptionEntity.getPassengerPosition(player, 1);
-			if (transformedVector != null)
-				player.getPersistentData()
-						.put("ContraptionDismountLocation", VecHelper.writeNBT(transformedVector));
+	private static final class ClientOnly {
+		private static void handle(ContraptionSeatMappingPacket packet, LocalPlayer player) {
+			Entity entityByID = player.level().getEntity(packet.entityId);
+			if (!(entityByID instanceof AbstractContraptionEntity contraptionEntity))
+				return;
+
+			if (packet.dismountedId == player.getId()) {
+				Vec3 transformedVector = contraptionEntity.getPassengerPosition(player, 1);
+				if (transformedVector != null)
+					player.getPersistentData()
+							.put("ContraptionDismountLocation", VecHelper.writeNBT(transformedVector));
+			}
+
+			contraptionEntity.getContraption().setSeatMapping(packet.mapping);
 		}
-
-		contraptionEntity.getContraption().setSeatMapping(mapping);
 	}
 
 	@Override

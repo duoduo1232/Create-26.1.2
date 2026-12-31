@@ -51,7 +51,13 @@ public abstract class BasicParticleData<T extends Particle> implements ParticleO
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public ParticleResources.SpriteParticleRegistration<BasicParticleData<T>> getMetaFactory() {
-		return animatedSprite -> (data, worldIn, x, y, z, vx, vy, vz, _rnd) ->
-			getBasicFactory().makeParticle(worldIn, x, y, z, vx, vy, vz, animatedSprite);
+		return ClientOnly.getMetaFactory(this);
+	}
+
+	private static final class ClientOnly {
+		private static <T extends Particle> ParticleResources.SpriteParticleRegistration<BasicParticleData<T>> getMetaFactory(BasicParticleData<T> self) {
+			return animatedSprite -> (data, worldIn, x, y, z, vx, vy, vz, _rnd) ->
+				self.getBasicFactory().makeParticle(worldIn, x, y, z, vx, vy, vz, animatedSprite);
+		}
 	}
 }

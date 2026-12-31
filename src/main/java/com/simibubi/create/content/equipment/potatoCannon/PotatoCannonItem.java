@@ -164,7 +164,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 
 	@OnlyIn(Dist.CLIENT)
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-		LocalPlayer player = Minecraft.getInstance().player;
+		Player player = ClientOnly.getPlayer();
 		if (player == null) {
 			// super.appendHoverText is a no-op in MC 26.1.2
 			return;
@@ -293,5 +293,11 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 	}
 
 	public record Ammo(ItemStack stack, PotatoCannonProjectileType type) {
+	}
+
+	private static final class ClientOnly {
+		private static Player getPlayer() {
+			return Minecraft.getInstance().player;
+		}
 	}
 }

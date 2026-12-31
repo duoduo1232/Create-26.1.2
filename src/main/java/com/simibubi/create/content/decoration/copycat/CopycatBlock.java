@@ -374,11 +374,6 @@ public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState 
 	//
 
 	@OnlyIn(Dist.CLIENT)
-	public static BlockTintSource wrappedColor() {
-		return new WrappedBlockColor();
-	}
-
-	@OnlyIn(Dist.CLIENT)
 	public static class WrappedBlockColor implements BlockTintSource {
 		@Override
 		public int color(BlockState state) {

@@ -90,8 +90,14 @@ public class ThresholdSwitchBlock extends DirectedDirectionalBlock implements IB
 
 	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(ThresholdSwitchBlockEntity be, Player player) {
-		if (player instanceof LocalPlayer)
-			ScreenOpener.open(new ThresholdSwitchScreen(be));
+		ClientOnly.displayScreen(be, player);
+	}
+
+	private static final class ClientOnly {
+		private static void displayScreen(ThresholdSwitchBlockEntity be, Player player) {
+			if (player instanceof LocalPlayer)
+				ScreenOpener.open(new ThresholdSwitchScreen(be));
+		}
 	}
 
 	@Override

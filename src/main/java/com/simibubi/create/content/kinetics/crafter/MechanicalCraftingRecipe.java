@@ -27,17 +27,25 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 
 	public MechanicalCraftingRecipe(String groupIn, CraftingBookCategory category,
 									ShapedRecipePattern pattern, ItemStack recipeOutputIn, boolean acceptMirrored) {
+		this(groupIn, category, pattern,
+			recipeOutputIn.isEmpty()
+				? new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.BARRIER)
+				: net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(recipeOutputIn),
+			acceptMirrored);
+	}
+
+	public MechanicalCraftingRecipe(String groupIn, CraftingBookCategory category,
+									ShapedRecipePattern pattern, net.minecraft.world.item.ItemStackTemplate recipeOutputIn, boolean acceptMirrored) {
 		super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
 			new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, groupIn),
 			pattern,
-			recipeOutputIn.isEmpty()
-				? new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.BARRIER)
-				: net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(recipeOutputIn));
+			recipeOutputIn);
 		this.acceptMirrored = acceptMirrored;
 	}
 
 	private static MechanicalCraftingRecipe fromShaped(ShapedRecipe recipe, boolean acceptMirrored) {
-		return new MechanicalCraftingRecipe(recipe.group(), recipe.category(), ((ShapedRecipeAccessor) recipe).create$getPattern(), com.simibubi.create.foundation.recipe.CreateRecipeCompat.getResultItem(recipe, null), acceptMirrored);
+		ShapedRecipeAccessor accessor = (ShapedRecipeAccessor) recipe;
+		return new MechanicalCraftingRecipe(recipe.group(), recipe.category(), accessor.create$getPattern(), accessor.create$getResult(), acceptMirrored);
 	}
 
 	@Override

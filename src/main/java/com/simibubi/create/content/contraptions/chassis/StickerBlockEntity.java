@@ -110,7 +110,13 @@ public class StickerBlockEntity extends SmartBlockEntity {
 
 	@OnlyIn(Dist.CLIENT)
 	public void playSound(boolean attach) {
-		AllSoundEvents.SLIME_ADDED.play(level, Minecraft.getInstance().player, worldPosition, 0.35f, attach ? 0.75f : 0.2f);
+		ClientOnly.playSound(level, worldPosition, attach);
+	}
+
+	private static final class ClientOnly {
+		private static void playSound(net.minecraft.world.level.Level level, BlockPos pos, boolean attach) {
+			AllSoundEvents.SLIME_ADDED.play(level, Minecraft.getInstance().player, pos, 0.35f, attach ? 0.75f : 0.2f);
+		}
 	}
 
 	@Override

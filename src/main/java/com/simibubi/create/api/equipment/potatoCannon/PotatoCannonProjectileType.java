@@ -20,6 +20,7 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.EntityHitResult;
 
 public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks, int damage, int split, float knockback,
 										 float drag, float velocityMultiplier, float gravityMultiplier,
-										 float soundPitch, boolean sticky, ItemStack dropStack,
+										 float soundPitch, boolean sticky, Optional<ItemStackTemplate> dropStackTemplate,
 										 PotatoProjectileRenderMode renderMode,
 										 Optional<PotatoProjectileEntityHitAction> preEntityHit,
 										 Optional<PotatoProjectileEntityHitAction> onEntityHit,
@@ -43,7 +44,7 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		Codec.FLOAT.optionalFieldOf("gravity_multiplier", 1f).forGetter(PotatoCannonProjectileType::gravityMultiplier),
 		Codec.FLOAT.optionalFieldOf("sound_pitch", 1f).forGetter(PotatoCannonProjectileType::soundPitch),
 		Codec.BOOL.optionalFieldOf("sticky", false).forGetter(PotatoCannonProjectileType::sticky),
-		ItemStack.CODEC.optionalFieldOf("drop_stack", ItemStack.EMPTY).forGetter(PotatoCannonProjectileType::dropStack),
+		ItemStackTemplate.CODEC.optionalFieldOf("drop_stack").forGetter(PotatoCannonProjectileType::dropStackTemplate),
 		PotatoProjectileRenderMode.CODEC.optionalFieldOf("render_mode", Billboard.INSTANCE).forGetter(PotatoCannonProjectileType::renderMode),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("pre_entity_hit").forGetter(p -> p.preEntityHit),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("on_entity_hit").forGetter(p -> p.onEntityHit),
@@ -70,10 +71,9 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		return onBlockHit.map(i -> i.execute(level, stack, ray)).orElse(false);
 	}
 
-	// Copy the stack so it's not mutated and lost
-	@Override
+	// Create a fresh stack so it's not mutated and lost
 	public ItemStack dropStack() {
-		return dropStack.copy();
+		return dropStackTemplate.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY);
 	}
 
 	public static class Builder {
@@ -87,7 +87,7 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		private float gravityMultiplier = 1f;
 		private float soundPitch = 1f;
 		private boolean sticky = false;
-		private ItemStack dropStack = ItemStack.EMPTY;
+		private Optional<ItemStackTemplate> dropStack = Optional.empty();
 		private PotatoProjectileRenderMode renderMode = Billboard.INSTANCE;
 		private PotatoProjectileEntityHitAction preEntityHit = null;
 		private PotatoProjectileEntityHitAction onEntityHit = null;
@@ -139,7 +139,17 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		}
 
 		public Builder dropStack(ItemStack stack) {
-			this.dropStack = stack;
+			this.dropStack = stack.isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.fromNonEmptyStack(stack));
+			return this;
+		}
+
+		public Builder dropStack(ItemLike item) {
+			this.dropStack = Optional.of(new ItemStackTemplate(item.asItem()));
+			return this;
+		}
+
+		public Builder dropStack(ItemStackTemplate template) {
+			this.dropStack = Optional.ofNullable(template);
 			return this;
 		}
 

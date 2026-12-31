@@ -51,55 +51,61 @@ public class ClipboardValueSettingsHandler {
 
 	@OnlyIn(Dist.CLIENT)
 	public static void clientTick() {
-		Minecraft mc = Minecraft.getInstance();
-		if (!(mc.hitResult instanceof BlockHitResult target))
-			return;
-		if (!AllBlocks.CLIPBOARD.isIn(mc.player.getMainHandItem()))
-			return;
-		BlockPos pos = target.getBlockPos();
-		if (!(mc.level.getBlockEntity(pos) instanceof SmartBlockEntity smartBE))
-			return;
+		ClientOnly.clientTick();
+	}
 
-		if (smartBE instanceof ClipboardBlockEntity) {
+	private static final class ClientOnly {
+		private static void clientTick() {
+			Minecraft mc = Minecraft.getInstance();
+			if (!(mc.hitResult instanceof BlockHitResult target))
+				return;
+			if (!AllBlocks.CLIPBOARD.isIn(mc.player.getMainHandItem()))
+				return;
+			BlockPos pos = target.getBlockPos();
+			if (!(mc.level.getBlockEntity(pos) instanceof SmartBlockEntity smartBE))
+				return;
+
+			if (smartBE instanceof ClipboardBlockEntity) {
+				List<MutableComponent> tip = new ArrayList<>();
+				tip.add(CreateLang.translateDirect("clipboard.actions"));
+				tip.add(CreateLang.translateDirect("clipboard.copy_other_clipboard", Component.keybind("key.use")));
+				CreateClient.VALUE_SETTINGS_HANDLER.showHoverTip(tip);
+				return;
+			}
+
+			ClipboardContent content = mc.player.getMainHandItem()
+				.get(AllDataComponents.CLIPBOARD_CONTENT);
+			if (content == null)
+				return;
+
+			CompoundTag tagElement = content.copiedValues().orElse(null);
+
+			boolean canCopy = smartBE.getAllBehaviours()
+				.stream()
+				.anyMatch(b -> b instanceof ClipboardCloneable cc
+					&& cc.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection()))
+				|| smartBE instanceof ClipboardCloneable ccbe
+					&& ccbe.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection());
+
+			boolean canPaste = tagElement != null && (smartBE.getAllBehaviours()
+				.stream()
+				.anyMatch(b -> b instanceof ClipboardCloneable cc && cc.readFromClipboard(mc.level.registryAccess(),
+					tagElement.getCompoundOrEmpty(cc.getClipboardKey()), mc.player, target.getDirection(), true))
+				|| smartBE instanceof ClipboardCloneable ccbe && ccbe.readFromClipboard(mc.level.registryAccess(),
+					tagElement.getCompoundOrEmpty(ccbe.getClipboardKey()), mc.player, target.getDirection(), true));
+
+			if (!canCopy && !canPaste)
+				return;
+
 			List<MutableComponent> tip = new ArrayList<>();
 			tip.add(CreateLang.translateDirect("clipboard.actions"));
-            tip.add(CreateLang.translateDirect("clipboard.copy_other_clipboard", Component.keybind("key.use")));
+			if (canCopy)
+				tip.add(CreateLang.translateDirect("clipboard.to_copy", Component.keybind("key.use")));
+			if (canPaste)
+				tip.add(CreateLang.translateDirect("clipboard.to_paste", Component.keybind("key.attack")));
+
 			CreateClient.VALUE_SETTINGS_HANDLER.showHoverTip(tip);
-			return;
 		}
-
-		ClipboardContent content = mc.player.getMainHandItem()
-			.get(AllDataComponents.CLIPBOARD_CONTENT);
-		if (content == null)
-			return;
-
-		CompoundTag tagElement = content.copiedValues().orElse(null);
-
-		boolean canCopy = smartBE.getAllBehaviours()
-			.stream()
-			.anyMatch(b -> b instanceof ClipboardCloneable cc
-				&& cc.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection()))
-			|| smartBE instanceof ClipboardCloneable ccbe
-				&& ccbe.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection());
-
-		boolean canPaste = tagElement != null && (smartBE.getAllBehaviours()
-			.stream()
-			.anyMatch(b -> b instanceof ClipboardCloneable cc && cc.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompoundOrEmpty(cc.getClipboardKey()), mc.player, target.getDirection(), true))
-			|| smartBE instanceof ClipboardCloneable ccbe && ccbe.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompoundOrEmpty(ccbe.getClipboardKey()), mc.player, target.getDirection(), true));
-
-		if (!canCopy && !canPaste)
-			return;
-
-		List<MutableComponent> tip = new ArrayList<>();
-		tip.add(CreateLang.translateDirect("clipboard.actions"));
-		if (canCopy)
-            tip.add(CreateLang.translateDirect("clipboard.to_copy", Component.keybind("key.use")));
-		if (canPaste)
-            tip.add(CreateLang.translateDirect("clipboard.to_paste", Component.keybind("key.attack")));
-
-		CreateClient.VALUE_SETTINGS_HANDLER.showHoverTip(tip);
 	}
 
 	@SubscribeEvent

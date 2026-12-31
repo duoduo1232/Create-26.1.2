@@ -47,7 +47,13 @@ import com.simibubi.create.infrastructure.worldgen.AllPlacementModifiers;
 
 import net.createmod.catnip.api.client.lang.FontHelper;
 import net.createmod.catnip.api.lang.LangBuilder;
+import net.createmod.catnip.impl.command.argument.ConfigIdArgument;
+import net.createmod.catnip.impl.command.argument.ConfigPathArgument;
+import net.createmod.catnip.impl.command.argument.ModIdArgument;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -199,6 +205,24 @@ public class Create {
 			AllAdvancements.register();
 			AllTriggers.register();
 		}
+
+		event.register(Registries.COMMAND_ARGUMENT_TYPE, helper -> {
+			if (!ArgumentTypeInfos.isClassRecognized(ConfigIdArgument.class)) {
+				helper.register(asResource("catnip_config_id"),
+					ArgumentTypeInfos.registerByClass(ConfigIdArgument.class,
+						SingletonArgumentInfo.contextFree(ConfigIdArgument::configId)));
+			}
+			if (!ArgumentTypeInfos.isClassRecognized(ConfigPathArgument.class)) {
+				helper.register(asResource("catnip_config_path"),
+					ArgumentTypeInfos.registerByClass(ConfigPathArgument.class,
+						SingletonArgumentInfo.contextFree(ConfigPathArgument::path)));
+			}
+			if (!ArgumentTypeInfos.isClassRecognized(ModIdArgument.class)) {
+				helper.register(asResource("catnip_mod_id"),
+					ArgumentTypeInfos.registerByClass(ModIdArgument.class,
+						SingletonArgumentInfo.contextFree(ModIdArgument::modId)));
+			}
+		});
 	}
 
 	public static LangBuilder lang() {

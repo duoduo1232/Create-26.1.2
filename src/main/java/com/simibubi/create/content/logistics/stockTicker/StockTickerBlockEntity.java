@@ -241,7 +241,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 	public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		if (receivedPayments.isEmpty())
 			return false;
-		if (!behaviour.mayAdministrate(Minecraft.getInstance().player))
+		if (!behaviour.mayAdministrate(ClientOnly.getPlayer()))
 			return false;
 
 		CreateLang.translate("stock_ticker.contains_payments")
@@ -307,6 +307,12 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		@Override
 		public Component getDisplayName() {
 			return Component.empty();
+		}
+	}
+
+	private static final class ClientOnly {
+		private static Player getPlayer() {
+			return Minecraft.getInstance().player;
 		}
 	}
 }

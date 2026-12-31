@@ -228,45 +228,50 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	@OnlyIn(Dist.CLIENT)
 	public static void addToTooltip(ItemTooltipEvent event) {
-		ItemStack stack = event.getItemStack();
-		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY))
-			return;
-		SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
-		@SuppressWarnings({"RedundantCast", "DataFlowIssue"}) // The java compiler thinks `byKey` returns an Optional<RecipeHolder<?>>
-		Optional<RecipeHolder<?>> optionalRecipe =
-			com.simibubi.create.foundation.recipe.CreateRecipeCompat.byKey(Minecraft.getInstance().level, sequencedAssembly.id());
-		if (optionalRecipe.isEmpty())
-			return;
-		Recipe<?> recipe = optionalRecipe.get().value();
-		if (!(recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe))
-			return;
+		ClientOnly.addToTooltip(event);
+	}
 
-		int length = sequencedAssemblyRecipe.sequence.size();
-		int step = sequencedAssemblyRecipe.getStep(stack);
-		int total = length * sequencedAssemblyRecipe.loops;
-		List<Component> tooltip = event.getToolTip();
-		tooltip.add(CommonComponents.EMPTY);
-		tooltip.add(CreateLang.translateDirect("recipe.sequenced_assembly")
-			.withStyle(ChatFormatting.GRAY));
-		tooltip.add(CreateLang.translateDirect("recipe.assembly.progress", step, total)
-			.withStyle(ChatFormatting.DARK_GRAY));
+	private static final class ClientOnly {
+		private static void addToTooltip(ItemTooltipEvent event) {
+			ItemStack stack = event.getItemStack();
+			if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY))
+				return;
+			SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
+			@SuppressWarnings({"RedundantCast", "DataFlowIssue"}) // The java compiler thinks `byKey` returns an Optional<RecipeHolder<?>>
+			Optional<RecipeHolder<?>> optionalRecipe =
+				com.simibubi.create.foundation.recipe.CreateRecipeCompat.byKey(Minecraft.getInstance().level, sequencedAssembly.id());
+			if (optionalRecipe.isEmpty())
+				return;
+			Recipe<?> recipe = optionalRecipe.get().value();
+			if (!(recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe))
+				return;
 
-		int remaining = total - step;
-		for (int i = 0; i < length; i++) {
-			if (i >= remaining)
-				break;
-			SequencedRecipe<?> sequencedRecipe = sequencedAssemblyRecipe.sequence.get((i + step) % length);
-			Component textComponent = sequencedRecipe.getAsAssemblyRecipe()
-				.getDescriptionForAssembly();
-			if (i == 0)
-				tooltip.add(CreateLang.translateDirect("recipe.assembly.next", textComponent)
-					.withStyle(ChatFormatting.AQUA));
-			else {
-				tooltip.add(Component.literal("-> ").append(textComponent)
-					.withStyle(ChatFormatting.DARK_AQUA));
+			int length = sequencedAssemblyRecipe.sequence.size();
+			int step = sequencedAssemblyRecipe.getStep(stack);
+			int total = length * sequencedAssemblyRecipe.loops;
+			List<Component> tooltip = event.getToolTip();
+			tooltip.add(CommonComponents.EMPTY);
+			tooltip.add(CreateLang.translateDirect("recipe.sequenced_assembly")
+				.withStyle(ChatFormatting.GRAY));
+			tooltip.add(CreateLang.translateDirect("recipe.assembly.progress", step, total)
+				.withStyle(ChatFormatting.DARK_GRAY));
+
+			int remaining = total - step;
+			for (int i = 0; i < length; i++) {
+				if (i >= remaining)
+					break;
+				SequencedRecipe<?> sequencedRecipe = sequencedAssemblyRecipe.sequence.get((i + step) % length);
+				Component textComponent = sequencedRecipe.getAsAssemblyRecipe()
+					.getDescriptionForAssembly();
+				if (i == 0)
+					tooltip.add(CreateLang.translateDirect("recipe.assembly.next", textComponent)
+						.withStyle(ChatFormatting.AQUA));
+				else {
+					tooltip.add(Component.literal("-> ").append(textComponent)
+						.withStyle(ChatFormatting.DARK_AQUA));
+				}
 			}
 		}
-
 	}
 
 	public Ingredient getIngredient() {

@@ -139,10 +139,16 @@ public class LecternControllerBlockEntity extends SmartBlockEntity {
 
 	@OnlyIn(Dist.CLIENT)
 	private void tryToggleActive() {
-		if (user == null && Minecraft.getInstance().player.getUUID().equals(prevUser)) {
-			LinkedControllerClientHandler.deactivateInLectern();
-		} else if (prevUser == null && Minecraft.getInstance().player.getUUID().equals(user)) {
-			LinkedControllerClientHandler.activateInLectern(worldPosition);
+		ClientOnly.tryToggleActive(user, prevUser, worldPosition);
+	}
+
+	private static final class ClientOnly {
+		private static void tryToggleActive(UUID user, UUID prevUser, BlockPos worldPosition) {
+			if (user == null && Minecraft.getInstance().player.getUUID().equals(prevUser)) {
+				LinkedControllerClientHandler.deactivateInLectern();
+			} else if (prevUser == null && Minecraft.getInstance().player.getUUID().equals(user)) {
+				LinkedControllerClientHandler.activateInLectern(worldPosition);
+			}
 		}
 	}
 

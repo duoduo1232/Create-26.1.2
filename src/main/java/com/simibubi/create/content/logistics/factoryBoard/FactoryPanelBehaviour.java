@@ -1061,8 +1061,14 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 
 	@OnlyIn(value = Dist.CLIENT)
 	public void displayScreen(Player player) {
-		if (player instanceof LocalPlayer)
-			ScreenOpener.open(new FactoryPanelScreen(this));
+		ClientOnly.displayScreen(this, player);
+	}
+
+	private static final class ClientOnly {
+		private static void displayScreen(FactoryPanelBehaviour behaviour, Player player) {
+			if (player instanceof LocalPlayer)
+				ScreenOpener.open(new FactoryPanelScreen(behaviour));
+		}
 	}
 
 	public int getIngredientStatusColor() {

@@ -126,50 +126,58 @@ public class WhistleBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 			.orElse(WhistleSize.MEDIUM);
 	}
 
-	@OnlyIn(Dist.CLIENT)
-	protected WhistleSoundInstance soundInstance;
+	private Object soundInstance;
 
 	@OnlyIn(Dist.CLIENT)
 	protected void tickAudio(WhistleSize size, boolean powered) {
-		if (!powered) {
-			if (soundInstance != null) {
-				soundInstance.fadeOut();
-				soundInstance = null;
+		ClientOnly.tickAudio(this, size, powered);
+	}
+
+	private static final class ClientOnly {
+		private static void tickAudio(WhistleBlockEntity be, WhistleSize size, boolean powered) {
+			WhistleSoundInstance instance = (WhistleSoundInstance) be.soundInstance;
+			if (!powered) {
+				if (instance != null) {
+					instance.fadeOut();
+					be.soundInstance = null;
+				}
+				return;
 			}
-			return;
+
+			float f = (float) Math.pow(2, -be.pitch / 12.0);
+			boolean particle = be.level.getGameTime() % 8 == 0;
+			Vec3 eyePosition = Minecraft.getInstance().getCameraEntity().getEyePosition();
+			float maxVolume = (float) Mth.clamp((64 - eyePosition.distanceTo(Vec3.atCenterOf(be.worldPosition))) / 64, 0, 1);
+
+			if (instance == null || instance.isStopped() || instance.getOctave() != size) {
+				instance = new WhistleSoundInstance(size, be.worldPosition);
+				be.soundInstance = instance;
+				Minecraft.getInstance()
+					.getSoundManager()
+					.play(instance);
+				AllSoundEvents.WHISTLE_CHIFF.playAt(be.level, be.worldPosition, maxVolume * .175f,
+					size == WhistleSize.SMALL ? f + .75f : f, false);
+				particle = true;
+			}
+
+			instance.keepAlive();
+			instance.setPitch(f);
+
+			if (!particle)
+				return;
+
+			Direction facing = be.getBlockState().getOptionalValue(WhistleBlock.FACING)
+				.orElse(Direction.SOUTH);
+			float angle = 180 + AngleHelper.horizontalAngle(facing);
+			Vec3 sizeOffset = VecHelper.rotate(new Vec3(0, -0.4f, 1 / 16f * size.ordinal()), angle, Axis.Y);
+			Vec3 offset = VecHelper.rotate(new Vec3(0, 1, 0.75f), angle, Axis.Y);
+			Vec3 v = offset.scale(.45f)
+				.add(sizeOffset)
+				.add(Vec3.atCenterOf(be.worldPosition));
+			Vec3 m = offset.subtract(Vec3.atLowerCornerOf(facing.getUnitVec3i())
+				.scale(.75f));
+			be.level.addParticle(new SteamJetParticleData(1), v.x, v.y, v.z, m.x, m.y, m.z);
 		}
-
-		float f = (float) Math.pow(2, -pitch / 12.0);
-		boolean particle = level.getGameTime() % 8 == 0;
-		Vec3 eyePosition = Minecraft.getInstance().getCameraEntity().getEyePosition();
-		float maxVolume = (float) Mth.clamp((64 - eyePosition.distanceTo(Vec3.atCenterOf(worldPosition))) / 64, 0, 1);
-
-		if (soundInstance == null || soundInstance.isStopped() || soundInstance.getOctave() != size) {
-			Minecraft.getInstance()
-				.getSoundManager()
-				.play(soundInstance = new WhistleSoundInstance(size, worldPosition));
-			AllSoundEvents.WHISTLE_CHIFF.playAt(level, worldPosition, maxVolume * .175f,
-				size == WhistleSize.SMALL ? f + .75f : f, false);
-			particle = true;
-		}
-
-		soundInstance.keepAlive();
-		soundInstance.setPitch(f);
-
-		if (!particle)
-			return;
-
-		Direction facing = getBlockState().getOptionalValue(WhistleBlock.FACING)
-			.orElse(Direction.SOUTH);
-		float angle = 180 + AngleHelper.horizontalAngle(facing);
-		Vec3 sizeOffset = VecHelper.rotate(new Vec3(0, -0.4f, 1 / 16f * size.ordinal()), angle, Axis.Y);
-		Vec3 offset = VecHelper.rotate(new Vec3(0, 1, 0.75f), angle, Axis.Y);
-		Vec3 v = offset.scale(.45f)
-			.add(sizeOffset)
-			.add(Vec3.atCenterOf(worldPosition));
-		Vec3 m = offset.subtract(Vec3.atLowerCornerOf(facing.getUnitVec3i())
-			.scale(.75f));
-		level.addParticle(new SteamJetParticleData(1), v.x, v.y, v.z, m.x, m.y, m.z);
 	}
 
 	public int getPitchId() {
