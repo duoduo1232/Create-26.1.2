@@ -46,7 +46,8 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		String blockName = patternName + "_" + this.name;
 
 		BlockBuilder<B, CreateRegistrate> blockBuilder = Create.registrate()
-			.block(blockName, p -> createBlock(block))
+			.block(blockName, p -> createBlock(p, block))
+			.initialProperties(block)
 			.transform(b -> transformBlock(b, variantName, pattern));
 
 		ItemBuilder<BlockItem, BlockBuilder<B, CreateRegistrate>> itemBuilder = blockBuilder.item()
@@ -83,7 +84,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 
 	protected abstract Iterable<TagKey<Item>> getItemTags();
 
-	protected abstract B createBlock(Supplier<? extends Block> block);
+	protected abstract B createBlock(Properties properties, Supplier<? extends Block> block);
 
 	private static class Stairs extends PaletteBlockPartial<StairBlock> {
 
@@ -92,8 +93,8 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		}
 
 		@Override
-		protected StairBlock createBlock(Supplier<? extends Block> block) {
-			return new StairBlock(block.get().defaultBlockState(), Properties.ofFullCopy(block.get()));
+		protected StairBlock createBlock(Properties properties, Supplier<? extends Block> block) {
+			return new StairBlock(block.get().defaultBlockState(), properties);
 		}
 
 		@Override
@@ -118,8 +119,8 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		}
 
 		@Override
-		protected SlabBlock createBlock(Supplier<? extends Block> block) {
-			return new SlabBlock(Properties.ofFullCopy(block.get()));
+		protected SlabBlock createBlock(Properties properties, Supplier<? extends Block> block) {
+			return new SlabBlock(properties);
 		}
 
 		@Override
@@ -152,8 +153,8 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		}
 
 		@Override
-		protected WallBlock createBlock(Supplier<? extends Block> block) {
-			return new WallBlock(Properties.ofFullCopy(block.get()).forceSolidOn());
+		protected WallBlock createBlock(Properties properties, Supplier<? extends Block> block) {
+			return new WallBlock(properties.forceSolidOn());
 		}
 
 		@Override

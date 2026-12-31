@@ -317,6 +317,8 @@ public class ClientEvents {
 	public static void getFogDensity(ViewportEvent.RenderFog event) {
 		Camera camera = event.getCamera();
 		Level level = Minecraft.getInstance().level;
+		if (level == null)
+			return;
 		BlockPos blockPos = camera.blockPosition();
 		FluidState fluidState = level.getFluidState(blockPos);
 		if (camera.position().y >= blockPos.getY() + fluidState.getHeight(level, blockPos))

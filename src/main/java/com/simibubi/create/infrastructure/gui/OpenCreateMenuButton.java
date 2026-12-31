@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 import com.simibubi.create.AllItems;
+import com.simibubi.create.Create;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.createmod.catnip.api.client.gui.ScreenOpener;
@@ -19,9 +20,11 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.api.distmarker.Dist;
@@ -31,6 +34,8 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 
 public class OpenCreateMenuButton extends Button {
 
+	private static final Identifier GOGGLES_ICON = Create.asResource("textures/item/goggles.png");
+
 	public OpenCreateMenuButton(int x, int y) {
 		super(x, y, 20, 20, CommonComponents.EMPTY, OpenCreateMenuButton::click, DEFAULT_NARRATION);
 	}
@@ -38,7 +43,11 @@ public class OpenCreateMenuButton extends Button {
 	@Override
 	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		extractDefaultSprite(graphics);
-		graphics.item(AllItems.GOGGLES.asStack(), getX() + 2, getY() + 2);
+		if (AllItems.GOGGLES.get().builtInRegistryHolder().areComponentsBound()) {
+			graphics.item(AllItems.GOGGLES.asStack(), getX() + 2, getY() + 2);
+		} else {
+			graphics.blit(RenderPipelines.GUI_TEXTURED, GOGGLES_ICON, getX() + 2, getY() + 2, 0.0F, 0.0F, 16, 16, 16, 16);
+		}
 	}
 
 	public static void click(Button b) {
@@ -102,7 +111,11 @@ public class OpenCreateMenuButton extends Button {
 			}
 
 			boolean onLeft = offsetX < 0;
-			String targetMessage = I18n.get((onLeft ? menu.leftTextKeys : menu.rightTextKeys).get(rowIdx - 1));
+			List<String> keys = onLeft ? menu.leftTextKeys : menu.rightTextKeys;
+			if (rowIdx < 1 || rowIdx > keys.size()) {
+				return;
+			}
+			String targetMessage = I18n.get(keys.get(rowIdx - 1));
 
 			int offsetX_ = offsetX;
 			MutableObject<GuiEventListener> toAdd = new MutableObject<>(null);
