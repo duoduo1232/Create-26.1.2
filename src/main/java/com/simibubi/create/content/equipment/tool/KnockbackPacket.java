@@ -26,7 +26,13 @@ public record KnockbackPacket(float yRot, float strength) implements Clientbound
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
-		if (player != null)
-			CardboardSwordItem.knockback(player, strength, yRot);
+		ClientOnly.handle(this, player);
+	}
+
+	private static final class ClientOnly {
+		private static void handle(KnockbackPacket packet, LocalPlayer player) {
+			if (player != null)
+				CardboardSwordItem.knockback(player, packet.strength, packet.yRot);
+		}
 	}
 }

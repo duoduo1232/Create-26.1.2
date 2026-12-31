@@ -116,7 +116,7 @@ public class BuilderTransformers {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.NONE)
 				.isValidSpawn((state, level, pos, type) -> false))
-			.color(() -> () -> java.util.List.of(CopycatBlock.wrappedColor()))
+			.color(() -> () -> java.util.List.of(new CopycatBlock.WrappedBlockColor()))
 			.transform(TagGen.axeOrPickaxe());
 	}
 

@@ -158,7 +158,13 @@ public class SchematicItem extends Item {
 
 	@OnlyIn(value = Dist.CLIENT)
 	protected void displayBlueprintScreen() {
-		ScreenOpener.open(new SchematicEditScreen());
+		ClientOnly.displayBlueprintScreen();
+	}
+
+	private static final class ClientOnly {
+		private static void displayBlueprintScreen() {
+			ScreenOpener.open(new SchematicEditScreen());
+		}
 	}
 
 }

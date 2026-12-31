@@ -106,8 +106,14 @@ public class SequencedGearshiftBlock extends HorizontalAxisKineticBlock implemen
 
 	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(SequencedGearshiftBlockEntity be, Player player) {
-		if (player instanceof LocalPlayer)
-			ScreenOpener.open(new SequencedGearshiftScreen(be));
+		ClientOnly.displayScreen(be, player);
+	}
+
+	private static final class ClientOnly {
+		private static void displayScreen(SequencedGearshiftBlockEntity be, Player player) {
+			if (player instanceof LocalPlayer)
+				ScreenOpener.open(new SequencedGearshiftScreen(be));
+		}
 	}
 
 	@Override

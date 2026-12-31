@@ -79,7 +79,13 @@ public class FluidThresholdCondition extends CargoThresholdCondition {
 
 	@OnlyIn(Dist.CLIENT)
 	private FluidStack loadFluid() {
-		return compareStack.fluid(Minecraft.getInstance().level);
+		return ClientOnly.loadFluid(compareStack);
+	}
+
+	private static final class ClientOnly {
+		private static FluidStack loadFluid(FilterItemStack compareStack) {
+			return compareStack.fluid(Minecraft.getInstance().level);
+		}
 	}
 
 	@Override

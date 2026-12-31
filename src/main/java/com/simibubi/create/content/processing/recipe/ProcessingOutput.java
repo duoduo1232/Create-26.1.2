@@ -76,6 +76,10 @@ public class ProcessingOutput {
 		return stack;
 	}
 
+	public Item getItem() {
+		return item;
+	}
+
 	public ItemStack getStack() {
 		return getStack(count);
 	}

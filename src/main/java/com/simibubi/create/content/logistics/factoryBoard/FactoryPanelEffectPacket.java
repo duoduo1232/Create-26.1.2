@@ -32,16 +32,22 @@ public record FactoryPanelEffectPacket(FactoryPanelPosition fromPos, FactoryPane
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
-		ClientLevel level = Minecraft.getInstance().level;
-		BlockState blockState = level.getBlockState(fromPos.pos());
-		if (!AllBlocks.FACTORY_GAUGE.has(blockState))
-			return;
-		FactoryPanelBehaviour panelBehaviour = FactoryPanelBehaviour.at(level, toPos);
-		if (panelBehaviour != null) {
-			panelBehaviour.bulb.setValue(1);
-			FactoryPanelConnection connection = panelBehaviour.targetedBy.get(fromPos);
-			if (connection != null)
-				connection.success = success;
+		ClientOnly.handle(this);
+	}
+
+	private static final class ClientOnly {
+		private static void handle(FactoryPanelEffectPacket packet) {
+			ClientLevel level = Minecraft.getInstance().level;
+			BlockState blockState = level.getBlockState(packet.fromPos.pos());
+			if (!AllBlocks.FACTORY_GAUGE.has(blockState))
+				return;
+			FactoryPanelBehaviour panelBehaviour = FactoryPanelBehaviour.at(level, packet.toPos);
+			if (panelBehaviour != null) {
+				panelBehaviour.bulb.setValue(1);
+				FactoryPanelConnection connection = panelBehaviour.targetedBy.get(packet.fromPos);
+				if (connection != null)
+					connection.success = packet.success;
+			}
 		}
 	}
 }

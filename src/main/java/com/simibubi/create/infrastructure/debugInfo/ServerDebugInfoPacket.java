@@ -30,19 +30,25 @@ public record ServerDebugInfoPacket(String serverInfo) implements ClientboundPac
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
-		StringBuilder output = new StringBuilder();
-		List<DebugInfoSection> clientInfo = DebugInformation.getClientInfo();
+		ClientOnly.handle(this, player);
+	}
 
-		printInfo("Client", player, clientInfo, output);
-		output.append("\n\n");
-		output.append(this.serverInfo);
+	private static final class ClientOnly {
+		private static void handle(ServerDebugInfoPacket packet, LocalPlayer player) {
+			StringBuilder output = new StringBuilder();
+			List<DebugInfoSection> clientInfo = DebugInformation.getClientInfo();
 
-		String text = output.toString();
-		Minecraft.getInstance().keyboardHandler.setClipboard(text);
-		CreateLang.translate("command.debuginfo.saved_to_clipboard")
-				.color(DyeHelper.getDyeColors(DyeColor.LIME)
-						.getFirst())
-				.sendChat(player);
+			printInfo("Client", player, clientInfo, output);
+			output.append("\n\n");
+			output.append(packet.serverInfo);
+
+			String text = output.toString();
+			Minecraft.getInstance().keyboardHandler.setClipboard(text);
+			CreateLang.translate("command.debuginfo.saved_to_clipboard")
+					.color(DyeHelper.getDyeColors(DyeColor.LIME)
+							.getFirst())
+					.sendChat(player);
+		}
 	}
 
 	@Override

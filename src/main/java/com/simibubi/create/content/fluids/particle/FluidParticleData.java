@@ -32,8 +32,14 @@ public class FluidParticleData implements ParticleOptions, ICustomParticleData<F
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public ParticleProvider<FluidParticleData> getFactory() {
-		return (data, world, x, y, z, vx, vy, vz, _rnd) -> FluidStackParticle.create(data.type, world, data.fluid, x, y, z,
-			vx, vy, vz);
+		return ClientOnly.getFactory();
+	}
+
+	private static final class ClientOnly {
+		private static ParticleProvider<FluidParticleData> getFactory() {
+			return (data, world, x, y, z, vx, vy, vz, _rnd) -> FluidStackParticle.create(data.type, world, data.fluid, x, y, z,
+				vx, vy, vz);
+		}
 	}
 
 	@Override

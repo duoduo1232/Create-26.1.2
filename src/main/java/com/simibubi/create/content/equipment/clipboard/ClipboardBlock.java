@@ -118,8 +118,14 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 
 	@OnlyIn(Dist.CLIENT)
 	private void openScreen(Player player, DataComponentMap components, BlockPos pos) {
-		if (Minecraft.getInstance().player == player)
-			ScreenOpener.open(new ClipboardScreen(player.getInventory().getSelectedSlot(), components, pos));
+		ClientOnly.openScreen(player, components, pos);
+	}
+
+	private static final class ClientOnly {
+		private static void openScreen(Player player, DataComponentMap components, BlockPos pos) {
+			if (Minecraft.getInstance().player == player)
+				ScreenOpener.open(new ClipboardScreen(player.getInventory().getSelectedSlot(), components, pos));
+		}
 	}
 
 	@Override

@@ -151,7 +151,7 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 
 		if (!active) {
 			float target = 0;
-			LocalPlayer player = Minecraft.getInstance().player;
+			net.minecraft.world.entity.player.Player player = ClientOnly.getPlayer();
 			if (player != null && !player.isInvisible()) {
 				double x;
 				double z;
@@ -177,6 +177,12 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 
 		headAnimation.chase(active ? 1 : 0, .25f, Chaser.exp(.25f));
 		headAnimation.tickChaser();
+	}
+
+	private static final class ClientOnly {
+		private static net.minecraft.world.entity.player.Player getPlayer() {
+			return Minecraft.getInstance().player;
+		}
 	}
 
 	@Override

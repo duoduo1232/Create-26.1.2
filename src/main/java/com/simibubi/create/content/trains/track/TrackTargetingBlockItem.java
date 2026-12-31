@@ -175,16 +175,22 @@ public class TrackTargetingBlockItem extends BlockItem {
 
 	@OnlyIn(Dist.CLIENT)
 	public boolean useOnCurve(BezierPointSelection selection, ItemStack stack) {
-		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
-		TrackBlockEntity be = selection.blockEntity();
-		BezierTrackPointLocation loc = selection.loc();
-		boolean front = player.getLookAngle()
-			.dot(selection.direction()) < 0;
+		return ClientOnly.useOnCurve(selection, stack);
+	}
 
-		CatnipServices.NETWORK.sendToServer(new CurvedTrackSelectionPacket(be.getBlockPos(), loc.curveTarget(),
-			front, loc.segment(), player.getInventory().getSelectedSlot()));
-		return true;
+	private static final class ClientOnly {
+		private static boolean useOnCurve(BezierPointSelection selection, ItemStack stack) {
+			Minecraft mc = Minecraft.getInstance();
+			LocalPlayer player = mc.player;
+			TrackBlockEntity be = selection.blockEntity();
+			BezierTrackPointLocation loc = selection.loc();
+			boolean front = player.getLookAngle()
+				.dot(selection.direction()) < 0;
+
+			CatnipServices.NETWORK.sendToServer(new CurvedTrackSelectionPacket(be.getBlockPos(), loc.curveTarget(),
+				front, loc.segment(), player.getInventory().getSelectedSlot()));
+			return true;
+		}
 	}
 
 	public static enum OverlapResult {

@@ -8,6 +8,7 @@ import com.tterrag.registrate.util.entry.RegistryEntry;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.createmod.ponder.api.client.registration.PonderTagRegistrationHelper;
+import net.createmod.ponder.api.client.registration.TagBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
@@ -44,6 +45,25 @@ public class AllCreatePonderTags {
 		return Create.asResource(id);
 	}
 
+	private static boolean canCreateItemStack(ItemLike item) {
+		try {
+			item.asItem().builtInRegistryHolder().components();
+			return true;
+		} catch (NullPointerException e) {
+			return false;
+		}
+	}
+
+	private static TagBuilder safeItem(TagBuilder builder, ItemLike item, boolean useAsIcon, boolean useAsMainItem) {
+		if (canCreateItemStack(item))
+			return builder.item(item, useAsIcon, useAsMainItem);
+		return builder;
+	}
+
+	private static TagBuilder safeItem(TagBuilder builder, ItemLike item) {
+		return safeItem(builder, item, true, true);
+	}
+
 	public static void register(PonderTagRegistrationHelper<Identifier> helper) {
 
 		PonderTagRegistrationHelper<RegistryEntry<?, ?>> HELPER = helper.withKeyFunction(RegistryEntry::getId);
@@ -51,105 +71,90 @@ public class AllCreatePonderTags {
 		PonderTagRegistrationHelper<ItemLike> itemHelper = helper.withKeyFunction(
 				RegisteredObjectsHelper::getKeyOrThrow);
 
-		helper.registerTag(KINETIC_RELAYS)
-				.addToIndex()
-				.item(AllBlocks.COGWHEEL.get(), true, false)
+		safeItem(helper.registerTag(KINETIC_RELAYS)
+				.addToIndex(), AllBlocks.COGWHEEL.get(), true, false)
 				.title("Kinetic Blocks")
 				.description("Components which help relaying Rotational Force elsewhere")
 				.register();
 
-		helper.registerTag(KINETIC_SOURCES)
-				.addToIndex()
-				.item(AllBlocks.WATER_WHEEL.get(), true, false)
+		safeItem(helper.registerTag(KINETIC_SOURCES)
+				.addToIndex(), AllBlocks.WATER_WHEEL.get(), true, false)
 				.title("Kinetic Sources")
 				.description("Components which generate Rotational Force")
 				.register();
 
-		helper.registerTag(KINETIC_APPLIANCES)
-				.addToIndex()
-				.item(AllBlocks.MECHANICAL_PRESS.get(), true, false)
+		safeItem(helper.registerTag(KINETIC_APPLIANCES)
+				.addToIndex(), AllBlocks.MECHANICAL_PRESS.get(), true, false)
 				.title("Kinetic Appliances")
 				.description("Components which make use of Rotational Force")
 				.register();
 
-		helper.registerTag(FLUIDS)
-				.addToIndex()
-				.item(AllBlocks.FLUID_PIPE.get(), true, false)
+		safeItem(helper.registerTag(FLUIDS)
+				.addToIndex(), AllBlocks.FLUID_PIPE.get(), true, false)
 				.title("Fluid Manipulators")
 				.description("Components which help relaying and making use of Fluids")
 				.register();
 
-		helper.registerTag(LOGISTICS)
-				.addToIndex()
-				.item(Blocks.CHEST, true, false)
+		safeItem(helper.registerTag(LOGISTICS)
+				.addToIndex(), Blocks.CHEST, true, false)
 				.title("Item Transportation")
 				.description("Components which help moving items around")
 				.register();
 
-		helper.registerTag(HIGH_LOGISTICS)
-				.addToIndex()
-				.item(AllBlocks.STOCK_TICKER.get(), true, false)
+		safeItem(helper.registerTag(HIGH_LOGISTICS)
+				.addToIndex(), AllBlocks.STOCK_TICKER.get(), true, false)
 				.title("High Logistics")
 				.description("Components which help manage distributed item storage and automated requests around your factory")
 				.register();
 
-		helper.registerTag(REDSTONE)
-				.addToIndex()
-				.item(Items.REDSTONE, true, false)
+		safeItem(helper.registerTag(REDSTONE)
+				.addToIndex(), Items.REDSTONE, true, false)
 				.title("Logic Components")
 				.description("Components which help with redstone engineering")
 				.register();
 
-		helper.registerTag(DECORATION)
-				.addToIndex()
-				.item(Items.ROSE_BUSH, true, false)
+		safeItem(helper.registerTag(DECORATION)
+				.addToIndex(), Items.ROSE_BUSH, true, false)
 				.title("Aesthetics")
 				.description("Components used mostly for decorative purposes")
 				.register();
 
-		helper.registerTag(CREATIVE)
-				.addToIndex()
-				.item(AllBlocks.CREATIVE_CRATE.get(), true, false)
+		safeItem(helper.registerTag(CREATIVE)
+				.addToIndex(), AllBlocks.CREATIVE_CRATE.get(), true, false)
 				.title("Creative Mode")
 				.description("Components not usually available for Survival Mode")
 				.register();
 
-		helper.registerTag(MOVEMENT_ANCHOR)
-				.addToIndex()
-				.item(AllBlocks.MECHANICAL_PISTON.get(), true, false)
+		safeItem(helper.registerTag(MOVEMENT_ANCHOR)
+				.addToIndex(), AllBlocks.MECHANICAL_PISTON.get(), true, false)
 				.title("Movement Anchors")
 				.description("Components which allow the creation of moving contraptions, animating an attached structure in a variety of ways")
 				.register();
 
-		helper.registerTag(CONTRAPTION_ACTOR)
-				.addToIndex()
-				.item(AllBlocks.MECHANICAL_HARVESTER.get(), true, false)
+		safeItem(helper.registerTag(CONTRAPTION_ACTOR)
+				.addToIndex(), AllBlocks.MECHANICAL_HARVESTER.get(), true, false)
 				.title("Contraption Actors")
 				.description("Components which expose special behaviour when attached to a moving contraption")
 				.register();
 
-		helper.registerTag(CONTRAPTION_ASSEMBLY)
-				.addToIndex()
-				.item(AllItems.SUPER_GLUE.get(), true, false)
+		safeItem(helper.registerTag(CONTRAPTION_ASSEMBLY)
+				.addToIndex(), AllItems.SUPER_GLUE.get(), true, false)
 				.title("Block Attachment Utility")
 				.description("Tools and Components used to assemble structures moved as an animated Contraption")
 				.register();
 
-		helper.registerTag(SAILS)
-				.item(AllBlocks.WINDMILL_BEARING.get())
+		safeItem(helper.registerTag(SAILS), AllBlocks.WINDMILL_BEARING.get())
 				.title("Sails for Windmill Bearings")
 				.description("Blocks that count towards the strength of a Windmill Contraption when assembled. Each of these have equal efficiency in doing so.")
 				.register();
 
-		helper.registerTag(ARM_TARGETS)
-				.item(AllBlocks.MECHANICAL_ARM.get())
+		safeItem(helper.registerTag(ARM_TARGETS), AllBlocks.MECHANICAL_ARM.get())
 				.title("Targets for Mechanical Arms")
 				.description("Components which can be selected as inputs or outputs to the Mechanical Arm")
 				.register();
 
-		helper.registerTag(TRAIN_RELATED)
-				.addToIndex()
-				.item(AllBlocks.TRACK.get(), true, false)
+		safeItem(helper.registerTag(TRAIN_RELATED)
+				.addToIndex(), AllBlocks.TRACK.get(), true, false)
 				.title("Railway Equipment")
 				.description("Components used in the construction or management of Train Contraptions")
 				.register();
@@ -161,20 +166,17 @@ public class AllCreatePonderTags {
 //				.description("Components that have been added or changed significantly in the latest versions of Create")
 //				.register();
 
-		helper.registerTag(DISPLAY_SOURCES)
-				.item(AllBlocks.DISPLAY_LINK.get())
+		safeItem(helper.registerTag(DISPLAY_SOURCES), AllBlocks.DISPLAY_LINK.get())
 				.title("Sources for Display Links")
 				.description("Components or Blocks which offer some data that can be read with a Display Link")
 				.register();
 
-		helper.registerTag(DISPLAY_TARGETS)
-				.item(AllBlocks.DISPLAY_LINK.get())
+		safeItem(helper.registerTag(DISPLAY_TARGETS), AllBlocks.DISPLAY_LINK.get())
 				.title("Targets for Display Links")
 				.description("Components or Blocks which can process and display the data received from a Display Link")
 				.register();
 
-		helper.registerTag(THRESHOLD_SWITCH_TARGETS)
-			.item(AllBlocks.THRESHOLD_SWITCH.get())
+		safeItem(helper.registerTag(THRESHOLD_SWITCH_TARGETS), AllBlocks.THRESHOLD_SWITCH.get())
 			.title("Targets for Threshold Switches")
 			.description("Threshold Switches can read from these blocks, as well as most item and fluid containers.")
 			.register();

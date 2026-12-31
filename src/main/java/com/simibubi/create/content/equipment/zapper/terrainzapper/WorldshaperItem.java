@@ -39,7 +39,13 @@ public class WorldshaperItem extends ZapperItem {
 	@Override
 	@OnlyIn(value = Dist.CLIENT)
 	protected void openHandgunGUI(ItemStack item, InteractionHand hand) {
-		ScreenOpener.open(new WorldshaperScreen(item, hand));
+		ClientOnly.openHandgunGUI(item, hand);
+	}
+
+	private static final class ClientOnly {
+		private static void openHandgunGUI(ItemStack item, InteractionHand hand) {
+			ScreenOpener.open(new WorldshaperScreen(item, hand));
+		}
 	}
 
 	@Override

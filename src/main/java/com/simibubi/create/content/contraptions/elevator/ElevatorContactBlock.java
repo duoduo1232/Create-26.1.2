@@ -256,9 +256,15 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 
 	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(ElevatorContactBlockEntity be, Player player) {
-		if (player instanceof LocalPlayer)
-			ScreenOpener
-				.open(new ElevatorContactScreen(be.getBlockPos(), be.shortName, be.longName, be.doorControls.mode));
+		ClientOnly.displayScreen(be, player);
+	}
+
+	private static final class ClientOnly {
+		private static void displayScreen(ElevatorContactBlockEntity be, Player player) {
+			if (player instanceof LocalPlayer)
+				ScreenOpener
+					.open(new ElevatorContactScreen(be.getBlockPos(), be.shortName, be.longName, be.doorControls.mode));
+		}
 	}
 
 	public static int getLight(BlockState state) {

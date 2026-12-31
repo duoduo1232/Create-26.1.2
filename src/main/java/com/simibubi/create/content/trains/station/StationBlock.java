@@ -162,14 +162,20 @@ public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState n
 
 	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(StationBlockEntity be, Player player) {
-		if (!(player instanceof LocalPlayer))
-			return;
-		GlobalStation station = be.getStation();
-		BlockState blockState = be.getBlockState();
-		if (station == null || blockState == null)
-			return;
-		boolean assembling = blockState.getBlock() == this && blockState.getValue(ASSEMBLING);
-		ScreenOpener.open(assembling ? new AssemblyScreen(be, station) : new StationScreen(be, station));
+		ClientOnly.displayScreen(this, be, player);
+	}
+
+	private static final class ClientOnly {
+		private static void displayScreen(StationBlock block, StationBlockEntity be, Player player) {
+			if (!(player instanceof LocalPlayer))
+				return;
+			GlobalStation station = be.getStation();
+			BlockState blockState = be.getBlockState();
+			if (station == null || blockState == null)
+				return;
+			boolean assembling = blockState.getBlock() == block && blockState.getValue(ASSEMBLING);
+			ScreenOpener.open(assembling ? new AssemblyScreen(be, station) : new StationScreen(be, station));
+		}
 	}
 
 	@Override

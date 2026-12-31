@@ -20,11 +20,18 @@ public class DisplayLinkBlockItem extends ClickToLinkBlockItem {
 
 	@OnlyIn(Dist.CLIENT)
 	public AABB getSelectionBounds(BlockPos pos) {
-		Level world = Minecraft.getInstance().level;
-		DisplayTarget target = DisplayTarget.get(world, pos);
-		if (target != null)
-			return target.getMultiblockBounds(world, pos);
+		AABB targetBounds = ClientOnly.getTargetBounds(pos);
+		if (targetBounds != null)
+			return targetBounds;
 		return super.getSelectionBounds(pos);
+	}
+
+	private static final class ClientOnly {
+		private static AABB getTargetBounds(BlockPos pos) {
+			Level world = Minecraft.getInstance().level;
+			DisplayTarget target = DisplayTarget.get(world, pos);
+			return target != null ? target.getMultiblockBounds(world, pos) : null;
+		}
 	}
 
 	@Override

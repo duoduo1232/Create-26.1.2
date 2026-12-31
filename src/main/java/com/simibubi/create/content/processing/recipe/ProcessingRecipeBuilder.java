@@ -168,7 +168,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	}
 
 	public S output(float chance, ItemLike item, int amount) {
-		return output(chance, new ItemStack(item, amount));
+		return output(new ProcessingOutput(item.asItem(), amount, chance));
 	}
 
 	public S output(ItemStack output) {
