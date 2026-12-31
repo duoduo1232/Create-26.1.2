@@ -204,22 +204,20 @@ public class ThresholdSwitchScreen extends com.simibubi.create.foundation.gui.Cr
 		AllGuiTextures.THRESHOLD_SWITCH_CURRENT_STATE.render(graphics, torchX - 3,
 			torchY - 4 + (highlightTopRow ? 0 : 24));
 
-		PoseStack _ps = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		_ps.pushPose();
-		_ps.translate(torchX - 5, torchY + 14, 0);
-		TransformStack.of(_ps)
-			.rotateXDegrees(-22.5f)
-			.rotateYDegrees(45);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(torchX - 5, torchY + 14);
 
 		for (boolean power : Iterate.trueAndFalse) {
 			GuiGameElement.of(Blocks.REDSTONE_TORCH.defaultBlockState()
 					.setValue(RedstoneTorchBlock.LIT, blockEntity.isInverted() ^ power))
+				.rotateBlock(-22.5, 45, 0)
 				.scale(20)
 				.submit(graphics);
-			_ps.translate(0, 26, 0);
+			ms.translate(0, 26);
 		}
 
-		_ps.popPose();
+		ms.popMatrix();
 
 		if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
 			ArrayList<Component> list = new ArrayList<>();

@@ -322,7 +322,7 @@ public class FrogAndConveyorScenes {
 
 		protected void renderLast(PonderLevel world, MultiBufferSource buffer, GuiGraphicsExtractor graphics, float fade,
 								  float pt) {
-			PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+			PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.copy2DToPoseStack(graphics);
 			EntityRenderDispatcher entityrenderermanager = Minecraft.getInstance()
 				.getEntityRenderDispatcher();
 

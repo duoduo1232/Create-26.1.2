@@ -99,25 +99,24 @@ public abstract class AbstractStationScreen extends com.simibubi.create.foundati
 	}
 
 	private void renderAdditional(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, int guiLeft, int guiTop, AllGuiTextures background) {
-		PoseStack _ps = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		_ps.pushPose();
-		var msr = TransformStack.of(_ps);
-		msr.pushPose()
-			.translate(guiLeft + background.getWidth() + 4, guiTop + background.getHeight() + 4, 100)
-			.scale(40)
-			.rotateXDegrees(-22)
-			.rotateYDegrees(63);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(guiLeft + background.getWidth() + 4, guiTop + background.getHeight() + 4);
 		GuiGameElement.of(blockEntity.getBlockState()
 			.setValue(BlockStateProperties.WATERLOGGED, false))
+			.rotateBlock(-22, 63, 0)
+			.scale(40)
 			.submit(graphics);
 
 		if (blockEntity.resolveFlagAngle()) {
-			msr.translate(1 / 16f, -19 / 16f, -12 / 16f);
-			StationRenderer.transformFlag(msr, blockEntity, partialTicks, 180, false);
-			GuiGameElement.of(blockEntity.getBlockState()).submit(graphics);
+			GuiGameElement.of(blockEntity.getBlockState())
+				.atLocal(1 / 16f, -19 / 16f, -12 / 16f)
+				.rotateBlock(-22, 63, 0)
+				.scale(40)
+				.submit(graphics);
 		}
 
-		_ps.popPose();
+		ms.popMatrix();
 	}
 
 	protected abstract PartialModel getFlag(float partialTicks);

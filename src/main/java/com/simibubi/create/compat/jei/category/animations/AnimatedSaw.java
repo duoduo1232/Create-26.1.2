@@ -12,32 +12,28 @@ public class AnimatedSaw extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 0);
-		matrixStack.translate(0, 0, 200);
-		matrixStack.translate(2, 22, 0);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f + 90));
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset + 2, yOffset + 22);
 		int scale = 25;
 
 		blockElement(shaft(Direction.Axis.X))
-			.rotateBlock(-getCurrentAngle(), 0, 0)
+			.rotateBlock(-15.5 - getCurrentAngle(), 22.5 + 90, 0)
 			.scale(scale)
 			.submit(graphics);
 
 		blockElement(AllBlocks.MECHANICAL_SAW.getDefaultState()
 			.setValue(SawBlock.FACING, Direction.UP))
-			.rotateBlock(0, 0, 0)
+			.rotateBlock(-15.5, 22.5 + 90, 0)
 			.scale(scale)
 			.submit(graphics);
 
 		blockElement(AllPartialModels.SAW_BLADE_VERTICAL_ACTIVE)
-			.rotateBlock(0, -90, -90)
+			.rotateBlock(-15.5, 22.5, -90)
 			.scale(scale)
 			.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

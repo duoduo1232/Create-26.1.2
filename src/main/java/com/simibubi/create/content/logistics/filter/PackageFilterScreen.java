@@ -52,7 +52,8 @@ public class PackageFilterScreen extends AbstractFilterScreen<PackageFilterMenu>
 		setFocused(addressBox);
 	}
 
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
 		org.joml.Matrix3x2fStack ms = graphics.pose();

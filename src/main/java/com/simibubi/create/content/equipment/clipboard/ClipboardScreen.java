@@ -328,10 +328,11 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 		setFocused(null);
 		DisplayCache cache = getDisplayCache();
 
+		renderHighlight(graphics, cache.selection);
+
 		for (LineInfo line : cache.lines)
 			graphics.text(font, line.asComponent, line.x, line.y, 0x311A00, false);
 
-		renderHighlight(cache.selection);
 		renderCursor(graphics, cache.cursor, cache.cursorAtEnd);
 	}
 
@@ -550,8 +551,14 @@ public class ClipboardScreen extends com.simibubi.create.foundation.gui.CreateSi
 		}
 	}
 
-	private void renderHighlight(Rect2i[] pSelected) {
-		// TODO(26.1.2): draw selection rects via GuiGraphicsExtractor.fill in renderWindow
+	private void renderHighlight(GuiGraphicsExtractor graphics, Rect2i[] pSelected) {
+		for (Rect2i rect : pSelected) {
+			int x0 = rect.getX();
+			int y0 = rect.getY();
+			int x1 = x0 + rect.getWidth();
+			int y1 = y0 + rect.getHeight();
+			graphics.fill(x0, y0, x1, y1, 0x663366FF);
+		}
 	}
 
 	private Pos2i convertScreenToLocal(Pos2i pScreenPos) {

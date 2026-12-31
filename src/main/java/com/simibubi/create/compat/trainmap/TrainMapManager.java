@@ -98,13 +98,12 @@ public class TrainMapManager {
 		boolean enabled = AllConfigs.client().showTrainMapOverlay.get();
 		if (CreateClient.RAILWAYS.trackNetworks.isEmpty())
 			return;
-		PoseStack pose = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		pose.pushPose();
-		pose.translate(0, 0, 300);
+		org.joml.Matrix3x2fStack pose = graphics.pose();
+		pose.pushMatrix();
 		AllGuiTextures.TRAINMAP_TOGGLE_PANEL.render(graphics, x, y);
 		(enabled ? AllGuiTextures.TRAINMAP_TOGGLE_ON : AllGuiTextures.TRAINMAP_TOGGLE_OFF).render(graphics, x + 18,
 			y + 3);
-		pose.popPose();
+		pose.popMatrix();
 	}
 
 	public static boolean handleToggleWidgetClick(int mouseX, int mouseY, int x, int y) {
@@ -242,7 +241,7 @@ public class TrainMapManager {
 
 	private static Object drawPoints(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
-		PoseStack pose = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		org.joml.Matrix3x2fStack pose = graphics.pose();
 
 		for (TrackGraph graph : CreateClient.RAILWAYS.trackNetworks.values()) {
 			for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
@@ -284,23 +283,22 @@ public class TrainMapManager {
 
 				boolean highlight = hoveredElement == null && Math.max(Math.abs(mouseX - x), Math.abs(mouseY - y)) < 3;
 
-				pose.pushPose();
-				pose.translate(x - 2, y - 2, 5);
+				pose.pushMatrix();
+				pose.translate(x - 2, y - 2);
 
-				pose.translate(sprite.getWidth() / 2.0, sprite.getHeight() / 2.0, 0);
-				pose.mulPose(Axis.ZP.rotationDegrees(90 * (rotation / 2)));
-				pose.translate(-sprite.getWidth() / 2.0, -sprite.getHeight() / 2.0, 0);
+				pose.translate(sprite.getWidth() / 2.0f, sprite.getHeight() / 2.0f);
+				pose.rotate((float) Math.toRadians(90 * (rotation / 2)));
+				pose.translate(-sprite.getWidth() / 2.0f, -sprite.getHeight() / 2.0f);
 
 				sprite.render(graphics, 0, 0);
 				sprite.render(graphics, 0, 0);
 
 				if (highlight) {
-					pose.translate(0, 0, 5);
 					highlightSprite.render(graphics, -1, -1);
 					hoveredElement = station;
 				}
 
-				pose.popPose();
+				pose.popMatrix();
 			}
 		}
 
@@ -309,7 +307,7 @@ public class TrainMapManager {
 
 	private static Object drawTrains(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
-		PoseStack pose = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		org.joml.Matrix3x2fStack pose = graphics.pose();
 
 		int spriteYOffset = -3;
 
@@ -396,12 +394,12 @@ public class TrainMapManager {
 				slices = Math.max(2, slices);
 
 				sprite.bind();
-				pose.pushPose();
+				pose.pushMatrix();
 
 				float pivotX = 7.5f + (slices - 3) * sliceXShiftByRotationIndex[rotation] / 2.0f;
 				float pivotY = 6.5f + (slices - 3) * sliceYShiftByRotationIndex[rotation] / 2.0f;
 				// Ysort at home
-				pose.translate(pX - pivotX, pY - pivotY, 10 + (avgY / 512.0) + (1024.0 + center.z() % 8192.0) / 1024.0);
+				pose.translate((float) (pX - pivotX), (float) (pY - pivotY));
 
 				int trainColorIndex = train.mapColorIndex;
 				int colorRow = trainColorIndex / 4;
@@ -421,7 +419,7 @@ public class TrainMapManager {
 						sprite.getHeight());
 				}
 
-				pose.popPose();
+				pose.popMatrix();
 
 				int margin = 1;
 				int sizeX = 8 + (slices - 3) * sliceXShiftByRotationIndex[rotation];
@@ -437,10 +435,10 @@ public class TrainMapManager {
 				continue;
 
 			if (trainEntry.signalState != SignalState.NOT_WAITING) {
-				pose.pushPose();
-				pose.translate(frontPos.x - 0.5, frontPos.z - 0.5, 20 + (1024.0 + frontPos.z() % 8192.0) / 1024.0);
+				pose.pushMatrix();
+				pose.translate((float) (frontPos.x - 0.5), (float) (frontPos.z - 0.5));
 				AllGuiTextures.TRAINMAP_SIGNAL.render(graphics, 0, -3);
-				pose.popPose();
+				pose.popMatrix();
 			}
 		}
 

@@ -48,13 +48,13 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+			org.joml.Matrix3x2fStack ms = graphics.pose();
 			press.offset = index;
-			ms.pushPose();
-			ms.translate(-5, 50, 0);
-			ms.scale(.6f, .6f, .6f);
+			ms.pushMatrix();
+			ms.translate(-5, 50);
+			ms.scale(.6f, .6f);
 			press.draw(graphics, getWidth() / 2, 0);
-			ms.popPose();
+			ms.popMatrix();
 		}
 
 	}
@@ -79,15 +79,15 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+			org.joml.Matrix3x2fStack ms = graphics.pose();
 			spout.offset = index;
-			ms.pushPose();
-			ms.translate(-7, 50, 0);
-			ms.scale(.75f, .75f, .75f);
+			ms.pushMatrix();
+			ms.translate(-7, 50);
+			ms.scale(.75f, .75f);
 			var _sfi = recipe.getRecipe().getFluidIngredients().get(0);
 			spout.withFluids(_sfi.ingredient().fluids().stream().map(h -> new net.neoforged.neoforge.fluids.FluidStack(h.value(), _sfi.amount())).toList())
 				.draw(graphics, getWidth() / 2, 0);
-			ms.popPose();
+			ms.popMatrix();
 		}
 
 	}
@@ -113,13 +113,13 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+			org.joml.Matrix3x2fStack ms = graphics.pose();
 			deployer.offset = index;
-			ms.pushPose();
-			ms.translate(-7, 50, 0);
-			ms.scale(.75f, .75f, .75f);
+			ms.pushMatrix();
+			ms.translate(-7, 50);
+			ms.scale(.75f, .75f);
 			deployer.draw(graphics, getWidth() / 2, 0);
-			ms.popPose();
+			ms.popMatrix();
 		}
 
 	}
@@ -135,12 +135,12 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-			ms.pushPose();
-			ms.translate(0, 51.5f, 0);
-			ms.scale(.6f, .6f, .6f);
+			org.joml.Matrix3x2fStack ms = graphics.pose();
+			ms.pushMatrix();
+			ms.translate(0, 51.5f);
+			ms.scale(.6f, .6f);
 			saw.draw(graphics, getWidth() / 2, 30);
-			ms.popPose();
+			ms.popMatrix();
 		}
 
 	}

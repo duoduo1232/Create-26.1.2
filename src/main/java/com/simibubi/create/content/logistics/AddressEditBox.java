@@ -48,20 +48,20 @@ public class AddressEditBox extends EditBox {
 	}
 
 	@Override
-	public boolean keyPressed(net.minecraft.client.input.KeyEvent _ev) {
-		return this.keyPressed(_ev.key(), _ev.scancode(), _ev.modifiers());
-	}
-
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (destinationSuggestions.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers)))
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (destinationSuggestions.keyPressed(event))
 			return true;
-		if (isFocused() && pKeyCode == GLFW.GLFW_KEY_ENTER) {
+		if (isFocused() && event.key() == GLFW.GLFW_KEY_ENTER) {
 			setFocused(false);
 			moveCursorToEnd(false);
 			mouseClicked(0, 0, 0);
 			return true;
 		}
-		return super.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
+		return super.keyPressed(event);
+	}
+
+	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+		return this.keyPressed(new net.minecraft.client.input.KeyEvent(pKeyCode, pScanCode, pModifiers));
 	}
 
 	@Override
@@ -72,29 +72,31 @@ public class AddressEditBox extends EditBox {
 	}
 
 	@Override
-	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent _ev, boolean _dbl) {
-		return this.mouseClicked(_ev.x(), _ev.y(), _ev.button());
-	}
-
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		if (pButton == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-			if (isMouseOver(pMouseX, pMouseY)) {
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+			if (isMouseOver(event.x(), event.y())) {
 				setValue("");
 				return true;
 			}
 		}
 
 		boolean wasFocused = isFocused();
-		if (super.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)), false)) {
+		if (super.mouseClicked(event, doubleClick)) {
 			if (!wasFocused) {
 				setHighlightPos(0);
 				setCursorPosition(getValue().length());
 			}
 			return true;
 		}
-		if (destinationSuggestions.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0))))
+		if (destinationSuggestions.mouseClicked(event))
 			return true;
 		return false;
+	}
+
+	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+		return this.mouseClicked(
+			new net.minecraft.client.input.MouseButtonEvent(pMouseX, pMouseY, new net.minecraft.client.input.MouseButtonInfo(pButton, 0)),
+			false);
 	}
 
 	@Override

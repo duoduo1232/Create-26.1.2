@@ -17,18 +17,15 @@ public class AnimatedCrafter extends AnimatedKinetics {
 		AllGuiTextures.JEI_SHADOW.render(graphics, -16, 13);
 
 		matrixStack.translate(3, 16);
-		TransformStack.of(com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics))
-			.rotateXDegrees(-12.5f)
-			.rotateYDegrees(-22.5f);
 		int scale = 22;
 
 		blockElement(cogwheel())
-			.rotateBlock(90, 0, getCurrentAngle())
+			.rotateBlock(90 - 12.5, -22.5, getCurrentAngle())
 			.scale(scale)
 			.submit(graphics);
 
 		blockElement(AllBlocks.MECHANICAL_CRAFTER.getDefaultState())
-			.rotateBlock(0, 180, 0)
+			.rotateBlock(-12.5, 180 - 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 

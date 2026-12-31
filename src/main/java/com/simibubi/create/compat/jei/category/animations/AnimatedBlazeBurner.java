@@ -29,16 +29,15 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 	}
 
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 200);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(xOffset, yOffset);
 		int scale = 23;
 
 		float offset = (Mth.sin(AnimationTickHolder.getRenderTime() / 16f) + 0.5f) / 16f;
 
 		blockElement(AllBlocks.BLAZE_BURNER.getDefaultState()).atLocal(0, 1.65f, 0)
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
@@ -48,14 +47,19 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 			: AllPartialModels.BLAZE_BURNER_RODS_2;
 
 		blockElement(blaze).atLocal(1f, 1.8f, 1f)
-			.rotate(0, 180, 0)
+			.rotate(-15.5, 180 + 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 		blockElement(rods2).atLocal(1f, (float) (1.7 + offset), 1f)
-			.rotate(0, 180, 0)
+			.rotate(-15.5, 180 + 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.copy2DToPoseStack(graphics);
+		matrixStack.pushPose();
+		matrixStack.translate(0, 0, 200);
+		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
+		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
 		matrixStack.scale(scale, -scale, scale);
 		matrixStack.translate(0, -1.8, 0);
 
@@ -88,6 +92,7 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 		.light(LightCoordsUtil.FULL_BRIGHT)
 			.renderInto(matrixStack, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(RenderTypes.cutoutMovingBlock()));
 		matrixStack.popPose();
+		ms.popMatrix();
 	}
 
 }

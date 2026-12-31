@@ -21,17 +21,21 @@ public class AnimatedItemDrain extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 100);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(xOffset, yOffset);
 		int scale = 20;
 
 		blockElement(AllBlocks.ITEM_DRAIN.getDefaultState())
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.copy2DToPoseStack(graphics);
+		matrixStack.pushPose();
+		matrixStack.translate(0, 0, 100);
+		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
+		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
 		UIRenderHelper.flipForGuiRender(matrixStack);
 		matrixStack.scale(scale, scale, scale);
 		float from = 2 / 16f;
@@ -40,5 +44,6 @@ public class AnimatedItemDrain extends AnimatedKinetics {
 		// flush removed in MC 26.1.2
 
 		matrixStack.popPose();
+		ms.popMatrix();
 	}
 }

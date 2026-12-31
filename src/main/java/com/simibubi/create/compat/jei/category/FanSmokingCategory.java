@@ -21,6 +21,7 @@ public class FanSmokingCategory extends ProcessingViaFanCategory<SmokingRecipe> 
 	@Override
 	protected void renderAttachedBlock(GuiGraphicsExtractor graphics) {
 		GuiGameElement.of(Blocks.FIRE.defaultBlockState())
+			.rotateBlock(-12.5, 22.5, 0)
 			.scale(SCALE)
 			.atLocal(0, 0, 2)
 			.lighting(AnimatedKinetics.DEFAULT_LIGHTING)

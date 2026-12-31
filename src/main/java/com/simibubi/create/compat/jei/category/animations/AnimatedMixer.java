@@ -13,20 +13,19 @@ public class AnimatedMixer extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 200);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset, yOffset);
 		int scale = 23;
 
 		blockElement(cogwheel())
-			.rotateBlock(0, getCurrentAngle() * 2, 0)
+			.rotateBlock(-15.5, 22.5 + getCurrentAngle() * 2, 0)
 			.atLocal(0, 0, 0)
 			.scale(scale)
 			.submit(graphics);
 
 		blockElement(AllBlocks.MECHANICAL_MIXER.getDefaultState())
+			.rotateBlock(-15.5, 22.5, 0)
 			.atLocal(0, 0, 0)
 			.scale(scale)
 			.submit(graphics);
@@ -34,22 +33,24 @@ public class AnimatedMixer extends AnimatedKinetics {
 		float animation = ((Mth.sin(AnimationTickHolder.getRenderTime() / 32f) + 1) / 5) + .5f;
 
 		blockElement(AllPartialModels.MECHANICAL_MIXER_POLE)
+			.rotateBlock(-15.5, 22.5, 0)
 			.atLocal(0, animation, 0)
 			.scale(scale)
 			.submit(graphics);
 
 		blockElement(AllPartialModels.MECHANICAL_MIXER_HEAD)
-			.rotateBlock(0, getCurrentAngle() * 4, 0)
+			.rotateBlock(-15.5, 22.5 + getCurrentAngle() * 4, 0)
 			.atLocal(0, animation, 0)
 			.scale(scale)
 			.submit(graphics);
 
 		blockElement(AllBlocks.BASIN.getDefaultState())
+			.rotateBlock(-15.5, 22.5, 0)
 			.atLocal(0f, 1.65f, 0f)
 			.scale(scale)
 			.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

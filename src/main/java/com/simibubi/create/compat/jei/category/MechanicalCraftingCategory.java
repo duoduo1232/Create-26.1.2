@@ -98,10 +98,10 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 	@Override
 	public void draw(CraftingRecipe recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX,
 		double mouseY) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
 		float scale = getScale(recipe);
-		matrixStack.translate(getXPadding(recipe), getYPadding(recipe), 0);
+		matrixStack.translate(getXPadding(recipe), getYPadding(recipe));
 
 		for (int row = 0; row < getHeight(recipe); row++)
 			for (int col = 0; col < getWidth(recipe); col++) {
@@ -113,21 +113,20 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 					.get(pIndex)
 					.isEmpty())
 					continue;
-				matrixStack.pushPose();
-				matrixStack.translate(col * 19 * scale, row * 19 * scale, 0);
-				matrixStack.scale(scale, scale, scale);
+				matrixStack.pushMatrix();
+				matrixStack.translate(col * 19 * scale, row * 19 * scale);
+				matrixStack.scale(scale, scale);
 				AllGuiTextures.JEI_SLOT.render(graphics, 0, 0);
-				matrixStack.popPose();
+				matrixStack.popMatrix();
 			}
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 
 		AllGuiTextures.JEI_SLOT.render(graphics, 133, 80);
 		AllGuiTextures.JEI_DOWN_ARROW.render(graphics, 128, 59);
 		crafter.draw(graphics, 129, 25);
 
-		matrixStack.pushPose();
-		matrixStack.translate(0, 0, 300);
+		matrixStack.pushMatrix();
 
 		int amount = 0;
 		for (Ingredient ingredient : com.simibubi.create.foundation.recipe.CreateRecipeCompat.getIngredients(recipe)) {
@@ -137,7 +136,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		}
 
 		graphics.text(Minecraft.getInstance().font, amount + "", 142, 39, 0xFFFFFF);
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 	private static final class CrafterIngredientRenderer implements IIngredientRenderer<ItemStack> {
@@ -152,10 +151,10 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 
 		@Override
 		public void render(GuiGraphicsExtractor graphics, @NotNull ItemStack ingredient) {
-			PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-			matrixStack.pushPose();
+			org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+			matrixStack.pushMatrix();
 			float scale = getScale(recipe);
-			matrixStack.scale(scale, scale, scale);
+			matrixStack.scale(scale, scale);
 
 			if (ingredient != null) {
 				Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
@@ -169,7 +168,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 				// applyModelViewMatrix removed
 			}
 
-			matrixStack.popPose();
+			matrixStack.popMatrix();
 		}
 
 		@Override
