@@ -2,7 +2,9 @@ package com.simibubi.create.content.equipment.hats;
 
 import java.util.List;
 
+import com.google.common.reflect.TypeToken;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.schedule.hat.TrainHatInfo;
 import com.simibubi.create.content.trains.schedule.hat.TrainHatInfoReloadListener;
 import com.simibubi.create.foundation.mixin.accessor.EntityRenderDispatcherAccessor;
@@ -21,27 +23,45 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
 public class CreateHatArmorLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
+
+	public static final ContextKey<PartialModel> HAT_KEY = new ContextKey<>(Create.asResource("hat"));
+	public static final ContextKey<TrainHatInfo> HAT_INFO_KEY = new ContextKey<>(Create.asResource("hat_info"));
 
 	public CreateHatArmorLayer(RenderLayerParent<S, M> renderer) {
 		super(renderer);
 	}
 
+	public static void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
+		event.registerEntityModifier(
+			new TypeToken<LivingEntityRenderer<LivingEntity, LivingEntityRenderState, ?>>() {},
+			(entity, state) -> {
+				PartialModel hat = EntityHats.getHatFor(entity);
+				state.setRenderData(HAT_KEY, hat);
+				state.setRenderData(HAT_INFO_KEY, hat != null ? TrainHatInfoReloadListener.getHatInfoFor(entity) : null);
+			}
+		);
+	}
+
 	@Override
 	public void submit(PoseStack ms, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-		// TODO(26.1.2): pass hat PartialModel via RenderStateDataKey during extractRenderState
-		PartialModel hat = null;
+		PartialModel hat = state.getRenderData(HAT_KEY);
 		if (hat == null)
+			return;
+		TrainHatInfo info = state.getRenderData(HAT_INFO_KEY);
+		if (info == null)
 			return;
 
 		M entityModel = getParentModel();
 		ms.pushPose();
 
 		var msr = TransformStack.of(ms);
-		TrainHatInfo info = TrainHatInfoReloadListener.getHatInfoFor(null);
 		List<ModelPart> partsToHead = TrainHatInfo.getAdjustedPart(info, entityModel.root(), "head");
 
 		if (!partsToHead.isEmpty()) {

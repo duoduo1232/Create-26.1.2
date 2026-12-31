@@ -68,7 +68,7 @@ public class BlockEntityRenderHelper {
 					light = realLevelLight;
 				}
 
-				submitVirtual(renderer, blockEntity, pt, ms, light);
+				submitVirtual(renderer, blockEntity, pt, ms, buffer, light);
 
 			} catch (Exception e) {
 				// Prevent this BE from causing more issues in the future.
@@ -88,7 +88,7 @@ public class BlockEntityRenderHelper {
 	}
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	private static void submitVirtual(BlockEntityRenderer renderer, BlockEntity blockEntity, float pt, PoseStack ms, int light) {
+	private static void submitVirtual(BlockEntityRenderer renderer, BlockEntity blockEntity, float pt, PoseStack ms, MultiBufferSource buffer, int light) {
 		Minecraft mc = Minecraft.getInstance();
 		BlockEntityRenderState state = renderer.createRenderState();
 		if (state == null)
@@ -100,7 +100,8 @@ public class BlockEntityRenderHelper {
 			cameraState = new CameraRenderState();
 			cameraState.pos = mc.gameRenderer.getMainCamera().position();
 		}
-		renderer.submit(state, ms, mc.gameRenderer.getSubmitNodeStorage(), cameraState);
+		final CameraRenderState resolvedCameraState = cameraState;
+		VirtualSubmitNodeFlusher.flush(buffer, storage -> renderer.submit(state, ms, storage, resolvedCameraState));
 	}
 
 	private static BlockPos getLightPos(@Nullable Matrix4f lightTransform, BlockPos contraptionPos) {

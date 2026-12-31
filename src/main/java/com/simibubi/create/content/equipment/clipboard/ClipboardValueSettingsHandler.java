@@ -16,7 +16,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -35,6 +35,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
@@ -45,9 +46,46 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClick
 @EventBusSubscriber
 public class ClipboardValueSettingsHandler {
 
-	// RenderHighlightEvent.Block was removed in NeoForge 26.1.2; custom outline hook disabled until replaced.
 	@OnlyIn(Dist.CLIENT)
-	public static void drawCustomBlockSelectionRemoved() {}
+	public static void onExtractBlockOutline(ExtractBlockOutlineRenderStateEvent event) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.player.isSpectator() || mc.level == null)
+			return;
+
+		BlockPos pos = event.getBlockPos();
+		if (!mc.level.getWorldBorder().isWithinBounds(pos))
+			return;
+		if (!AllBlocks.CLIPBOARD.isIn(mc.player.getMainHandItem()))
+			return;
+		if (!(mc.level.getBlockEntity(pos) instanceof SmartBlockEntity smartBE))
+			return;
+
+		BlockHitResult target = event.getHitResult();
+		if (!(smartBE instanceof ClipboardBlockEntity)
+			&& smartBE.getAllBehaviours()
+				.stream()
+				.noneMatch(b -> b instanceof ClipboardCloneable cc
+					&& cc.writeToClipboard(mc.level.registryAccess(), new CompoundTag(), target.getDirection()))
+			&& !(smartBE instanceof ClipboardCloneable))
+			return;
+
+		BlockState blockstate = event.getBlockState();
+		VoxelShape shape = blockstate.getShape(mc.level, pos, event.getCollisionContext());
+		if (shape.isEmpty())
+			return;
+
+		event.addCustomRenderer((state, bufferSource, ms, translucent, levelRenderState) -> {
+			if (translucent != state.isTranslucent())
+				return true;
+			Vec3 camPos = levelRenderState.cameraRenderState.pos;
+			VertexConsumer vb = bufferSource.getBuffer(RenderTypes.lines());
+			ms.pushPose();
+			ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
+			TrackBlockOutline.renderShape(shape, ms, vb, true);
+			ms.popPose();
+			return true;
+		});
+	}
 
 	@OnlyIn(Dist.CLIENT)
 	public static void clientTick() {

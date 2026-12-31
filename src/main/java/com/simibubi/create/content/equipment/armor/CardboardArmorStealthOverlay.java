@@ -1,25 +1,21 @@
 package com.simibubi.create.content.equipment.armor;
 
 import com.simibubi.create.Create;
-import com.simibubi.create.foundation.mixin.accessor.GuiAccessor;
 
 import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.ARGB;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+public class CardboardArmorStealthOverlay implements GuiLayer {
 
-public class CardboardArmorStealthOverlay extends Gui implements IClientItemExtensions {
-
-	public CardboardArmorStealthOverlay() {
-		super(Minecraft.getInstance());
-	}
+	public static final CardboardArmorStealthOverlay INSTANCE = new CardboardArmorStealthOverlay();
 
 	private static final Identifier PACKAGE_BLUR_LOCATION = Create.asResource("textures/misc/package_blur.png");
 
@@ -36,8 +32,31 @@ public class CardboardArmorStealthOverlay extends Gui implements IClientItemExte
 		opacity.updateChaseTarget(CardboardArmorHandler.testForStealth(player) ? 1 : 0);
 	}
 
-	public void renderHelmetOverlay(ItemStack stack, Player player, int width, int height, float partialTick) {
-		// Legacy 1.21.1 hook; MC 26.1.2 uses RegisterGuiLayersEvent with GuiGraphicsExtractor.
+	@Override
+	public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.options.hideGui || !mc.options.getCameraType().isFirstPerson())
+			return;
+
+		float value = opacity.getValue(deltaTracker.getGameTimeDeltaPartialTick(false));
+		if (value <= 0)
+			return;
+
+		int width = guiGraphics.guiWidth();
+		int height = guiGraphics.guiHeight();
+		guiGraphics.blit(
+			RenderPipelines.GUI_TEXTURED,
+			PACKAGE_BLUR_LOCATION,
+			0,
+			0,
+			0.0F,
+			0.0F,
+			width,
+			height,
+			width,
+			height,
+			ARGB.white(value)
+		);
 	}
 
 }

@@ -43,7 +43,7 @@ public final class CreateItemRenderCompat {
 		ItemStackRenderState state = new ItemStackRenderState();
 		mc.getItemModelResolver().updateForTopItem(state, stack, ctx, level, null, seed);
 		if (!state.isEmpty()) {
-			state.submit(ms, mc.gameRenderer.getSubmitNodeStorage(), light, overlay, 0);
+			VirtualSubmitNodeFlusher.flush(buffer, storage -> state.submit(ms, storage, light, overlay, 0));
 		}
 	}
 
