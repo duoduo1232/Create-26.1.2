@@ -9,15 +9,9 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.Create;
@@ -314,35 +308,20 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 	}
 
 	private void renderDirectionIndicator(GuiGraphicsExtractor graphics, double theta) {
-		PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		float centerAngleDeg = 90f - AngleHelper.deg(theta);
+		float arcSpan = 10f;
+		Color innerColor = new Color(0.8f, 0.8f, 0.8f, 0.4f);
+		Color outerColor = new Color(0.8f, 0.8f, 0.8f, 0.75f);
 
-		float r = 0.8f;
-		float g = 0.8f;
-		float b = 0.8f;
-
-		poseStack.pushPose();
-		TransformStack.of(poseStack)
-			.rotateZ((float) -theta)
-			.translateY(innerRadius + 3)
-			.translateZ(15);
-
-		Tesselator tesselator = Tesselator.getInstance();
-		BufferBuilder bufferbuilder = tesselator.begin(Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-
-		Matrix4f mat = poseStack.last().pose();
-
-		bufferbuilder.addVertex(mat, 0, 0, 0).setColor(r, g, b, 0.75f);
-
-		bufferbuilder.addVertex(mat, 5, -5, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, 3, -4.5f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, 0, -4.2f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, -3, -4.5f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, -5, -5, 0).setColor(r, g, b, 0.4f);
-
-		// BufferUploader was removed in MC 26.1.2; radial arc overlay skipped.
-		bufferbuilder.build();
-
-		poseStack.popPose();
+		UIRenderHelper.drawRadialSector(
+			graphics,
+			innerRadius - 1f,
+			innerRadius + 4f,
+			centerAngleDeg - arcSpan / 2f,
+			arcSpan,
+			innerColor,
+			outerColor
+		);
 	}
 
 	private void submitChange() {

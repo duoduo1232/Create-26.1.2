@@ -3,6 +3,7 @@ package com.simibubi.create.compat.jei.category.animations;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.foundation.gui.CustomLightingSettings;
+import com.simibubi.create.foundation.gui.render.GuiPartialModelRenderBuilder;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -36,7 +37,7 @@ public abstract class AnimatedKinetics implements IDrawable {
 	 * Use {@link #blockElement(PartialModel)} if calling from inside a subclass.
 	 */
 	public static GuiGameElement.GuiRenderBuilder defaultBlockElement(PartialModel partial) {
-		return GuiGameElement.of(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState())
+		return new GuiPartialModelRenderBuilder(partial)
 				.lighting(DEFAULT_LIGHTING);
 	}
 

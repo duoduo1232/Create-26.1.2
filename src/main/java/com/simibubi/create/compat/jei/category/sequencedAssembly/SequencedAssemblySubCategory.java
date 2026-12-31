@@ -108,7 +108,10 @@ public abstract class SequencedAssemblySubCategory {
 					.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
 					.addIngredients(recipe.getRecipe().getIngredients().get(1));
 
-			// addTooltipCallback removed in JEI 26.1.2
+			if (recipe.getAsAssemblyRecipe() instanceof DeployerApplicationRecipe deployerRecipe && deployerRecipe.shouldKeepHeldItem()) {
+				slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(
+					CreateLang.translateDirect("recipe.deploying.not_consumed").withStyle(ChatFormatting.GOLD)));
+			}
 		}
 
 		@Override

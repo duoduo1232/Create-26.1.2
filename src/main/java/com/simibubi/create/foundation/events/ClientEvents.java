@@ -65,6 +65,8 @@ import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringR
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueHandler;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueRenderer;
 import com.simibubi.create.foundation.fluid.FluidHelper;
+import com.simibubi.create.foundation.gui.render.GuiPartialModelRenderState;
+import com.simibubi.create.foundation.gui.render.GuiPartialModelRenderer;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import com.simibubi.create.foundation.networking.LeftClickPacket;
 import com.simibubi.create.foundation.sound.SoundScapes;
@@ -103,15 +105,18 @@ import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -361,6 +366,11 @@ public class ClientEvents {
 	}
 
 	@SubscribeEvent
+	public static void onExtractBlockOutline(ExtractBlockOutlineRenderStateEvent event) {
+		ClipboardValueSettingsHandler.onExtractBlockOutline(event);
+	}
+
+	@SubscribeEvent
 	public static void addEntityRendererLayers(EntityRenderersEvent.AddLayers event) {
 		EntityRenderDispatcher dispatcher = Minecraft.getInstance()
 			.getEntityRenderDispatcher();
@@ -369,8 +379,19 @@ public class ClientEvents {
 	}
 
 	@SubscribeEvent
+	public static void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
+		CreateHatArmorLayer.registerRenderStateModifiers(event);
+	}
+
+	@SubscribeEvent
+	public static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+		event.register(GuiPartialModelRenderState.class, GuiPartialModelRenderer::new);
+	}
+
+	@SubscribeEvent
 	public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
 		// Register overlays in reverse order
+		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Create.asResource("cardboard_armor_stealth"), CardboardArmorStealthOverlay.INSTANCE);
 		event.registerAbove(VanillaGuiLayers.AIR_LEVEL, Create.asResource("remaining_air"), RemainingAirOverlay.INSTANCE);
 		event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, Create.asResource("train_hud"), TrainHUD.OVERLAY);
 		event.registerAbove(VanillaGuiLayers.HOTBAR, Create.asResource("value_settings"), CreateClient.VALUE_SETTINGS_HANDLER);

@@ -20,7 +20,7 @@ import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -37,6 +37,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class TrackBlockOutline {
@@ -164,7 +165,36 @@ public class TrackBlockOutline {
 		ms.popPose();
 	}
 
-	// RenderHighlightEvent.Block was removed in NeoForge 26.1.2.
+	@SubscribeEvent
+	public static void onExtractBlockOutline(ExtractBlockOutlineRenderStateEvent event) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null)
+			return;
+
+		BlockPos pos = event.getBlockPos();
+		BlockState blockstate = event.getBlockState();
+		if (!(blockstate.getBlock() instanceof TrackBlock))
+			return;
+		if (!mc.level.getWorldBorder().isWithinBounds(pos))
+			return;
+
+		boolean holdingTrack = AllTags.AllBlockTags.TRACKS.matches(mc.player.getMainHandItem());
+		TrackShape shape = blockstate.getValue(TrackBlock.SHAPE);
+		boolean canConnectFrom = !shape.isJunction()
+			&& !(mc.level.getBlockEntity(pos) instanceof TrackBlockEntity tbe && tbe.isTilted());
+
+		event.addCustomRenderer((state, bufferSource, ms, translucent, levelRenderState) -> {
+			if (translucent != state.isTranslucent())
+				return true;
+			Vec3 camPos = levelRenderState.cameraRenderState.pos;
+			VertexConsumer vb = bufferSource.getBuffer(RenderTypes.lines());
+			ms.pushPose();
+			ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
+			walkShapes(shape, TransformStack.of(ms), s -> renderShape(s, ms, vb, holdingTrack ? canConnectFrom : null));
+			ms.popPose();
+			return true;
+		});
+	}
 
 	public static void renderShape(VoxelShape s, PoseStack ms, VertexConsumer vb, Boolean valid) {
 		PoseStack.Pose transform = ms.last();
