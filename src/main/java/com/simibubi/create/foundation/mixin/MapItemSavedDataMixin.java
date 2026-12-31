@@ -1,6 +1,7 @@
 package com.simibubi.create.foundation.mixin;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -8,23 +9,20 @@ import java.util.Optional;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.trains.station.StationMapData;
 import com.simibubi.create.content.trains.station.StationMarker;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
@@ -34,6 +32,11 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 public class MapItemSavedDataMixin implements StationMapData {
 	@Unique
 	private static final String STATION_MARKERS_KEY = "create:stations";
+
+	@Shadow
+	@Final
+	@Mutable
+	public static Codec<MapItemSavedData> CODEC;
 
 	@Shadow
 	@Final
@@ -56,6 +59,16 @@ public class MapItemSavedDataMixin implements StationMapData {
 
 	@Unique
 	private final Map<String, StationMarker> create$stationMarkers = Maps.newHashMap();
+
+	@Inject(method = "<clinit>", at = @At("RETURN"))
+	private static void create$wrapCodec(CallbackInfo ci) {
+		CODEC = StationMarker.wrapMapDataCodec(CODEC, STATION_MARKERS_KEY);
+	}
+
+	@Override
+	public Collection<StationMarker> getStationMarkers() {
+		return create$stationMarkers.values();
+	}
 
 	@Override
 	public void addStationMarker(StationMarker marker) {
@@ -121,11 +134,13 @@ public class MapItemSavedDataMixin implements StationMapData {
 
 		if (create$stationMarkers.remove(marker.getId(), marker)) {
 			removeDecoration(marker.getId());
+			((MapItemSavedData) (Object) this).setDirty();
 			return true;
 		}
 
 		if (!isTrackedCountOverLimit(256)) {
 			addStationMarker(marker);
+			((MapItemSavedData) (Object) this).setDirty();
 			return true;
 		}
 
@@ -152,6 +167,7 @@ public class MapItemSavedDataMixin implements StationMapData {
 				if (!marker.equals(other)) {
 					iterator.remove();
 					removeDecoration(marker.getId());
+					((MapItemSavedData) (Object) this).setDirty();
 
 					if (other != null && marker.getTarget().equals(other.getTarget())) {
 						newMarkers.add(other);
