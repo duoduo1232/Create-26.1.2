@@ -236,7 +236,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 		if (sectors < 2)
 			return;
 
-		PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		org.joml.Matrix3x2fStack poseStack = graphics.pose();
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null)
 			return;
@@ -244,7 +244,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 		float sectorAngle = 360f / sectors;
 		int sectorWidth = outerRadius - innerRadius;
 
-		poseStack.pushPose();
+		poseStack.pushMatrix();
 
 		for (int i = 0; i < sectors; i++) {
 			Color innerColor = Color.WHITE.setAlpha(0.05f);
@@ -252,7 +252,7 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 			BlockState blockState = allStates.get(i);
 			Property<?> property = propertiesForState.get(selectedPropertyIndex).getKey();
 
-			poseStack.pushPose();
+			poseStack.pushMatrix();
 
 			if (i == selectedStateIndex) {
 				innerColor.mixWith(new Color(0.8f, 0.8f, 0.2f, 0.2f), 0.5f);
@@ -265,11 +265,8 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 			Color c = innerColor.copy().setAlpha(0.5f);
 			UIRenderHelper.drawRadialSector(graphics, innerRadius - 3, innerRadius - 2, -(sectorAngle / 2 + 90), sectorAngle, c, c);
 
-			TransformStack.of(poseStack)
-				.translateY(-(sectorWidth / 2f + innerRadius))
-				.rotateZDegrees(-i * sectorAngle);
-
-			poseStack.translate(0, 0, 100);
+			poseStack.translate(0, -(sectorWidth / 2f + innerRadius));
+			poseStack.rotate((float) Math.toRadians(-i * sectorAngle));
 
 			try {
 				withLevel(blockEntity, nonVisualizationLevel,
@@ -283,38 +280,36 @@ public class RadialWrenchMenu extends com.simibubi.create.foundation.gui.CreateS
 				Create.LOGGER.warn("Failed to render blockstate in RadialWrenchMenu", e);
 				allStates.remove(i);
 				selectedStateIndex = 0;
+				poseStack.popMatrix();
+				poseStack.popMatrix();
 				return;
 			}
-
-			poseStack.translate(0, 0, 50);
 
 			if (i == selectedStateIndex) {
 				graphics.centeredText(font, blockState.getValue(property).toString(), 0, 15, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 			}
 
-			poseStack.popPose();
+			poseStack.popMatrix();
 
-			poseStack.pushPose();
+			poseStack.pushMatrix();
 
-			TransformStack.of(poseStack)
-				.rotateZDegrees(sectorAngle / 2);
+			poseStack.rotate((float) Math.toRadians(sectorAngle / 2));
 
-			poseStack.translate(0, -innerRadius - 20, 10);
+			poseStack.translate(0, -innerRadius - 20);
 
 			UIRenderHelper.angledGradient(graphics, -90, 0, 0, 0.5f, sectorWidth - 10, Color.WHITE.setAlpha(0.5f), Color.WHITE.setAlpha(0.15f));
 			UIRenderHelper.angledGradient(graphics, 90, 0, 0, 0.5f, 25, Color.WHITE.setAlpha(0.5f), Color.WHITE.setAlpha(0.15f));
-			poseStack.popPose();
+			poseStack.popMatrix();
 
-			TransformStack.of(poseStack)
-				.rotateZDegrees(sectorAngle);
+			poseStack.rotate((float) Math.toRadians(sectorAngle));
 		}
 
-		poseStack.popPose();
+		poseStack.popMatrix();
 
 	}
 
 	private void renderDirectionIndicator(GuiGraphicsExtractor graphics, double theta) {
-		PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		PoseStack poseStack = com.simibubi.create.foundation.gui.CreateGuiPose.copy2DToPoseStack(graphics);
 
 		float r = 0.8f;
 		float g = 0.8f;

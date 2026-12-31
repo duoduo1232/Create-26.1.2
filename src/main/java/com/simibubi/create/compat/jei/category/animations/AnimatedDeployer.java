@@ -14,47 +14,47 @@ public class AnimatedDeployer extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 100);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset, yOffset);
 		int scale = 20;
 
 		blockElement(shaft(Direction.Axis.Z))
-			.rotateBlock(0, 0, getCurrentAngle())
+			.rotateBlock(-15.5, 22.5, getCurrentAngle())
 			.scale(scale)
 			.submit(graphics);
 
 		blockElement(AllBlocks.DEPLOYER.getDefaultState()
 			.setValue(DeployerBlock.FACING, Direction.DOWN)
 			.setValue(DeployerBlock.AXIS_ALONG_FIRST_COORDINATE, false))
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
 		float cycle = (AnimationTickHolder.getRenderTime() - offset * 8) % 30;
 		float offset = cycle < 10 ? cycle / 10f : cycle < 20 ? (20 - cycle) / 10f : 0;
 
-		matrixStack.pushPose();
+		matrixStack.pushMatrix();
 
-		matrixStack.translate(0, offset * 17, 0);
+		matrixStack.translate(0, offset * 17);
 		blockElement(AllPartialModels.DEPLOYER_POLE)
-			.rotateBlock(90, 0, 0)
+			.rotateBlock(90 - 15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 		blockElement(AllPartialModels.DEPLOYER_HAND_HOLDING)
-			.rotateBlock(90, 0, 0)
+			.rotateBlock(90 - 15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 
 		blockElement(AllBlocks.DEPOT.getDefaultState())
 			.atLocal(0, 2, 0)
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

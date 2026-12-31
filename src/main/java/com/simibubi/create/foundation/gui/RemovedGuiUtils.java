@@ -69,7 +69,7 @@ public class RemovedGuiUtils {
 		if (NeoForge.EVENT_BUS.post(event).isCanceled())
 			return;
 
-		PoseStack pStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		org.joml.Matrix3x2fStack pStack = graphics.pose();
 
 		mouseX = event.getX();
 		mouseY = event.getY();
@@ -150,9 +150,7 @@ public class RemovedGuiUtils {
 		final int zLevel = 400;
 		// RenderTooltipEvent.Color removed in NeoForge 26.1.2
 
-		pStack.pushPose();
-		Matrix4f mat = pStack.last()
-			.pose();
+		pStack.pushMatrix();
 		graphics.fillGradient(tooltipX - 3, tooltipY - 4, tooltipX + tooltipTextWidth + 3, tooltipY - 3, backgroundColor, backgroundColor);
 		graphics.fillGradient(tooltipX - 3, tooltipY + tooltipHeight + 3, tooltipX + tooltipTextWidth + 3, tooltipY + tooltipHeight + 4, backgroundColor, backgroundColor);
 		graphics.fillGradient(tooltipX - 3, tooltipY - 3, tooltipX + tooltipTextWidth + 3, tooltipY + tooltipHeight + 3, backgroundColor, backgroundColor);
@@ -175,6 +173,6 @@ public class RemovedGuiUtils {
 			tooltipY += line == null ? 10 : line.getHeight(font);
 		}
 
-		pStack.popPose();
+		pStack.popMatrix();
 	}
 }

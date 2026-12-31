@@ -19,34 +19,35 @@ public class AnimatedPress extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 200);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset, yOffset);
 		int scale = basin ? 23 : 24;
 
 		blockElement(shaft(Direction.Axis.Z))
-				.rotateBlock(0, 0, getCurrentAngle())
+				.rotateBlock(-15.5, 22.5, getCurrentAngle())
 				.scale(scale)
 				.submit(graphics);
 
 		blockElement(AllBlocks.MECHANICAL_PRESS.getDefaultState())
+				.rotateBlock(-15.5, 22.5, 0)
 				.scale(scale)
 				.submit(graphics);
 
 		blockElement(AllPartialModels.MECHANICAL_PRESS_HEAD)
 				.atLocal(0, -getAnimatedHeadOffset(), 0)
+				.rotateBlock(-15.5, 22.5, 0)
 				.scale(scale)
 				.submit(graphics);
 
 		if (basin)
 			blockElement(AllBlocks.BASIN.getDefaultState())
 					.atLocal(0f, 1.65f, 0f)
+					.rotateBlock(-15.5, 22.5, 0)
 					.scale(scale)
 					.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 	private float getAnimatedHeadOffset() {

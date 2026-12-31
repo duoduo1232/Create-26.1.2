@@ -15,24 +15,23 @@ public class AnimatedCrushingWheels extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 100);
-		matrixStack.mulPose(Axis.YP.rotationDegrees(-22.5f));
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(xOffset, yOffset);
 		int scale = 22;
 
 		blockElement(wheel)
-				.rotateBlock(0, 90, -getCurrentAngle())
+				.rotateBlock(0, 90 - 22.5, -getCurrentAngle())
 				.scale(scale)
 				.submit(graphics);
 
 		blockElement(wheel)
-				.rotateBlock(0, 90, getCurrentAngle())
+				.rotateBlock(0, 90 - 22.5, getCurrentAngle())
 				.atLocal(2, 0, 0)
 				.scale(scale)
 				.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

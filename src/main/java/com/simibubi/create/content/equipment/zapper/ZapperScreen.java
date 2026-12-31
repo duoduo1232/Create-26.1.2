@@ -125,18 +125,17 @@ public abstract class ZapperScreen extends com.simibubi.create.foundation.gui.Cr
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		ms.pushPose();
-		ms.translate(x + 32, y + 42, 120);
-		ms.mulPose(Axis.XP.rotationDegrees(-25f));
-		ms.mulPose(Axis.YP.rotationDegrees(-45f));
-		ms.scale(20, 20, 20);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(x + 32, y + 42);
 
 		BlockState state = zapper.getOrDefault(AllDataComponents.SHAPER_BLOCK_USED, Blocks.AIR.defaultBlockState());;
 
 		GuiGameElement.of(state)
+			.rotateBlock(-25, -45, 0)
+			.scale(20)
 			.submit(graphics);
-		ms.popPose();
+		ms.popMatrix();
 	}
 
 	protected abstract ConfigureZapperPacket getConfigurationPacket();

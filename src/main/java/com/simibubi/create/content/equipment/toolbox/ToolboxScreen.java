@@ -70,7 +70,8 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 		);
 	}
 
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		menu.renderPass = true;
 		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 		menu.renderPass = false;
@@ -90,7 +91,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 		renderToolbox(graphics, x + BG.getWidth() + 50, y + BG.getHeight() + 12, partialTicks);
 
-		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
 
 		hoveredToolboxSlot = null;
 		for (int compartment = 0; compartment < 8; compartment++) {
@@ -106,11 +107,10 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 			if (!itemstack.isEmpty()) {
 				int count = menu.totalCountInCompartment(compartment);
 				String s = String.valueOf(count);
-				ms.pushPose();
-				ms.translate(0, 0, 100);
+				ms.pushMatrix();
 				graphics.item(minecraft.player, itemstack, i, j, 0);
 				graphics.itemDecorations(font, itemstack, i, j, s);
-				ms.popPose();
+				ms.popMatrix();
 			}
 
 			if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
@@ -122,36 +122,29 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 	}
 
 	private void renderToolbox(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
-        PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		TransformStack.of(ms)
-			.pushPose()
-			.translate(x, y, 100)
-			.scale(50)
-			.rotateXDegrees(-22)
-			.rotateYDegrees(-202);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(x, y);
 
 		GuiGameElement.of(AllBlocks.TOOLBOXES.get(color)
 			.getDefaultState())
+			.rotateBlock(-22, -202, 0)
+			.scale(50)
 			.submit(graphics);
 
-        TransformStack.of(ms)
-			.pushPose()
-			.translate(0, -6 / 16f, 12 / 16f)
-			.rotateXDegrees(-105 * menu.contentHolder.lid.getValue(partialTicks))
-			.translate(0, 6 / 16f, -12 / 16f);
 		GuiGameElement.of(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState())
+			.rotateBlock(-22 - 105 * menu.contentHolder.lid.getValue(partialTicks), -202, 0)
+			.scale(50)
 			.submit(graphics);
-		ms.popPose();
 
 		for (int offset : Iterate.zeroAndOne) {
-			ms.pushPose();
-			ms.translate(0, -offset * 1 / 8f,
-				menu.contentHolder.drawers.getValue(partialTicks) * -.175f * (2 - offset));
 			GuiGameElement.of(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState())
+				.atLocal(0, -offset * 1 / 8f, menu.contentHolder.drawers.getValue(partialTicks) * -.175f * (2 - offset))
+				.rotateBlock(-22, -202, 0)
+				.scale(50)
 				.submit(graphics);
-			ms.popPose();
 		}
-		ms.popPose();
+		ms.popMatrix();
 	}
 
 	@Override

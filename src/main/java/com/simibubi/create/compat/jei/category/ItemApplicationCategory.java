@@ -73,19 +73,18 @@ public class ItemApplicationCategory extends CreateRecipeCategory<ItemApplicatio
 		BlockState state = blockItem.getBlock()
 			.defaultBlockState();
 
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(74, 51, 100);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
+		matrixStack.pushMatrix();
+		matrixStack.translate(74, 51);
 		int scale = 20;
 
 		GuiGameElement.of(state)
+			.rotateBlock(-15.5, 22.5, 0)
 			.lighting(AnimatedKinetics.DEFAULT_LIGHTING)
 			.scale(scale)
 			.submit(graphics);
 
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 }

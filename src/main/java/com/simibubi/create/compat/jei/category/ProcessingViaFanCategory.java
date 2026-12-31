@@ -55,26 +55,24 @@ public abstract class ProcessingViaFanCategory<T extends Recipe<?>> extends Crea
 	public void draw(T recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 		renderWidgets(graphics, recipe, mouseX, mouseY);
 
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		org.joml.Matrix3x2fStack matrixStack = graphics.pose();
 
-		matrixStack.pushPose();
+		matrixStack.pushMatrix();
 		translateFan(matrixStack);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-12.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
 
 		AnimatedKinetics.defaultBlockElement(AllPartialModels.ENCASED_FAN_INNER)
-			.rotateBlock(180, 0, AnimatedKinetics.getCurrentAngle() * 16)
+			.rotateBlock(180 - 12.5, 22.5, AnimatedKinetics.getCurrentAngle() * 16)
 			.scale(SCALE)
 			.submit(graphics);
 
 		AnimatedKinetics.defaultBlockElement(AllBlocks.ENCASED_FAN.getDefaultState())
-			.rotateBlock(0, 180, 0)
+			.rotateBlock(-12.5, 180 + 22.5, 0)
 			.atLocal(0, 0, 0)
 			.scale(SCALE)
 			.submit(graphics);
 
 		renderAttachedBlock(graphics);
-		matrixStack.popPose();
+		matrixStack.popMatrix();
 	}
 
 	protected void renderWidgets(GuiGraphicsExtractor graphics, T recipe, double mouseX, double mouseY) {
@@ -87,8 +85,8 @@ public abstract class ProcessingViaFanCategory<T extends Recipe<?>> extends Crea
 		return AllGuiTextures.JEI_SHADOW;
 	}
 
-	protected void translateFan(PoseStack matrixStack) {
-		matrixStack.translate(56, 33, 0);
+	protected void translateFan(org.joml.Matrix3x2fStack matrixStack) {
+		matrixStack.translate(56, 33);
 	}
 
 	protected abstract void renderAttachedBlock(GuiGraphicsExtractor graphics);

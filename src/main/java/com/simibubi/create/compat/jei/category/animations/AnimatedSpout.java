@@ -27,14 +27,13 @@ public class AnimatedSpout extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
-		matrixStack.pushPose();
-		matrixStack.translate(xOffset, yOffset, 100);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		org.joml.Matrix3x2fStack ms = graphics.pose();
+		ms.pushMatrix();
+		ms.translate(xOffset, yOffset);
 		int scale = 20;
 
 		blockElement(AllBlocks.SPOUT.getDefaultState())
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
@@ -42,29 +41,39 @@ public class AnimatedSpout extends AnimatedKinetics {
 		float squeeze = cycle < 20 ? Mth.sin((float) (cycle / 20f * Math.PI)) : 0;
 		squeeze *= 20;
 
-		matrixStack.pushPose();
+		ms.pushMatrix();
 
 		blockElement(AllPartialModels.SPOUT_TOP)
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
-		matrixStack.translate(0, -3 * squeeze / 32f, 0);
+		ms.translate(0, -3 * squeeze / 32f);
 		blockElement(AllPartialModels.SPOUT_MIDDLE)
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
-		matrixStack.translate(0, -3 * squeeze / 32f, 0);
+		ms.translate(0, -3 * squeeze / 32f);
 		blockElement(AllPartialModels.SPOUT_BOTTOM)
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
-		matrixStack.translate(0, -3 * squeeze / 32f, 0);
+		ms.translate(0, -3 * squeeze / 32f);
 
-		matrixStack.popPose();
+		ms.popMatrix();
 
 		blockElement(AllBlocks.DEPOT.getDefaultState())
 			.atLocal(0, 2, 0)
+			.rotateBlock(-15.5, 22.5, 0)
 			.scale(scale)
 			.submit(graphics);
 
 		AnimatedKinetics.DEFAULT_LIGHTING.apply();
+		PoseStack matrixStack = com.simibubi.create.foundation.gui.CreateGuiPose.copy2DToPoseStack(graphics);
+		matrixStack.pushPose();
+		matrixStack.translate(0, 0, 100);
+		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
+		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+
 		matrixStack.pushPose();
 		UIRenderHelper.flipForGuiRender(matrixStack);
 		matrixStack.scale(16, 16, 16);
@@ -86,6 +95,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 		// Lighting removed in 26.1.2
 
 		matrixStack.popPose();
+		ms.popMatrix();
 	}
 
 }

@@ -138,18 +138,16 @@ public class SymmetryWandScreen extends com.simibubi.create.foundation.gui.Creat
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		PoseStack ms = com.simibubi.create.foundation.gui.CreateGuiPose.of(graphics);
+		org.joml.Matrix3x2fStack ms = graphics.pose();
 
-		ms.pushPose();
-		ms.translate(x + 26, y + 39, 20);
-		ms.scale(16, 16, 16);
-		ms.mulPose(Axis.of(new Vector3f(.3f, 1f, 0f)).rotationDegrees(-22.5f));
-		currentElement.applyModelTransform(ms);
-		// RenderSystem.multMatrix(ms.peek().getModel());
+		ms.pushMatrix();
+		ms.translate(x + 26, y + 39);
 		GuiGameElement.of(wand)
+			.rotate(-6.75, -22.5, 0)
+			.scale(16)
 			.submit(graphics);
 
-		ms.popPose();
+		ms.popMatrix();
 	}
 
 	@Override

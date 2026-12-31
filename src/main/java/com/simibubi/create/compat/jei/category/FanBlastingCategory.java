@@ -21,6 +21,7 @@ public class FanBlastingCategory extends ProcessingViaFanCategory<AbstractCookin
 	@Override
 	protected void renderAttachedBlock(GuiGraphicsExtractor graphics) {
 		GuiGameElement.of(Fluids.LAVA)
+			.rotateBlock(-12.5, 22.5, 0)
 			.scale(SCALE)
 			.atLocal(0, 0, 2)
 			.lighting(AnimatedKinetics.DEFAULT_LIGHTING)
